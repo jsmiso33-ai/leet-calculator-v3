@@ -28,20 +28,20 @@ export default function TrendChart({ results }) {
 
   return (
     <>
-      <div className="chart-summary" aria-live="polite">
-        <div className="chart-pill chart-pill-strong">
-          <span className="chart-pill-label">최고</span>
-          <span className="chart-pill-value">{maxPoint.year} · {dataMax.toFixed(1)}</span>
+      <dl className="metrics chart-metrics" aria-live="polite">
+        <div className="metric">
+          <dt className="metric-label">최고</dt>
+          <dd className="metric-value">{dataMax.toFixed(1)}<span className="metric-sub"> {maxPoint.year}</span></dd>
         </div>
-        <div className="chart-pill">
-          <span className="chart-pill-label">최저</span>
-          <span className="chart-pill-value">{minPoint.year} · {dataMin.toFixed(1)}</span>
+        <div className="metric">
+          <dt className="metric-label">최저</dt>
+          <dd className="metric-value">{dataMin.toFixed(1)}<span className="metric-sub"> {minPoint.year}</span></dd>
         </div>
-        <div className="chart-pill">
-          <span className="chart-pill-label">변동폭</span>
-          <span className="chart-pill-value">{(dataMax - dataMin).toFixed(1)}</span>
+        <div className="metric">
+          <dt className="metric-label">변동폭</dt>
+          <dd className="metric-value">{(dataMax - dataMin).toFixed(1)}</dd>
         </div>
-      </div>
+      </dl>
       <div className="chart-wrap">
         <LineChart
           data={chartData}
@@ -69,9 +69,11 @@ export default function TrendChart({ results }) {
           <XAxis tickMode="data" />
           <ChartTooltip
             panelStyle={{
-              border: '1px solid var(--line-strong)',
-              boxShadow: 'var(--shadow-lg)',
+              border: '1px solid var(--line)',
+              borderRadius: '12px',
+              boxShadow: 'var(--shadow-pop)',
               fontFamily: 'var(--font-sans)',
+              fontVariantNumeric: 'tabular-nums',
             }}
             rows={(point) => [
               { color: 'var(--chart-line-primary)', label: '합계', value: point.total.toFixed(1) },

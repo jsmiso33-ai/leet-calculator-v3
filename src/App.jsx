@@ -1,9 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import { useApp } from './context/AppContext.jsx';
 import { track } from './lib/analytics.js';
-import Masthead from './components/Masthead.jsx';
-import TabNav from './components/TabNav.jsx';
-import Feedback from './components/Feedback.jsx';
+import AppHeader from './components/AppHeader.jsx';
+import { BottomNav } from './components/TabNav.jsx';
 import Footer from './components/Footer.jsx';
 import TimerDock from './components/TimerDock.jsx';
 import CalcTab from './tabs/CalcTab.jsx';
@@ -21,7 +20,7 @@ class TabErrorBoundary extends Component {
     if (this.state.failed) return (
       <div className="tab-load-state" role="alert">
         <p>화면을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도해주세요.</p>
-        <button type="button" onClick={() => window.location.reload()}>새로고침</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.location.reload()}>새로고침</button>
       </div>
     );
     return this.props.children;
@@ -29,13 +28,13 @@ class TabErrorBoundary extends Component {
 }
 
 const ALL_TABS = [
-  { id: 'calc', label: '표준점수 계산기', short: '계산기', Comp: CalcTab, panelClass: 'tab-panel tw:space-y-4' },
-  { id: 'daily', label: '오늘의 지문', short: '오늘', Comp: DailyTab, panelClass: 'tab-panel tw:space-y-4' },
-  { id: 'exams', label: '기출문제', short: '기출', Comp: ExamsTab, panelClass: 'tab-panel tw:space-y-4' },
-  { id: 'log', label: '기출 풀이 기록', short: '기록', Comp: LogTab, panelClass: 'tab-panel tw:space-y-4' },
-  { id: 'schools', label: '학교별 환산점수', short: '환산', Comp: SchoolsTab, panelClass: 'tab-panel tw:space-y-4' },
-  { id: 'admission', label: '입시결과 비교', short: '입시', Comp: AdmissionTab, panelClass: 'tab-panel tw:space-y-4' },
-  { id: 'admin', label: '메타데이터 관리', short: '관리', Comp: AdminTab, panelClass: 'tab-panel', adminOnly: true },
+  { id: 'calc', label: '표준점수 계산기', short: '계산기', Comp: CalcTab },
+  { id: 'daily', label: '오늘의 지문', short: '오늘의 지문', Comp: DailyTab },
+  { id: 'exams', label: '기출문제', short: '기출문제', Comp: ExamsTab },
+  { id: 'log', label: '기출 풀이 기록', short: '풀이 기록', Comp: LogTab },
+  { id: 'schools', label: '학교별 환산점수', short: '학교별 환산', Comp: SchoolsTab },
+  { id: 'admission', label: '입시결과 비교', short: '입시결과', Comp: AdmissionTab },
+  { id: 'admin', label: '메타데이터 관리', short: '관리', Comp: AdminTab, adminOnly: true },
 ];
 
 // 새 기능 홍보: daily 탭에 한 번 들어가기 전까지 탭 버튼에 NEW 배지 표시
@@ -47,21 +46,6 @@ const DAILY_PASSAGE_ENABLED = false;
 
 // 기출문제 탭: 일단 비활성화(2026-10-07). 다시 열려면 true로 바꿀 것.
 const EXAMS_TAB_ENABLED = false;
-
-function scrollToTabPanel(id) {
-  if (!window.matchMedia?.('(max-width: 820px)').matches) return;
-  requestAnimationFrame(() => {
-    const panel = document.getElementById(`tab-${id}`);
-    if (!panel) return;
-    const mobilePicker = document.querySelector('.mobile-tab-picker');
-    const nav = mobilePicker?.offsetParent ? mobilePicker : document.querySelector('nav.tab-nav');
-    const stickyTop = nav ? Number.parseFloat(getComputedStyle(nav).top) || 0 : 0;
-    const offset = (nav?.offsetHeight || 0) + stickyTop + 12;
-    const top = panel.getBoundingClientRect().top + window.scrollY - offset;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
-  });
-}
 
 export default function App() {
   const { activeTab, setActiveTab, isAdmin } = useApp();
@@ -87,25 +71,24 @@ export default function App() {
     }
   }, [activeTab]);
 
+  // 탭을 바꾸면 새 화면의 제목부터 보이게 맨 위로 올린다(이미 위쪽이면 그대로)
   const onSelect = (id) => {
+    if (id !== activeTab && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' });
     setActiveTab(id);
-    scrollToTabPanel(id);
   };
 
   return (
     <>
       <a className="skip-link" href="#main">본문으로 건너뛰기</a>
-      <div className={'container' + (activeTab === 'daily' ? ' container--daily' : '')} id="main">
-        <Masthead />
-        <TabNav tabs={tabs} activeTab={activeTab} onSelect={onSelect} />
+      <AppHeader tabs={tabs} activeTab={activeTab} onSelect={onSelect} />
+      <main className="app-main" id="main" tabIndex={-1}>
         {tabs.map((t) => (
-          <div
+          <section
             key={t.id}
-            className={t.panelClass + (t.id === activeTab ? ' active' : '')}
+            className="tab-panel"
             id={'tab-' + t.id}
             role="tabpanel"
             aria-labelledby={'tab-btn-' + t.id}
-            tabIndex={0}
             hidden={t.id !== activeTab}
           >
             {(visitedTabs.has(t.id) || t.id === activeTab) && (
@@ -115,11 +98,11 @@ export default function App() {
                 </Suspense>
               </TabErrorBoundary>
             )}
-          </div>
+          </section>
         ))}
-        <Footer />
-      </div>
-      <Feedback />
+      </main>
+      <Footer />
+      <BottomNav tabs={tabs} activeTab={activeTab} onSelect={onSelect} />
       <TimerDock onOpenLog={() => onSelect('log')} />
     </>
   );

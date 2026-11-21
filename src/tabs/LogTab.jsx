@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Cloud, Timer, Trash2 } from 'lucide-react';
 import { LEET } from '../../data/leet.js';
 import { getStdScore } from '../lib/score.js';
 import { useLogs } from '../lib/useLogs.js';
@@ -6,10 +7,10 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { toast } from '../lib/ui.js';
 import LogChart from '../components/LogChart.jsx';
 import QGrade from '../components/QGrade.jsx';
-import { Input } from '../components/ui/input.jsx';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../components/ui/select.jsx';
 import { formatTimer, useTimer } from '../context/TimerContext.jsx';
 import LazySignIn from '../components/LazySignIn.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import '../styles/log.css';
 
 const YEARS_DESC = Object.keys(LEET).map(Number).sort((a, b) => b - a);
 
@@ -44,7 +45,8 @@ export default function LogTab() {
   const showPreview = eonRaw !== null || chuRaw !== null;
   const prevTotal = (prevEonR && prevChuR) ? (prevEonR.std + prevChuR.std) : null;
 
-  const handleAdd = async () => {
+  const handleAdd = async (event) => {
+    event?.preventDefault();
     if (adding) return;
     if (!logDate) { setDateError('날짜를 입력해주세요.'); return; }
     if (eonRaw === null && chuRaw === null) {
@@ -76,151 +78,160 @@ export default function LogTab() {
   const applyTimerToLog = () => {
     if (!finishedTimer) return;
     setLogYear(timer.year);
+    setMode('total');
     setLogMemo((prev) => [prev, `${timer.subject} 실전 타이머 ${formatTimer(timer.elapsedSeconds)} 사용`].filter(Boolean).join(' · '));
     dismiss();
   };
 
+  const meta = user
+    ? `기록 ${enriched.length}개 · 계정에 동기화`
+    : `기록 ${enriched.length}개 · 이 브라우저에 저장`;
+
   return (
-    <>
-      <div className="grade-mode-toggle tw:!mb-4 tw:!flex tw:!flex-wrap tw:!gap-2 tw:!rounded-xl tw:!border tw:!border-slate-200 tw:!bg-white tw:!p-2 tw:!shadow-sm">
-        <button data-grade-mode="total" className={mode === 'total' ? 'active' : ''} onClick={() => setMode('total')}>회차 단위 입력 (점수만)</button>
-        <button data-grade-mode="per-question" className={mode === 'per-question' ? 'active' : ''} onClick={() => setMode('per-question')}>문항별 채점 (O/X)</button>
-      </div>
+    <div className="stack">
+      <PageHeader title="기출 풀이 기록" meta={meta}>
+        <div className="seg" role="radiogroup" aria-label="입력 방식">
+          <button type="button" role="radio" className="seg-item" data-grade-mode="total" aria-checked={mode === 'total'} onClick={() => setMode('total')}>점수 입력</button>
+          <button type="button" role="radio" className="seg-item" data-grade-mode="per-question" aria-checked={mode === 'per-question'} onClick={() => setMode('per-question')}>문항별 채점</button>
+        </div>
+      </PageHeader>
 
       {!user && (
-        <section className="login-nudge-card" id="loginNudgeCard">
-          <div className="login-nudge-copy">
-            <div className="login-nudge-kicker">게스트 기록 저장 중</div>
-            <div className="login-nudge-title" id="loginNudgeTitle">
-              {entries.length === 0
-                ? '첫 풀이 기록부터 계정에 안전하게 보관하세요.'
-                : <>지금까지 만든 <span id="loginNudgeCount">{entries.length}</span>개의 풀이 기록을 계정에 보관하세요.</>}
-            </div>
-            <div className="login-nudge-desc">로그인하면 게스트 기록을 계정에 보관하고 이어볼 수 있어요.</div>
+        <div className="notice" id="loginNudgeCard">
+          <span className="notice-icon"><Cloud aria-hidden="true" /></span>
+          <div className="notice-copy">
+            <strong className="notice-title">
+              {entries.length === 0 ? '로그인하면 기록이 계정에 저장돼요' : <>지금까지 만든 기록 {entries.length}개를 계정에 보관하세요</>}
+            </strong>
+            <span className="notice-text">다른 기기에서도 그대로 이어집니다</span>
           </div>
-          <LazySignIn trigger={<button className="login-nudge-btn" type="button">로그인해서 기록 보관</button>} />
-        </section>
+          <LazySignIn trigger={<button className="btn btn-weak btn-sm" type="button">로그인</button>} />
+        </div>
       )}
 
       {finishedTimer && (
-        <section className="timer-log-nudge" aria-live="polite">
-          <div>
-            <strong>{timer.year}학년도 {timer.subject} 타이머를 종료했습니다.</strong>
-            <span>사용 시간 {formatTimer(timer.elapsedSeconds)}</span>
+        <div className="notice notice-accent" aria-live="polite">
+          <span className="notice-icon"><Timer aria-hidden="true" /></span>
+          <div className="notice-copy">
+            <strong className="notice-title">{timer.year}학년도 {timer.subject} 타이머 종료</strong>
+            <span className="notice-text">사용 시간 {formatTimer(timer.elapsedSeconds)}</span>
           </div>
-          <button type="button" onClick={applyTimerToLog}>기록 입력에 반영</button>
-        </section>
+          <button type="button" className="btn btn-primary btn-sm" onClick={applyTimerToLog}>기록 입력에 반영</button>
+        </div>
       )}
 
       {mode === 'total' ? (
-        <section className="input-area" id="modeTotal">
-          <div className="section-label">새 기출 기록 추가</div>
-          <div className="section-desc">푼 학년도 기출, 풀이 날짜, 점수를 입력하면 표준점수가 자동 계산되어 기록됩니다.</div>
-
-          <div className="log-input-grid">
-            <div className="field">
-              <label>학년도 기출</label>
-              <Select value={String(logYear)} onValueChange={(v) => setLogYear(Number(v))}>
-                <SelectTrigger aria-label="학년도 기출">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {YEARS_DESC.map((y) => <SelectItem key={y} value={String(y)}>{y}학년도 (제{y - 2008}회)</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="field">
-              <label htmlFor="log-date">푼 날짜</label>
-              <Input id="log-date" type="date" value={logDate} onChange={(e) => { setLogDate(e.target.value); setDateError(''); }} />
-              {dateError && <div className="field-error" role="alert">{dateError}</div>}
-            </div>
-            <div className="field">
-              <label htmlFor="log-eon">언어이해 원점수 <span className="max">/ {d ? d.items_eon : 30}</span></label>
-              <Input id="log-eon" type="number" inputMode="numeric" pattern="[0-9]*" min="0" max={d ? d.items_eon : 40} step="1" placeholder="0" value={logEon} onChange={(e) => setLogEon(e.target.value)} />
-            </div>
-            <div className="field">
-              <label htmlFor="log-chu">추리논증 원점수 <span className="max">/ {d ? d.items_chu : 40}</span></label>
-              <Input id="log-chu" type="number" inputMode="numeric" pattern="[0-9]*" min="0" max={d ? d.items_chu : 40} step="1" placeholder="0" value={logChu} onChange={(e) => setLogChu(e.target.value)} />
-            </div>
+        <section className="card" id="modeTotal" aria-labelledby="log-form-title">
+          <div className="card-head">
+            <h2 className="card-title" id="log-form-title">새 기록</h2>
+            <span className="card-meta">표준점수 자동 환산</span>
           </div>
-          <div className="field" style={{ marginTop: '12px' }}>
-            <label htmlFor="log-memo">메모 (선택)</label>
-            <Input id="log-memo" type="text" placeholder="예: 시간 부족, 추리 연습장 활용 등" value={logMemo} onChange={(e) => setLogMemo(e.target.value)} />
-          </div>
-
-          {showPreview && (
-            <div className="log-preview" id="logPreview" style={{ display: 'block' }}>
-              <div className="preview-row">
-                <div className="preview-item"><span className="pl">언어이해 표점</span><span className="pv">{prevEonR ? prevEonR.std.toFixed(1) : '—'}</span></div>
-                <div className="preview-item"><span className="pl">추리논증 표점</span><span className="pv">{prevChuR ? prevChuR.std.toFixed(1) : '—'}</span></div>
-                <div className="preview-item"><span className="pl">합계</span><span className="pv total">{prevTotal !== null ? prevTotal.toFixed(1) : '—'}</span></div>
+          <form className="card-body log-form" onSubmit={handleAdd}>
+            <div className="log-grid">
+              <div className="field">
+                <label className="field-label" htmlFor="log-year">학년도 기출</label>
+                <select id="log-year" className="select" value={logYear} onChange={(e) => setLogYear(Number(e.target.value))}>
+                  {YEARS_DESC.map((y) => <option key={y} value={y}>{y}학년도 (제{y - 2008}회)</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="log-date">푼 날짜</label>
+                <input id="log-date" className="input" type="date" value={logDate} aria-invalid={!!dateError} onChange={(e) => { setLogDate(e.target.value); setDateError(''); }} />
+                {dateError && <p className="field-error" role="alert">{dateError}</p>}
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="log-eon">언어이해 원점수 <span className="muted">/ {d ? d.items_eon : 30}</span></label>
+                <input id="log-eon" className="input log-num" type="number" inputMode="numeric" pattern="[0-9]*" min="0" max={d ? d.items_eon : 40} step="1" value={logEon} onChange={(e) => setLogEon(e.target.value)} />
+              </div>
+              <div className="field">
+                <label className="field-label" htmlFor="log-chu">추리논증 원점수 <span className="muted">/ {d ? d.items_chu : 40}</span></label>
+                <input id="log-chu" className="input log-num" type="number" inputMode="numeric" pattern="[0-9]*" min="0" max={d ? d.items_chu : 40} step="1" value={logChu} onChange={(e) => setLogChu(e.target.value)} />
+              </div>
+              <div className="field log-memo">
+                <label className="field-label" htmlFor="log-memo">메모 <span className="muted">(선택)</span></label>
+                <input id="log-memo" className="input" type="text" placeholder="예: 추리 후반 시간 부족" value={logMemo} onChange={(e) => setLogMemo(e.target.value)} />
               </div>
             </div>
-          )}
 
-          <div className="log-actions">
-            <button className="btn-primary" onClick={handleAdd} disabled={adding}>{adding ? '저장 중…' : '기록 추가'}</button>
-          </div>
+            <div className="log-form-foot">
+              <dl className={'log-preview' + (showPreview ? '' : ' is-empty')} id="logPreview" aria-live="polite">
+                <div><dt>언어이해</dt><dd>{prevEonR ? prevEonR.std.toFixed(1) : '—'}</dd></div>
+                <div><dt>추리논증</dt><dd>{prevChuR ? prevChuR.std.toFixed(1) : '—'}</dd></div>
+                <div className="is-total"><dt>합계</dt><dd>{prevTotal !== null ? prevTotal.toFixed(1) : '—'}</dd></div>
+              </dl>
+              <button className="btn btn-primary" type="submit" disabled={adding} aria-busy={adding}>{adding ? '저장 중…' : '기록 추가'}</button>
+            </div>
+          </form>
         </section>
       ) : (
         <QGrade onSave={addEntry} />
       )}
 
       {validTotals.length > 0 && (
-        <section className="log-stats" id="logStats" style={{ display: 'grid' }}>
-          <div className="stat-card"><div className="stat-label">총 풀이 기록</div><div className="stat-value">{enriched.length}</div></div>
-          <div className="stat-card"><div className="stat-label">평균 합계</div><div className="stat-value">{avg !== null ? avg.toFixed(1) : '—'}</div></div>
-          <div className="stat-card"><div className="stat-label">최고 합계</div><div className="stat-value">{Math.max(...validTotals).toFixed(1)}</div></div>
-          <div className="stat-card"><div className="stat-label">최근 합계</div><div className="stat-value">{recent && recent.total !== null ? recent.total.toFixed(1) : '—'}</div></div>
+        <section className="card log-stats" id="logStats" aria-label="기록 요약">
+          <dl className="metrics metrics-4">
+            <div className="metric"><dt className="metric-label">총 풀이 기록</dt><dd className="metric-value">{enriched.length}</dd></div>
+            <div className="metric"><dt className="metric-label">평균 합계</dt><dd className="metric-value">{avg !== null ? avg.toFixed(1) : '—'}</dd></div>
+            <div className="metric"><dt className="metric-label">최고 합계</dt><dd className="metric-value">{Math.max(...validTotals).toFixed(1)}</dd></div>
+            <div className="metric"><dt className="metric-label">최근 합계</dt><dd className="metric-value">{recent && recent.total !== null ? recent.total.toFixed(1) : '—'}</dd></div>
+          </dl>
         </section>
       )}
 
       {validTotals.length >= 2 && (
-        <section className="chart-card" id="logChartCard" style={{ display: 'block' }}>
-          <div className="section-label">시간순 표준점수 추이</div>
-          <div className="section-desc">푼 날짜 순으로 표준점수 합계 변화를 보여줍니다.</div>
-          <LogChart rows={sortedByDate} />
+        <section className="card" id="logChartCard" aria-labelledby="log-chart-title">
+          <div className="card-head">
+            <h2 className="card-title" id="log-chart-title">표준점수 합계 추이</h2>
+            <span className="card-meta">푼 날짜 순</span>
+          </div>
+          <div className="card-body">
+            <LogChart rows={sortedByDate} />
+          </div>
         </section>
       )}
 
-      <section className="log-list-card">
-        <div style={{ display: 'flex', alignItems: 'center', padding: '24px 28px 0' }}>
-          <div className="section-label" style={{ margin: 0 }}>기록 목록</div>
+      <section className="card" aria-labelledby="log-list-title">
+        <div className="card-head">
+          <h2 className="card-title" id="log-list-title">기록 목록</h2>
           {user && syncStatus && (
-            <span className={'sync-indicator ' + syncStatus.status} id="syncIndicator" style={{ display: 'inline-flex' }}>
-              <span className="sync-dot"></span>
+            <span className={'sync-status is-' + syncStatus.status} id="syncIndicator">
+              <span className="sync-dot" aria-hidden="true" />
               <span id="syncText">{syncStatus.text}</span>
             </span>
           )}
         </div>
-        <div className="log-list" id="logList">
-          {sortedDesc.length === 0 ? (
-            <div className="empty-state" style={{ padding: '40px 20px' }}>
-              아직 기록이 없습니다.<br />위쪽에서 첫 기출 풀이 기록을 추가해보세요.
-            </div>
-          ) : sortedDesc.map((e) => {
-            const dateFormatted = e.date.replace(/-/g, '.');
-            const eonText = e.eon !== null && e.eon !== undefined ? `언어 ${e.eon}→${e.eonStd !== null ? e.eonStd.toFixed(1) : '—'}` : '';
-            const chuText = e.chu !== null && e.chu !== undefined ? `추리 ${e.chu}→${e.chuStd !== null ? e.chuStd.toFixed(1) : '—'}` : '';
-            const detailParts = [eonText, chuText].filter(Boolean).join(' · ');
-            return (
-              <div key={e.id} className="log-entry">
-                <div className="e-date tw:!font-mono tw:!text-xs tw:!font-bold tw:!text-slate-500">{dateFormatted}</div>
-                <div className="e-info tw:!min-w-0">
-                  <div className="e-year tw:!text-sm tw:!font-extrabold tw:!text-slate-950">{e.year}학년도 기출</div>
-                  <div className="e-detail tw:!mt-1 tw:!text-xs tw:!font-semibold tw:!text-slate-500">{detailParts}</div>
-                  {e.memo && <div className="e-memo tw:!mt-1 tw:!truncate tw:!text-xs tw:!text-slate-400">"{e.memo}"</div>}
-                </div>
-                <div className="e-scores tw:!text-right">
-                  <div className="e-total tw:!font-mono tw:!text-lg tw:!font-extrabold tw:!text-slate-950">{e.total !== null ? e.total.toFixed(1) : '—'}</div>
-                  <div className="e-sub tw:!text-xs tw:!font-bold tw:!text-slate-500">표점 합계</div>
-                </div>
-                <button className="e-delete tw:!inline-flex tw:!h-8 tw:!w-8 tw:!items-center tw:!justify-center tw:!rounded-lg tw:!border tw:!border-slate-200 tw:!bg-white tw:!text-base tw:!font-bold tw:!text-slate-500 tw:transition-colors tw:hover:!border-red-300 tw:hover:!text-red-600 tw:focus-visible:!outline tw:focus-visible:!outline-2 tw:focus-visible:!outline-offset-2 tw:focus-visible:!outline-blue-500" onClick={() => deleteEntry(e.id)} title="삭제">×</button>
-              </div>
-            );
-          })}
-        </div>
+        {sortedDesc.length === 0 ? (
+          <div className="empty">
+            <strong>아직 기록이 없습니다</strong>
+            <span>위에서 첫 기출 풀이 기록을 추가해보세요.</span>
+          </div>
+        ) : (
+          <ul className="log-list" id="logList">
+            {sortedDesc.map((e) => {
+              const eonText = e.eon !== null && e.eon !== undefined ? `언어 ${e.eon} → ${e.eonStd !== null ? e.eonStd.toFixed(1) : '—'}` : '';
+              const chuText = e.chu !== null && e.chu !== undefined ? `추리 ${e.chu} → ${e.chuStd !== null ? e.chuStd.toFixed(1) : '—'}` : '';
+              const detailParts = [eonText, chuText].filter(Boolean).join(' · ');
+              return (
+                <li key={e.id} className="log-row">
+                  <span className="log-date">{e.date.replace(/-/g, '.')}</span>
+                  <div className="log-info">
+                    <strong>{e.year}학년도 기출</strong>
+                    <span className="log-detail">{detailParts}</span>
+                    {e.memo && <span className="log-memo-text">{e.memo}</span>}
+                  </div>
+                  <div className="log-total">
+                    <strong>{e.total !== null ? e.total.toFixed(1) : '—'}</strong>
+                    <span>표점 합계</span>
+                  </div>
+                  <button className="btn btn-ghost btn-icon btn-sm log-delete" type="button" onClick={() => deleteEntry(e.id)} aria-label={`${e.date} ${e.year}학년도 기록 삭제`} title="삭제">
+                    <Trash2 aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
-    </>
+    </div>
   );
 }

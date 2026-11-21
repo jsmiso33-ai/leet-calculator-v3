@@ -1,48 +1,35 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { BookOpen, Calculator, ChartColumn, FileText, NotebookPen, School, Settings } from 'lucide-react';
 
-const prefersReducedMotion = () =>
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const ICONS = {
+  calc: Calculator,
+  daily: BookOpen,
+  exams: FileText,
+  log: NotebookPen,
+  schools: School,
+  admission: ChartColumn,
+  admin: Settings,
+};
 
-// 기존 .tab-nav + .tab-lamp 동작을 React로 이식 (a11y, 화살표키, 스크롤 힌트, lamp 위치)
-export default function TabNav({ tabs, activeTab, onSelect }) {
-  const navRef = useRef(null);
-  const lampRef = useRef(null);
+// 데스크톱 상단 탭(role=tablist, 화살표·Home·End 이동, 감청 밑줄 인디케이터)
+export function TopTabs({ tabs, activeTab, onSelect }) {
+  const listRef = useRef(null);
+  const indicatorRef = useRef(null);
   const btnRefs = useRef({});
 
-  const positionLamp = () => {
-    const nav = navRef.current;
-    const lamp = lampRef.current;
+  const placeIndicator = () => {
     const btn = btnRefs.current[activeTab];
-    if (!nav || !lamp || !btn) return;
-    if (btn.offsetParent === null) { lamp.style.setProperty('--tab-lamp-opacity', '0'); return; }
-    const navRect = nav.getBoundingClientRect();
-    const btnRect = btn.getBoundingClientRect();
-    const x = btnRect.left - navRect.left + nav.scrollLeft;
-    const y = btnRect.top - navRect.top + nav.scrollTop;
-    lamp.style.setProperty('--tab-lamp-x', `${x}px`);
-    lamp.style.setProperty('--tab-lamp-y', `${y}px`);
-    lamp.style.setProperty('--tab-lamp-width', `${btnRect.width}px`);
-    lamp.style.setProperty('--tab-lamp-height', `${btnRect.height}px`);
-    lamp.style.setProperty('--tab-lamp-opacity', '1');
+    const indicator = indicatorRef.current;
+    if (!btn || !indicator) return;
+    indicator.style.setProperty('--ix', `${btn.offsetLeft + 8}px`);
+    indicator.style.setProperty('--iw', String(Math.max(0, btn.offsetWidth - 16)));
   };
 
-  const updateScrollHint = () => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const scrollable = nav.scrollWidth - nav.clientWidth > 8;
-    const atEnd = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 8;
-    nav.classList.toggle('is-scrollable', scrollable);
-    nav.classList.toggle('is-scrolled-end', !scrollable || atEnd);
-  };
-
-  useLayoutEffect(() => { positionLamp(); updateScrollHint(); });
-
+  useLayoutEffect(placeIndicator);
   useEffect(() => {
-    const onResize = () => { positionLamp(); updateScrollHint(); };
-    window.addEventListener('resize', onResize);
-    // 폰트 로드 후 lamp 위치 보정
-    const t = requestAnimationFrame(() => { positionLamp(); updateScrollHint(); });
-    return () => { window.removeEventListener('resize', onResize); cancelAnimationFrame(t); };
+    window.addEventListener('resize', placeIndicator);
+    document.fonts?.ready?.then(placeIndicator).catch(() => {});
+    return () => window.removeEventListener('resize', placeIndicator);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, tabs.length]);
 
@@ -53,76 +40,62 @@ export default function TabNav({ tabs, activeTab, onSelect }) {
     else if (e.key === 'ArrowLeft') next = (idx - 1 + n) % n;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = n - 1;
-    if (next !== -1) {
-      e.preventDefault();
-      onSelect(tabs[next].id);
-      btnRefs.current[tabs[next].id]?.focus();
-    }
-  };
-
-  const handleClick = (id) => {
-    onSelect(id);
-    const nav = navRef.current;
-    const btn = btnRefs.current[id];
-    if (nav && btn && window.innerWidth <= 820) {
-      requestAnimationFrame(() => {
-        const centeredLeft = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
-        nav.scrollTo({
-          left: Math.max(0, centeredLeft),
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-        });
-      });
-    }
+    if (next === -1) return;
+    e.preventDefault();
+    onSelect(tabs[next].id);
+    btnRefs.current[tabs[next].id]?.focus();
   };
 
   return (
-    <>
-      <nav
-        className="tab-nav tab-nav--desktop"
-        role="tablist"
-        ref={navRef}
-        onScroll={() => { positionLamp(); updateScrollHint(); }}
-      >
-        <span className="tab-lamp" aria-hidden="true" ref={lampRef} />
-        {tabs.map((t, idx) => {
-          const active = t.id === activeTab;
-          return (
-            <button
-              key={t.id}
-              ref={(el) => { btnRefs.current[t.id] = el; }}
-              className={'tab-btn' + (active ? ' active' : '') + (t.adminOnly ? ' admin-only' : '')}
-              data-tab={t.id}
-              data-short-label={t.short}
-              role="tab"
-              id={'tab-btn-' + t.id}
-              aria-controls={'tab-' + t.id}
-              aria-selected={active}
-              tabIndex={active ? 0 : -1}
-              onClick={() => handleClick(t.id)}
-              onKeyDown={(e) => onKeyDown(e, idx)}
-            >
-              {t.label}
-              {t.badge && <span className="tab-badge" aria-hidden="true">{t.badge}</span>}
-            </button>
-          );
-        })}
-      </nav>
+    <div className="top-tabs" role="tablist" aria-label="메뉴" ref={listRef}>
+      {tabs.map((t, idx) => {
+        const active = t.id === activeTab;
+        return (
+          <button
+            key={t.id}
+            ref={(el) => { btnRefs.current[t.id] = el; }}
+            type="button"
+            className="top-tab"
+            role="tab"
+            id={'tab-btn-' + t.id}
+            data-tab={t.id}
+            aria-controls={'tab-' + t.id}
+            aria-selected={active}
+            tabIndex={active ? 0 : -1}
+            onClick={() => onSelect(t.id)}
+            onKeyDown={(e) => onKeyDown(e, idx)}
+          >
+            {t.short}
+            {t.badge && <span className="top-tab-badge" aria-label="새 기능">{t.badge}</span>}
+          </button>
+        );
+      })}
+      <span className="top-tabs-indicator" aria-hidden="true" ref={indicatorRef} />
+    </div>
+  );
+}
 
-      <nav className="mobile-tab-picker" aria-label="메뉴 선택">
-        <label className="mobile-tab-picker__label" htmlFor="mobile-tab-select">메뉴 선택</label>
-        <select
-          id="mobile-tab-select"
-          className="mobile-tab-picker__select"
-          value={activeTab}
-          onChange={(event) => onSelect(event.target.value)}
-        >
-          {tabs.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}{t.badge ? ` (${t.badge})` : ''}
-            </option>
-          ))}
-        </select>
-      </nav>
-    </>
+// 휴대폰 하단 탭 바 — 엄지가 닿는 곳에서 네 도구를 오간다
+export function BottomNav({ tabs, activeTab, onSelect }) {
+  return (
+    <nav className="bottom-nav" aria-label="메뉴" style={{ '--n': tabs.length }}>
+      {tabs.map((t) => {
+        const Icon = ICONS[t.id] || Calculator;
+        const active = t.id === activeTab;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            className="bottom-nav-item"
+            data-tab={t.id}
+            aria-current={active ? 'page' : undefined}
+            onClick={() => onSelect(t.id)}
+          >
+            <Icon aria-hidden="true" />
+            <span>{t.short}</span>
+          </button>
+        );
+      })}
+    </nav>
   );
 }

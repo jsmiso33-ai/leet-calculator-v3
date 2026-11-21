@@ -1,0 +1,122 @@
+/* 입시결과 비교 화면 */
+
+/* ── 판정 요약 (가운데 정렬) ──────────────────────────────────────── */
+.adm-verdict { display: grid; gap: 24px; padding: 32px 24px 28px; text-align: center; }
+.adm-verdict-copy { display: grid; justify-items: center; gap: 10px; }
+.adm-verdict-title { color: var(--text-1); font-size: var(--fs-28); font-weight: 700; letter-spacing: -0.03em; line-height: 1.3; }
+.adm-verdict-text { max-width: 60ch; color: var(--text-2); font-size: var(--fs-15); line-height: 1.6; white-space: pre-line; font-variant-numeric: tabular-nums; }
+.adm-verdict-missing { color: var(--warning); font-size: var(--fs-14); font-weight: 600; }
+.adm-verdict-go { margin-top: 6px; }
+.adm-verdict-stats { padding-top: 22px; border-top: 1px solid var(--line); }
+.adm-verdict-stats .metric { justify-items: center; }
+.adm-distrib { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
+
+/* ── 비교 ─────────────────────────────────────────────────────────── */
+.adm-compare-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm-compare-table { margin-top: 12px; table-layout: fixed; }
+.adm-compare-table th:first-child { width: 132px; }
+.adm-compare-table thead th { height: 44px; }
+.adm-compare-table thead th.adm-compare-school { color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
+.adm-compare-table td,
+.adm-compare-table tbody th { height: 44px; }
+.adm-compare-table .num-left { font-variant-numeric: tabular-nums; font-weight: 600; }
+.adm-compare-table thead th.adm-compare-empty { color: var(--text-4); font-size: var(--fs-13); font-weight: 500; }
+.adm-compare-table tbody tr:hover .adm-compare-blank { background: transparent; }
+
+/* ── 목록 ─────────────────────────────────────────────────────────── */
+.adm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 16px 24px 4px;
+}
+.adm-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm-sort { width: auto; min-width: 168px; height: 44px; }
+.adm-toolbar .filter-btn { height: 44px; }
+.adm-filter-wrap { padding: 8px 24px 0; }
+.adm-filter-wrap .filter-panel { padding: 16px 0 4px; border-top: 1px solid var(--line); border-radius: 0; }
+
+.adm-table { margin-top: 12px; }
+.adm-table th.col-fav,
+.adm-table td.col-fav { width: 52px; padding-right: 0; }
+.adm-table td.col-fav .fav-btn { margin: 0 0 0 -8px; }
+.adm-school { min-width: 168px; }
+.adm-school-name { display: block; color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
+.adm-school-sub { display: block; max-width: 280px; margin-top: 1px; overflow: hidden; color: var(--text-4); font-size: var(--fs-12); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.adm-table tr.is-selected { background: var(--accent-weak); }
+.adm-table tr.is-selected:hover { background: var(--accent-weak-hover); }
+.adm-table .group-row td { padding-left: 24px; }
+
+.adm-diff { font-weight: 700; font-variant-numeric: tabular-nums; }
+.adm-diff.is-plus { color: var(--success); }
+.adm-diff.is-minus { color: var(--danger); }
+.adm-diff.is-even { color: var(--text-3); }
+
+.compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.compare-toggle:hover { background: var(--gray-50); color: var(--text-1); }
+.compare-toggle svg { width: 15px; height: 15px; }
+.compare-toggle.is-on { background: var(--accent); box-shadow: none; color: #fff; }
+.compare-toggle.is-on:hover { background: var(--accent-hover); }
+@media (pointer: coarse) {
+  .compare-toggle { height: 40px; }
+}
+.compare-toggle.is-compact { width: 40px; height: 40px; padding: 0; border-radius: var(--r-control); }
+.compare-toggle.is-compact svg { width: 18px; height: 18px; }
+
+/* 휴대폰: 표 대신 학교별 묶음 */
+.adm-items { margin-top: 8px; list-style: none; }
+.adm-items-sep { padding: 10px 20px; background: var(--surface-sunken); color: var(--text-3); font-size: var(--fs-12); font-weight: 600; }
+.adm-item { display: grid; gap: 10px; padding: 14px 20px 16px; border-top: 1px solid var(--line); }
+.adm-item.is-selected { background: var(--accent-weak); }
+.adm-item-top { display: flex; align-items: center; gap: 4px; }
+.adm-item-top .fav-btn { margin: 0 0 0 -8px; }
+.adm-item-title { display: grid; flex: 1 1 auto; min-width: 0; }
+.adm-item-title strong { color: var(--text-1); font-size: var(--fs-16); font-weight: 700; }
+.adm-item-title span { color: var(--text-4); font-size: var(--fs-12); font-weight: 500; font-variant-numeric: tabular-nums; }
+.adm-item-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.adm-item-stats div { display: grid; gap: 1px; }
+.adm-item-stats dt { color: var(--text-3); font-size: var(--fs-12); font-weight: 500; }
+.adm-item-stats dd { color: var(--text-1); font-size: var(--fs-15); font-weight: 700; font-variant-numeric: tabular-nums; }
+.adm-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-3); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.adm-item-note { color: var(--text-4); font-size: var(--fs-12); line-height: 1.5; }
+
+@media (max-width: 899px) {
+  .adm-verdict { padding: 24px 20px 22px; gap: 20px; }
+  .adm-verdict-title { font-size: var(--fs-24); }
+  .adm-verdict-text { font-size: var(--fs-14); }
+  .adm-verdict-stats { --cols: 2; row-gap: 18px; }
+  .adm-verdict-stats .metric:nth-child(3) { grid-column: 1 / -1; box-shadow: none; }
+  .adm-toolbar { padding: 14px 20px 4px; }
+  .adm-grade-seg { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .adm-grade-seg::-webkit-scrollbar { display: none; }
+  .adm-grade-seg .seg-item { flex: 1 0 auto; padding: 0 10px; font-size: var(--fs-13); }
+  .adm-toolbar-right { width: 100%; }
+  .adm-sort { flex: 1 1 0; min-width: 0; }
+  .adm-toolbar-right .filter-btn { flex: 1 1 0; justify-content: flex-start; }
+  .adm-toolbar-right .filter-btn .filter-chevron { margin-left: auto; }
+  .adm-filter-wrap { padding: 8px 20px 0; }
+  .adm-compare-table th:first-child { width: 100px; }
+  .adm-compare-table th,
+  .adm-compare-table td { padding-left: 6px; padding-right: 6px; font-size: var(--fs-13); white-space: nowrap; }
+  .adm-compare-table th:first-child,
+  .adm-compare-table td:first-child { padding-left: 16px; }
+  .adm-compare-table th:last-child,
+  .adm-compare-table td:last-child { padding-right: 16px; }
+  .adm-compare-table thead th.adm-compare-school { font-size: var(--fs-14); }
+}

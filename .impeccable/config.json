@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "site-tailwind.css"
+        ],
+        "createdAt": "2026-11-21T16:38:04.535Z",
+        "reason": "generated minified Tailwind utility bundle (tw: prefix), only loaded by the disabled DailyTab; it defines utilities, not a composed gray-on-color surface — model triage"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "3px",
+        "files": [
+          "src/styles/components.css"
+        ],
+        "createdAt": "2026-11-21T16:54:34.099Z",
+        "reason": "detector reads 'calc(var(--r-md) - 3px)' (concentric 9px segment radius, documented in DESIGN.md Shapes) as a 3px radius — model triage"
+      }
+    ]
+  }
+}

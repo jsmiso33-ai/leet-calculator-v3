@@ -1,0 +1,63 @@
+/* 현재 꺼 둔 탭(오늘의 지문·기출문제)의 최소 스타일. 다시 켜면 이 파일부터 손볼 것.
+   오늘의 지문은 tw: 유틸(site-tailwind.css)도 함께 쓴다(DailyTab.jsx가 불러옴). */
+
+/* 기출문제 */
+.exams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.exam-card { display: grid; gap: 10px; padding: 18px 20px; }
+.exam-year { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; text-decoration: none; }
+.exam-year:hover { color: var(--accent); }
+.exam-row { display: flex; align-items: center; gap: 6px; }
+.exam-subj { flex: 1 1 auto; color: var(--text-2); font-size: var(--fs-14); font-weight: 600; }
+
+/* 오늘의 지문 */
+#tab-daily .input-area { padding: 24px; border-radius: var(--r-lg); background: var(--surface); }
+#tab-daily .section-label { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; }
+#tab-daily .section-desc { margin-top: 4px; color: var(--text-3); font-size: var(--fs-14); }
+#tab-daily .btn-primary,
+#tab-daily .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-15);
+  font-weight: 600;
+}
+#tab-daily .btn-primary:disabled,
+#tab-daily .btn-secondary:disabled { opacity: 0.45; }
+
+#tab-daily .exam-paper { padding: 28px; border-radius: var(--r-lg); background: var(--surface); }
+#tab-daily .exam-meta { color: var(--text-3); font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
+#tab-daily .exam-title { margin-top: 6px; color: var(--text-1); font-size: var(--fs-24); font-weight: 700; letter-spacing: -0.02em; }
+#tab-daily .exam-instr { margin-top: 16px; color: var(--text-2); font-size: var(--fs-15); font-weight: 600; }
+#tab-daily .exam-instr .range { margin-right: 6px; color: var(--accent); }
+#tab-daily .exam-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; margin-top: 18px; }
+#tab-daily .exam-passage { color: var(--text-1); font-size: var(--fs-16); line-height: 1.85; }
+#tab-daily .exam-passage p + p { margin-top: 10px; }
+#tab-daily .exam-questions { display: grid; align-content: start; gap: 24px; }
+#tab-daily .exam-q { display: grid; gap: 10px; }
+#tab-daily .exam-stem { color: var(--text-1); font-size: var(--fs-15); font-weight: 600; line-height: 1.6; }
+#tab-daily .exam-stem .qno { margin-right: 6px; font-weight: 700; }
+#tab-daily .exam-qtype { margin-left: 6px; color: var(--text-4); font-size: var(--fs-13); font-weight: 500; }
+#tab-daily .exam-choices { display: grid; gap: 6px; }
+#tab-daily .exam-choices button { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-sunken); color: var(--text-1); font-size: var(--fs-14); line-height: 1.55; text-align: left; }
+#tab-daily .exam-choices button:hover:not(:disabled) { background: var(--accent-weak); }
+#tab-daily .exam-choices .num { flex: none; font-weight: 700; }
+#tab-daily .exam-explain { padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-sunken); color: var(--text-2); font-size: var(--fs-14); line-height: 1.6; }
+#tab-daily .exam-explain .verdict { display: block; margin-bottom: 4px; font-weight: 700; }
+#tab-daily .exam-explain .label { color: var(--text-3); font-weight: 700; }
+#tab-daily .exam-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#tab-daily .exam-score { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; font-variant-numeric: tabular-nums; }
+#tab-daily .ans-wrap { margin-top: 12px; overflow-x: auto; }
+#tab-daily .ans-table { font-size: var(--fs-13); font-variant-numeric: tabular-nums; }
+#tab-daily .ans-table th,
+#tab-daily .ans-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+#tab-daily .ans-table .ans-name { text-align: left; font-weight: 600; }
+#tab-daily .ans-table .ans-correct td { background: var(--success-weak); }
+#tab-daily .ans-dist-a { color: var(--success); font-weight: 700; }
+
+@media (max-width: 899px) {
+  #tab-daily .exam-paper { padding: 20px; }
+  #tab-daily .exam-grid { grid-template-columns: 1fr; }
+}

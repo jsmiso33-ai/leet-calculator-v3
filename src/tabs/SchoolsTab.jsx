@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine } from 'lucide-react';
+import { ArrowDownToLine, Check, Info, Search, Star, X } from 'lucide-react';
 import { LAW_SCHOOLS } from '../../data/schools.js';
 import { calcSchool } from '../lib/schoolCalc.js';
 import { calcForYear } from '../lib/score.js';
@@ -8,15 +8,17 @@ import { useSchoolInput } from '../context/SchoolInputContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { withTimeout } from '../lib/supabase.js';
 import { track } from '../lib/analytics.js';
-import { useAnimatedDisclosure } from '../lib/useAnimatedDisclosure.js';
+import PageHeader from '../components/PageHeader.jsx';
+import { SchoolFilterButton, SchoolFilterPanel } from '../components/SchoolFilter.jsx';
+import '../styles/schools.css';
 
 const SORTS = [
-  ['leet', 'LEET 비중 높은 순'],
-  ['alpha', '학교명 가나다순'],
-  ['myscore', '내 점수율 높은 순'],
+  ['leet', 'LEET 비중순'],
+  ['alpha', '가나다순'],
+  ['myscore', '내 점수율순'],
 ];
 
-// ── 기출 풀이 기록에서 LEET 점수 불러오기 (레거시 import-log 위젯 이식) ────────
+// ── 기출 풀이 기록에서 LEET 점수 불러오기 ─────────────────────────────────
 // 게스트면 localStorage, 로그인 상태면 클라우드(leet_logs)에서 기록을 읽는다.
 function ImportLogRow({ onApply }) {
   const { user, supabase } = useAuth();
@@ -31,15 +33,15 @@ function ImportLogRow({ onApply }) {
     const onDocClick = (e) => {
       if (rowRef.current && !rowRef.current.contains(e.target)) setOpen(false);
     };
-    document.addEventListener('click', onDocClick);
     const onEscape = (e) => {
       if (e.key !== 'Escape') return;
       setOpen(false);
       triggerRef.current?.focus();
     };
+    document.addEventListener('pointerdown', onDocClick);
     document.addEventListener('keydown', onEscape);
     return () => {
-      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('pointerdown', onDocClick);
       document.removeEventListener('keydown', onEscape);
     };
   }, [open]);
@@ -84,35 +86,40 @@ function ImportLogRow({ onApply }) {
   const fmt = (v) => (v !== null && v !== undefined ? v.toFixed(1) : '—');
 
   return (
-    <div className="import-log-row" ref={rowRef}>
-      <div className="qs-import-action">
-        <button ref={triggerRef} type="button" className="import-log-btn" onClick={toggle} aria-expanded={open} aria-controls="qs-import-list">
-          <ArrowDownToLine size={15} aria-hidden="true" /> 기출 풀이 기록에서 불러오기
-        </button>
-        {appliedYear && <span className="import-log-applied" role="status">{appliedYear}학년도 적용됨</span>}
-      </div>
+    <div className="import-log" ref={rowRef}>
+      <button ref={triggerRef} type="button" className="link-btn" onClick={toggle} aria-expanded={open} aria-controls="qs-import-list">
+        <ArrowDownToLine aria-hidden="true" />기출 풀이 기록에서 불러오기
+      </button>
+      {appliedYear && <span className="import-applied" role="status"><Check aria-hidden="true" />{appliedYear}학년도 적용됨</span>}
       {open && (
-        <div className="import-log-dropdown" id="qs-import-list">
-          <div className="import-log-list">
-            {entries === null && <div className="import-log-empty">불러오는 중...</div>}
-            {entries !== null && entries.length === 0 && (
-              <div className="import-log-empty">기출 풀이 기록이 없습니다.<br />기출 풀이 기록 탭에서 먼저 점수를 기록하세요.</div>
-            )}
-            {entries !== null && entries.length > 0 && items.length === 0 && (
-              <div className="import-log-empty">유효한 점수가 있는 기록이 없습니다.</div>
-            )}
-            {items.map(({ entry, result }, idx) => (
-              <div key={entry.id || idx} className="import-log-item" role="button" tabIndex={0}
-                onClick={() => { onApply(result); setAppliedYear(entry.year); setOpen(false); track('school_import_log', { year: entry.year }); }}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } }}>
-                <span className="ili-year">{entry.year}</span>
-                <span className="ili-scores">
-                  언어 {fmt(result.eon.std)} / 추리 {fmt(result.chu.std)} · 백분위 {fmt(result.eon.pct)} / {fmt(result.chu.pct)}{entry.memo ? ` (${entry.memo})` : ''}
-                </span>
-                <span className="ili-date">{entry.date || ''}</span>
-              </div>
-            ))}
-          </div>
+        <div className="popover import-popover" id="qs-import-list">
+          {entries === null && <p className="import-empty" role="status">불러오는 중…</p>}
+          {entries !== null && entries.length === 0 && (
+            <p className="import-empty">아직 풀이 기록이 없습니다. 풀이 기록 탭에서 먼저 점수를 기록하세요.</p>
+          )}
+          {entries !== null && entries.length > 0 && items.length === 0 && (
+            <p className="import-empty">점수가 있는 기록이 없습니다.</p>
+          )}
+          {items.length > 0 && (
+            <ul className="import-list">
+              {items.map(({ entry, result }, idx) => (
+                <li key={entry.id || idx}>
+                  <button
+                    type="button"
+                    className="import-item"
+                    onClick={() => { onApply(result); setAppliedYear(entry.year); setOpen(false); track('school_import_log', { year: entry.year }); }}
+                  >
+                    <span className="import-year">{entry.year}학년도</span>
+                    <span className="import-scores">
+                      언어 {fmt(result.eon.std)} · 추리 {fmt(result.chu.std)}
+                      <span> 백분위 {fmt(result.eon.pct)} · {fmt(result.chu.pct)}</span>
+                    </span>
+                    <span className="import-date">{entry.date ? entry.date.replaceAll('-', '.') : ''}{entry.memo ? ` · ${entry.memo}` : ''}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>
@@ -128,48 +135,56 @@ function rangeError(value, min, max) {
   return null;
 }
 
-// 숫자 입력칸: 단위/만점 표시를 칸 안쪽 오른쪽에 붙이고, 범위를 벗어나면 바로 알려준다
-function NumField({ id, label, value, onChange, placeholder, prefix, suffix, error, step = '0.1', inputMode = 'decimal' }) {
+// 숫자 입력칸: 단위/만점은 칸 안쪽에 붙이고, 범위를 벗어나면 바로 알려준다
+function NumField({ id, label, value, onChange, prefix, suffix, error, step = '0.1', inputMode = 'decimal' }) {
+  const filled = value !== null && value !== undefined;
   return (
-    <div className={'qs-num' + (prefix ? ' has-prefix' : '') + (error ? ' invalid' : (value !== null && value !== undefined ? ' filled' : ''))}>
-      <input
-        id={id}
-        type="number"
-        inputMode={inputMode}
-        step={step}
-        placeholder={placeholder}
-        aria-label={label}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        value={value ?? ''}
-        onChange={onChange}
-        data-qs-input=""
-      />
-      {prefix && <span className="qs-prefix" aria-hidden="true">{prefix}</span>}
-      {suffix && <span className="qs-suffix" aria-hidden="true">{suffix}</span>}
-      {error && <span className="qs-error" id={`${id}-error`} aria-live="polite">{error}</span>}
+    <div className={'qs-num' + (error ? ' is-invalid' : filled ? ' is-filled' : '')}>
+      <div className="qs-num-box">
+        {prefix && <span className="qs-affix" aria-hidden="true">{prefix}</span>}
+        <input
+          id={id}
+          type="number"
+          inputMode={inputMode}
+          step={step}
+          aria-label={label}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          value={value ?? ''}
+          onChange={onChange}
+          data-qs-input=""
+        />
+        {suffix && <span className="qs-affix" aria-hidden="true">{suffix}</span>}
+      </div>
+      {error && <span className="field-error" id={`${id}-error`} aria-live="polite">{error}</span>}
     </div>
   );
 }
 
-function Segmented({ value, onChange, options, label, labelledBy }) {
+function Segmented({ value, onChange, options, label, name }) {
   return (
-    <div className="qs-seg" role="radiogroup" aria-label={label} aria-labelledby={labelledBy}>
+    <div className="seg seg-block" role="radiogroup" aria-label={label}>
       {options.map(([key, text]) => (
-        <label key={key} className={'qs-choice' + (value === key ? ' on' : '')}>
-          <input type="radio" name={labelledBy || label} value={key} checked={value === key} onChange={() => onChange(key)} />
-          <span>{text}</span>
+        <label key={key} className={'seg-item' + (value === key ? ' on' : '')}>
+          <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />
+          {text}
         </label>
       ))}
     </div>
   );
 }
 
+function GroupState({ error, missing, missingText = '필요' }) {
+  if (error) return <span className="badge badge-danger">점수 확인</span>;
+  if (missing) return <span className="badge badge-outline">{missingText}</span>;
+  return null;
+}
+
 export default function SchoolsTab() {
   const { schState, patch, input, favSet, getFavoriteSchoolNames, toggleFavorite, handoff } = useSchoolInput();
   const [searchQuery, setSearchQuery] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
-  const schoolFilter = useAnimatedDisclosure();
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const gpaMissing = schState.gpaPct === null && schState.gpaScore === null;
   const engMissing = schState.engScore === null;
@@ -185,7 +200,6 @@ export default function SchoolsTab() {
       if (!el) return;
       const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       const note = document.querySelector('#tab-schools .handoff-note');
-      // 안내 문구를 화면 위쪽에 두면 바로 아래의 입력칸도 함께 보인다(모바일 포함)
       if (note) note.scrollIntoView({ block: 'start', behavior });
       else el.scrollIntoView({ block: 'center', behavior });
       el.focus({ preventScroll: true });
@@ -225,7 +239,8 @@ export default function SchoolsTab() {
   const leetError = inputErrors.eonStd || inputErrors.chuStd || inputErrors.eonPct || inputErrors.chuPct;
   const gpaError = inputErrors.gpaScore || inputErrors.gpaPct;
   const leetDone = schState.eonStd !== null && schState.chuStd !== null && !leetError;
-  const engScoreSchools = ENG_SCORE_SCHOOLS;
+  const gpaDone = !gpaMissing && !gpaError;
+  const engDone = !engMissing && !inputErrors.engScore;
 
   // Enter를 누르면 다음 입력칸으로 이동
   const focusNextOnEnter = (e) => {
@@ -248,7 +263,7 @@ export default function SchoolsTab() {
   if (q) filtered = filtered.filter((s) => s.name.toLowerCase().includes(q));
 
   // 정렬
-  let schools = filtered.map((s) => ({ school: s, calc: calcSchool(s, input) }));
+  const schools = filtered.map((s) => ({ school: s, calc: calcSchool(s, input) }));
   if (schState.sortBy === 'leet') schools.sort((a, b) => b.school.leetRatio - a.school.leetRatio);
   else if (schState.sortBy === 'alpha') schools.sort((a, b) => a.school.name.localeCompare(b.school.name, 'ko'));
   else if (schState.sortBy === 'myscore') schools.sort((a, b) => {
@@ -258,16 +273,15 @@ export default function SchoolsTab() {
   });
   if (favSet.size > 0) schools.sort((a, b) => Number(favSet.has(b.school.name)) - Number(favSet.has(a.school.name)));
 
-  const countText = q
-    ? `"${searchQuery.trim()}" 검색: ${filtered.length}개`
-    : (!Array.isArray(schState.selectedSchools) ? `전체 ${LAW_SCHOOLS.length}개 표시 중` : `${filtered.length} / ${LAW_SCHOOLS.length}개 표시 중`);
+  const filterCount = !Array.isArray(schState.selectedSchools) ? `${LAW_SCHOOLS.length}/${LAW_SCHOOLS.length}` : `${schState.selectedSchools.length}/${LAW_SCHOOLS.length}`;
+  const resultText = q ? `‘${searchQuery.trim()}’ ${filtered.length}개교` : `${schools.length}개교`;
 
-  // 칩 그룹
   const selSetForChips = schState.selectedSchools === null
     ? new Set(LAW_SCHOOLS.map((s) => s.name))
     : new Set(schState.selectedSchools);
-  const groups = { '서울': [], '경기/인천': [], '지방': [] };
-  LAW_SCHOOLS.forEach((s) => { const g = s.group || '지방'; (groups[g] || (groups[g] = [])).push(s); });
+  const groupMap = { '서울': [], '경기/인천': [], '지방': [] };
+  LAW_SCHOOLS.forEach((s) => { const g = s.group || '지방'; (groupMap[g] || (groupMap[g] = [])).push({ name: s.name, selected: selSetForChips.has(s.name) }); });
+  const groups = Object.entries(groupMap).filter(([, list]) => list.length).map(([name, list]) => ({ name, schools: list }));
 
   const toggleChip = (name) => {
     const cur = schState.selectedSchools === null
@@ -286,72 +300,72 @@ export default function SchoolsTab() {
   const setSort = (sort) => { patch({ sortBy: sort }); if (window.track) track('school_sort', { sort }); };
 
   return (
-    <>
-      <section className="input-area qs-panel" aria-labelledby="qs-title">
-        <div className="qs-head">
-          <h2 id="qs-title">정량 점수 입력</h2>
-          <span className="qs-save-note">2027학년도 모집요강 기준 · 입력값 자동 저장</span>
-        </div>
+    <div className="stack">
+      <PageHeader title="학교별 환산점수" meta={`2027학년도 모집요강 기준 · ${LAW_SCHOOLS.length}개교 정량 환산`} />
 
-        {handoff && (
-          <div className="handoff-note" role="status">
-            <strong>계산기 점수를 가져왔습니다</strong>
-            <span>
-              {handoff.year}학년도 언어이해 {handoff.eonStd.toFixed(1)} · 추리논증 {handoff.chuStd.toFixed(1)} (백분위 포함).{' '}
-              {gpaMissing
-                ? '학점을 입력하면 25개교 정량 환산점수가 완성됩니다.'
-                : (engMissing ? '영어 점수를 반영하는 학교는 영어 점수를 입력하면 완성됩니다.' : '아래 학교 카드에서 환산점수를 확인하세요.')}
+      {handoff && (
+        <div className="notice notice-accent handoff-note" role="status">
+          <span className="notice-icon"><Check aria-hidden="true" /></span>
+          <div className="notice-copy">
+            <strong className="notice-title">계산기 점수를 가져왔어요</strong>
+            <span className="notice-text">
+              {handoff.year}학년도 언어이해 {handoff.eonStd.toFixed(1)} · 추리논증 {handoff.chuStd.toFixed(1)} (백분위 포함)
+              {gpaMissing ? ' · 학점을 입력하면 25개교 환산이 완성돼요' : (engMissing ? ' · 영어 점수를 넣으면 영어 반영 학교도 완성돼요' : '')}
             </span>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* 세 묶음 모두 두 줄: 첫 줄은 점수, 둘째 줄은 보조(백분위·만점 기준·시험 종류). 같은 높이로 가로선을 맞춘다. */}
+      <section className="card qs-panel" aria-labelledby="qs-title">
+        <div className="card-head">
+          <h2 className="card-title" id="qs-title">내 정량 점수</h2>
+          <span className="save-note"><Check aria-hidden="true" />자동 저장</span>
+        </div>
+
         <div className="qs-grid" onKeyDown={focusNextOnEnter}>
-          <fieldset className={'qs-block' + (leetDone ? ' done' : '')}>
-            <legend className="qs-block-head">
-              LEET
-              {(leetError || !leetDone) && <span className={'qs-state' + (leetError ? ' has-error' : '')}>{leetError ? '점수 확인' : '필요'}</span>}
+          <fieldset className="qs-group">
+            <legend className="qs-group-head">
+              <span className={'qs-group-name' + (leetDone ? ' is-done' : '')}>LEET</span>
+              <GroupState error={leetError} missing={!leetDone} />
             </legend>
-            <div className="qs-cols"><label htmlFor="sch-eon-std">언어이해</label><label htmlFor="sch-chu-std">추리논증</label></div>
+            <div className="qs-cols qs-cols-2"><label htmlFor="sch-eon-std">언어이해</label><label htmlFor="sch-chu-std">추리논증</label></div>
             <div className="qs-row qs-row-2">
-              <NumField id="sch-eon-std" prefix="표준점수" label="언어이해 표준점수" value={schState.eonStd} onChange={numChange('eonStd')} placeholder="입력" error={inputErrors.eonStd} />
-              <NumField id="sch-chu-std" prefix="표준점수" label="추리논증 표준점수" value={schState.chuStd} onChange={numChange('chuStd')} placeholder="입력" error={inputErrors.chuStd} />
+              <NumField id="sch-eon-std" prefix="표준점수" label="언어이해 표준점수" value={schState.eonStd} onChange={numChange('eonStd')} error={inputErrors.eonStd} />
+              <NumField id="sch-chu-std" prefix="표준점수" label="추리논증 표준점수" value={schState.chuStd} onChange={numChange('chuStd')} error={inputErrors.chuStd} />
             </div>
             <div className="qs-row qs-row-2">
-              <NumField id="sch-eon-pct" prefix="백분위" label="언어이해 백분위 (%)" value={schState.eonPct} onChange={numChange('eonPct')} placeholder="입력" suffix="%" error={inputErrors.eonPct} />
-              <NumField id="sch-chu-pct" prefix="백분위" label="추리논증 백분위 (%)" value={schState.chuPct} onChange={numChange('chuPct')} placeholder="입력" suffix="%" error={inputErrors.chuPct} />
+              <NumField id="sch-eon-pct" prefix="백분위" suffix="%" label="언어이해 백분위 (%)" value={schState.eonPct} onChange={numChange('eonPct')} error={inputErrors.eonPct} />
+              <NumField id="sch-chu-pct" prefix="백분위" suffix="%" label="추리논증 백분위 (%)" value={schState.chuPct} onChange={numChange('chuPct')} error={inputErrors.chuPct} />
             </div>
           </fieldset>
 
-          <fieldset className={'qs-block' + (!gpaMissing && !gpaError ? ' done' : '')}>
-            <legend className="qs-block-head">
-              학부 성적
-              {(gpaError || gpaMissing) && <span className={'qs-state' + (gpaError ? ' has-error' : '')}>{gpaError ? '점수 확인' : '필요'}</span>}
+          <fieldset className="qs-group">
+            <legend className="qs-group-head">
+              <span className={'qs-group-name' + (gpaDone ? ' is-done' : '')}>학부 성적</span>
+              <GroupState error={gpaError} missing={gpaMissing} />
             </legend>
-            <div className="qs-cols"><label htmlFor="sch-gpa-score">평점</label><label htmlFor="sch-gpa-pct">백분위</label></div>
+            <div className="qs-cols qs-cols-2"><label htmlFor="sch-gpa-score">평점</label><label htmlFor="sch-gpa-pct">백분위</label></div>
             <div className="qs-row qs-row-2">
-              <NumField id="sch-gpa-score" label={`학부 평점 (${schState.gpaScale} 만점)`} value={schState.gpaScore} onChange={numChange('gpaScore')} placeholder="평점" step="0.01" suffix={`/ ${schState.gpaScale}`} error={inputErrors.gpaScore} />
-              <NumField id="sch-gpa-pct" label="학부 성적 백분위 (%)" value={schState.gpaPct} onChange={numChange('gpaPct')} placeholder="백분위" step="0.01" suffix="%" error={inputErrors.gpaPct} />
+              <NumField id="sch-gpa-score" label={`학부 평점 (${schState.gpaScale} 만점)`} value={schState.gpaScore} onChange={numChange('gpaScore')} step="0.01" suffix={`/ ${schState.gpaScale}`} error={inputErrors.gpaScore} />
+              <NumField id="sch-gpa-pct" label="학부 성적 백분위 (%)" value={schState.gpaPct} onChange={numChange('gpaPct')} step="0.01" suffix="%" error={inputErrors.gpaPct} />
             </div>
             <div className="qs-row">
-              <Segmented label="평점 만점 기준" value={schState.gpaScale} onChange={(v) => patch({ gpaScale: v })}
+              <Segmented label="평점 만점 기준" name="gpa-scale" value={schState.gpaScale} onChange={(v) => patch({ gpaScale: v })}
                 options={[['4.5', '4.5 만점'], ['4.3', '4.3 만점'], ['4.0', '4.0 만점']]} />
             </div>
           </fieldset>
 
-          <fieldset className={'qs-block' + (!engMissing && !inputErrors.engScore ? ' done' : '')}>
-            <legend className="qs-block-head">
-              공인영어
-              {inputErrors.engScore
-                ? <span className="qs-state has-error">점수 확인</span>
-                : engMissing && <span className="qs-state">{engScoreSchools}개교 반영</span>}
+          <fieldset className="qs-group">
+            <legend className="qs-group-head">
+              <span className={'qs-group-name' + (engDone ? ' is-done' : '')}>공인영어</span>
+              <GroupState error={inputErrors.engScore} missing={engMissing} missingText={`${ENG_SCORE_SCHOOLS}개교 반영`} />
             </legend>
             <div className="qs-cols"><label htmlFor="sch-eng-score">점수</label></div>
             <div className="qs-row">
-              <NumField id="sch-eng-score" label={`공인영어 점수 (${ENG_MAX[schState.engType]} 만점)`} value={schState.engScore} onChange={numChange('engScore')} placeholder="점수" step="1" inputMode="numeric" suffix={`/ ${ENG_MAX[schState.engType]}`} error={inputErrors.engScore} />
+              <NumField id="sch-eng-score" label={`공인영어 점수 (${ENG_MAX[schState.engType]} 만점)`} value={schState.engScore} onChange={numChange('engScore')} step="1" inputMode="numeric" suffix={`/ ${ENG_MAX[schState.engType]}`} error={inputErrors.engScore} />
             </div>
             <div className="qs-row">
-              <Segmented label="공인영어 시험 종류" value={schState.engType} onChange={(v) => patch({ engType: v })}
+              <Segmented label="공인영어 시험 종류" name="eng-type" value={schState.engType} onChange={(v) => patch({ engType: v })}
                 options={[['toeic', 'TOEIC'], ['teps', 'TEPS'], ['toefl', 'TOEFL iBT']]} />
             </div>
           </fieldset>
@@ -359,143 +373,119 @@ export default function SchoolsTab() {
 
         <div className="qs-foot">
           <ImportLogRow onApply={applyLogResult} />
-          <span className="qs-foot-sep" aria-hidden="true">·</span>
-          <button type="button" className="qs-guide-toggle" aria-expanded={guideOpen} aria-controls="qs-guide" onClick={() => setGuideOpen((v) => !v)}>
-            입력 방법 안내
+          <button type="button" className="link-btn" aria-expanded={guideOpen} aria-controls="qs-guide" onClick={() => setGuideOpen((v) => !v)}>
+            <Info aria-hidden="true" />입력 방법 안내
           </button>
         </div>
         {guideOpen && (
           <ul className="qs-guide" id="qs-guide">
-            <li><strong>LEET 표준점수 / 백분위</strong>: 표준점수는 거의 모든 학교에서 사용되고, 백분위는 서울대·고려대·아주대·부산대 등에서 추가로 사용됩니다. 표준점수만 입력해도 대부분 학교는 계산됩니다.</li>
-            <li><strong>GPA 백분위</strong>: 학교마다 환산식이 달라서 본인 학교에서 받은 백분위(또는 동일 학과 내 본인 위치)를 직접 입력하세요. 학적팀에서 발급받거나 졸업증명서/성적증명서에서 확인할 수 있습니다.</li>
-            <li><strong>GPA 평점</strong>: 한국외대·중앙대·영남대·동아대·원광대·인하대 등은 평점 자체를 환산표에 적용합니다. 백분위만 입력하면 추정 평점으로 계산하니 가능하면 둘 다 입력하세요.</li>
-            <li><strong>영어</strong>: {ENG_SCORE_SCHOOLS}개 학교만 점수 반영, 나머지는 P/F입니다 (각 학교 카드에 표시). TEPS는 뉴텝스 기준입니다.</li>
-            <li>실제 입시 점수는 정성평가(서류·면접)가 더해져 최종 결정되므로, 이 도구는 <strong>정량 영역 비교용</strong>으로만 사용하세요.</li>
+            <li><strong>LEET 표준점수·백분위</strong> 표준점수는 거의 모든 학교가 쓰고, 백분위는 서울대·고려대·아주대·부산대 등이 추가로 씁니다. 표준점수만 넣어도 대부분 학교가 계산됩니다.</li>
+            <li><strong>학부 백분위</strong> 학교마다 환산식이 달라 본인 학교에서 받은 백분위(또는 같은 학과 안 위치)를 넣으세요. 성적증명서나 학적팀에서 확인할 수 있습니다.</li>
+            <li><strong>학부 평점</strong> 한국외대·중앙대·영남대·동아대·원광대·인하대 등은 평점 자체를 환산표에 씁니다. 백분위만 넣으면 추정 평점으로 계산하니 가능하면 둘 다 넣으세요.</li>
+            <li><strong>영어</strong> {ENG_SCORE_SCHOOLS}개교만 점수를 반영하고 나머지는 P/F입니다(학교 카드에 표시). TEPS는 뉴텝스 기준입니다.</li>
+            <li>실제 입시는 서류·면접 같은 정성평가가 더해지므로 이 도구는 <strong>정량 영역 비교용</strong>으로만 쓰세요.</li>
           </ul>
         )}
       </section>
 
-      <section className="schools-controls">
-        <div className="ctrl-label">정렬 기준:</div>
-        <div className="ctrl-buttons">
+      <div className="list-toolbar">
+        <div className="search-box">
+          <Search className="search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            className="input search-input"
+            placeholder="학교 이름 검색"
+            autoComplete="off"
+            enterKeyHint="search"
+            aria-label="학교 이름 검색"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          {searchQuery && (
+            <button type="button" className="btn btn-ghost btn-icon btn-sm search-clear" aria-label="검색어 지우기" onClick={() => setSearchQuery('')}>
+              <X aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <SchoolFilterButton open={filterOpen} onClick={() => setFilterOpen((v) => !v)} countText={filterCount} controls="schools-filter" />
+        <div className="seg toolbar-seg" role="group" aria-label="정렬 기준">
           {SORTS.map(([key, label]) => (
-            <button key={key} className={'sort-btn' + (schState.sortBy === key ? ' active' : '')} data-sort={key} onClick={() => setSort(key)}>{label}</button>
+            <button key={key} type="button" className="seg-item" aria-pressed={schState.sortBy === key} data-sort={key} onClick={() => setSort(key)}>{label}</button>
           ))}
         </div>
-      </section>
-
-      <details className={'school-filter-card' + (schoolFilter.closing ? ' closing' : '')} open={schoolFilter.open}>
-        <summary onClick={schoolFilter.onSummaryClick}>
-          <span className="sf-label">학교 선택</span>
-          <span className="sf-count">{countText}</span>
-        </summary>
-        <div className="disclosure-panel"><div className="disclosure-panel-inner">
-        <div className="sf-body">
-          <div className="sf-quick-actions">
-            <button style={{ '--i': 0 }} onClick={() => quickSelect('all')}>전체 선택</button>
-            <button style={{ '--i': 1 }} onClick={() => quickSelect('favorites')}>즐겨찾기만</button>
-            <button style={{ '--i': 2 }} onClick={() => quickSelect('seoul')}>서울권만</button>
-            <button style={{ '--i': 3 }} onClick={() => quickSelect('metro')}>서울/경기·인천</button>
-            <button style={{ '--i': 4 }} onClick={() => quickSelect('clear')}>선택 해제</button>
-          </div>
-          <div className="sf-chips">
-            {(() => {
-              let stagger = 5;
-              return Object.entries(groups).map(([gName, gSchools]) => gSchools.length === 0 ? null : (
-                <div key={gName} className="sch-chip-group" data-region={gName}>
-                  <div className="sch-chip-glabel" style={{ '--i': stagger++ }}>{gName}</div>
-                  <div className="sch-chip-row">
-                    {gSchools.map((s) => (
-                      <div key={s.name} style={{ '--i': stagger++ }} className={'sch-chip' + (selSetForChips.has(s.name) ? ' active' : '')} role="button" tabIndex={0}
-                        onClick={() => toggleChip(s.name)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleChip(s.name); } }}>
-                        {s.name}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ));
-            })()}
-          </div>
-        </div>
-        </div></div>
-      </details>
-
-      <div className="school-search-bar tw:!flex tw:!items-center tw:!gap-2 tw:!rounded-xl tw:!border tw:!border-slate-200 tw:!bg-white tw:!px-3 tw:!py-2 tw:!shadow-sm">
-        <svg className="school-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm10 2-4.35-4.35" /></svg>
-        <input type="search" className="school-search-input" placeholder="학교 이름 검색 (예: 서울, 연세, 부산)" autoComplete="off" enterKeyHint="search" aria-label="학교 이름 검색"
-          value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-        {searchQuery && (
-          <button type="button" className="school-search-clear" aria-label="검색어 지우기" style={{ display: 'flex' }} onClick={() => setSearchQuery('')}>✕</button>
-        )}
       </div>
 
-      <section className="schools-grid">
+      {filterOpen && <SchoolFilterPanel id="schools-filter" groups={groups} onToggle={toggleChip} onQuick={quickSelect} />}
+
+      <p className="list-count" aria-live="polite">{resultText}{favSet.size > 0 && ' · 즐겨찾기 먼저'}</p>
+
+      <section className="school-grid" aria-label="학교별 환산점수">
         {schools.length === 0 ? (
-          <div className="empty-state" style={{ gridColumn: '1 / -1' }}>
-            {q ? `"${searchQuery.trim()}" 검색 결과가 없습니다. 다른 학교 이름으로 검색해 보세요.` : '선택된 학교가 없습니다. 학교 선택에서 하나 이상 선택하세요.'}
+          <div className="card empty school-empty">
+            {q ? <><strong>‘{searchQuery.trim()}’ 검색 결과가 없습니다</strong><span>다른 학교 이름으로 검색해 보세요.</span></>
+              : <><strong>선택된 학교가 없습니다</strong><span>학교 선택에서 하나 이상 고르세요.</span></>}
           </div>
         ) : schools.map(({ school: s, calc: c }) => (
           <SchoolCard key={s.name} s={s} c={c} isFavorite={favSet.has(s.name)} onToggleFavorite={() => toggleFavorite(s.name)} />
         ))}
       </section>
-    </>
-  );
-}
-
-function ScoreRow({ area, fillClass, barPct, valNode }) {
-  return (
-    <div className="sc-row">
-      <div className="sc-area">{area}</div>
-      <div className="sc-bar">{barPct != null && <div className={'sc-bar-fill' + (fillClass ? ' ' + fillClass : '')} style={{ width: `${barPct}%` }} />}</div>
-      <div className="sc-val">{valNode}</div>
     </div>
   );
 }
 
-function ValWithDenom({ value, denom }) {
-  if (value === null || value === undefined) return <span className="empty">—</span>;
-  return <>{value.toFixed(1)}<span className="denom"> / {denom}</span></>;
+function ScoreRow({ area, tone, value, denom, pf }) {
+  const pct = value !== null && value !== undefined && denom ? Math.max(0, Math.min(100, (value / denom) * 100)) : 0;
+  return (
+    <div className="sc-row">
+      <span className="sc-area">{area}</span>
+      {pf ? <span className="sc-bar is-pf" aria-hidden="true" /> : (
+        <span className="sc-bar" aria-hidden="true"><span className={'sc-fill ' + tone} style={{ width: `${pct}%` }} /></span>
+      )}
+      <span className="sc-val">
+        {pf ? <span className="sc-pf">P/F</span>
+          : value === null || value === undefined ? <span className="dash">—</span>
+            : <>{value.toFixed(1)}<span className="denom"> / {denom}</span></>}
+      </span>
+    </div>
+  );
 }
 
 function SchoolCard({ s, c, isFavorite, onToggleFavorite }) {
-  // 총점이 비어 있으면 무엇이 빠졌는지 알려준다 ("점수 입력 필요"만 반복하지 않도록)
+  // 총점이 비어 있으면 무엇이 빠졌는지 알려준다
   const missingParts = [];
   if (c.leet === null) missingParts.push('LEET');
   if (c.gpa === null) missingParts.push('학점');
   if (s.engType === 'score' && c.eng === null) missingParts.push('영어');
-  const tier = s.leetRatio >= 50 ? '' : (s.leetRatio >= 40 ? 'tier-mid' : 'tier-low');
   const favoriteLabel = isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가';
-  const leetBarPct = c.leet !== null ? (c.leet / c.leetDenom * 100) : 0;
-  const gpaBarPct = c.gpa !== null ? (c.gpa / c.gpaDenom * 100) : 0;
 
   return (
-    <div className={'school-card ' + tier}>
+    <article className="card school-card">
       <div className="sc-head">
-        <div className="sc-title-row">
-          <div className="sc-name">{s.name}</div>
-          <button
-            className={'favorite-btn' + (isFavorite ? ' active' : '')}
-            type="button" aria-pressed={isFavorite} aria-label={`${s.name} ${favoriteLabel}`} title={favoriteLabel} onClick={onToggleFavorite}>
-            {isFavorite ? '★' : '☆'}
-          </button>
+        <div className="sc-title">
+          <h3 className="sc-name">{s.name}</h3>
+          <p className="sc-ratio">LEET 실질반영 <strong>{s.leetRatio.toFixed(1)}%</strong></p>
         </div>
-        <div className="sc-leet-pct">LEET 실질반영 <span className="num">{s.leetRatio.toFixed(1)}%</span></div>
+        <button
+          className={'fav-btn' + (isFavorite ? ' is-on' : '')}
+          type="button" aria-pressed={isFavorite} aria-label={`${s.name} ${favoriteLabel}`} title={favoriteLabel} onClick={onToggleFavorite}
+        >
+          <Star aria-hidden="true" />
+        </button>
       </div>
-      <div className="sc-total-row">
-        <div><span className="sc-total-label">정량 환산점수</span></div>
+      <div className="sc-total">
+        <span className="sc-total-label">정량 환산점수</span>
         {c.total !== null
-          ? <span className="sc-total-val">{c.total.toFixed(1)}<span className="denom">/{c.totalDenom}</span></span>
-          : <span className="sc-total-val empty">{missingParts.length ? `${missingParts.join('·')} 입력 필요` : '— 점수 입력 필요'}</span>}
+          ? <span className="sc-total-val">{c.total.toFixed(1)}<span className="denom"> / {c.totalDenom}</span></span>
+          : <span className="sc-total-missing">{missingParts.length ? `${missingParts.join('·')} 입력 필요` : '점수 입력 필요'}</span>}
       </div>
       <div className="sc-rows">
-        <ScoreRow area="LEET" fillClass="" barPct={leetBarPct} valNode={<ValWithDenom value={c.leet} denom={c.leetDenom} />} />
-        <ScoreRow area="학점" fillClass="gpa" barPct={gpaBarPct} valNode={<ValWithDenom value={c.gpa} denom={c.gpaDenom} />} />
+        <ScoreRow area="LEET" tone="is-leet" value={c.leet} denom={c.leetDenom} />
+        <ScoreRow area="학점" tone="is-gpa" value={c.gpa} denom={c.gpaDenom} />
         {s.engType === 'pf'
-          ? <ScoreRow area="영어" fillClass={null} barPct={null} valNode={<span className="sc-eng-pf">P/F</span>} />
-          : <ScoreRow area="영어" fillClass="eng" barPct={c.eng !== null ? (c.eng / c.engDenom * 100) : 0} valNode={<ValWithDenom value={c.eng} denom={c.engDenom} />} />}
+          ? <ScoreRow area="영어" pf />
+          : <ScoreRow area="영어" tone="is-eng" value={c.eng} denom={c.engDenom} />}
       </div>
-      {s.note && <div className="sc-note">{s.note}</div>}
-    </div>
+      {s.note && <p className="sc-note">{s.note}</p>}
+    </article>
   );
 }

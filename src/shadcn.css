@@ -1,27 +1,24 @@
-/* shadcn/ui 테마 — preflight 없이(기존 styles.css/site-tailwind.css의 base를 건드리지 않음).
-   프리픽스 없는 표준 Tailwind 유틸을 shadcn 컴포넌트에만 사용. @tailwindcss/vite가 src/ 스캔해 생성. */
+/* Tailwind 유틸리티 — 차트 키트(src/components/charts)가 쓰는 프리픽스 없는 클래스 전용.
+   preflight는 넣지 않는다(기본값은 styles/base.css의 @layer base가 맡는다).
+   utilities는 레이어 없이 가져와 사이트 컴포넌트 규칙과 같은 층에서 특이도로 경쟁한다. */
 @import "tailwindcss/theme.css" layer(theme);
-/* utilities는 레이어에 넣지 않는다(unlayered): styles.css의 무레이어 전역 리셋
-   `* { margin:0; padding:0 }`이 @layer utilities를 항상 이겨 padding/box-shadow 유틸이
-   먹지 않던 문제 해결. unprefixed 유틸은 shadcn 컴포넌트에만 쓰이므로 사이트 영향 없음. */
 @import "tailwindcss/utilities.css";
 
-/* shadcn 토큰은 값을 따로 갖지 않고 styles.css :root의 사이트 토큰을 가리킨다(단일 출처).
-   inline: 유틸이 var(--accent) 등을 직접 참조하게 해 런타임 토큰 변경이 그대로 반영된다. */
+/* 유틸리티 색은 값을 따로 갖지 않고 styles/tokens.css의 역할 토큰을 가리킨다(단일 출처). */
 @theme inline {
-  --color-background: var(--bg-card);
-  --color-foreground: var(--ink);
-  --color-card: var(--bg-card);
-  --color-card-foreground: var(--ink);
-  --color-popover: var(--bg-card);
-  --color-popover-foreground: var(--ink);
+  --color-background: var(--surface);
+  --color-foreground: var(--text-1);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text-1);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text-1);
   --color-primary: var(--accent);
   --color-primary-foreground: #ffffff;
-  --color-secondary: var(--bg-subtle);
-  --color-secondary-foreground: var(--ink);
-  --color-muted: var(--bg-subtle);
-  --color-muted-foreground: var(--ink-mute);
-  --color-accent: var(--bg-tint);
+  --color-secondary: var(--surface-sunken);
+  --color-secondary-foreground: var(--text-1);
+  --color-muted: var(--surface-sunken);
+  --color-muted-foreground: var(--text-3);
+  --color-accent: var(--accent-weak);
   --color-accent-foreground: var(--accent-hover);
   --color-destructive: var(--danger);
   --color-destructive-foreground: #ffffff;
@@ -32,125 +29,8 @@
   --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
   --color-chart-tooltip-muted: var(--chart-tooltip-muted);
   --color-chart-label: var(--chart-label);
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-}
-
-/* box-shadow 유틸리티 직접 정의.
-   theme/utilities만 부분 임포트해 Tailwind의 --tw-shadow 합성 인프라가 없어
-   shadow-* / focus:shadow-[..] / ring-* 유틸이 빈 box-shadow로 렌더되는 문제 우회.
-   unlayered 규칙이라 사이트 리셋을 특이도로 이기고, shadcn 컴포넌트에만 적용됨. */
-.sx-focus:focus,
-.sx-focus[data-state="open"] { box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.1); }
-.sx-elevated { box-shadow: 0 10px 32px -12px rgb(var(--line-rgb) / 0.28), 0 4px 10px -6px rgb(var(--line-rgb) / 0.14); }
-
-/* Mobile-safe dialog shell: large close target and a keyboard-aware scroll area. */
-.app-dialog-close {
-  display: inline-flex;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  top: 8px;
-  right: 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--ink-mute);
-  opacity: 1;
-}
-
-.feedback-dialog-content {
-  max-height: min(720px, calc(100dvh - 32px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
-
-@media (max-width: 640px) {
-  .feedback-dialog-content > .app-dialog-close,
-  .travel-dialog-content > .app-dialog-close {
-    position: fixed;
-    z-index: 60;
-    top: max(20px, calc(env(safe-area-inset-top) + 8px));
-    right: max(20px, calc(env(safe-area-inset-right) + 8px));
-  }
-
-  .feedback-dialog-content {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    left: max(12px, env(safe-area-inset-left));
-    width: auto;
-    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
-    padding: 56px 16px 16px;
-    gap: 12px;
-    translate: none;
-    transform: none;
-  }
-
-  .travel-dialog-content {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: auto;
-    left: max(12px, env(safe-area-inset-left));
-    width: auto !important;
-    translate: none;
-    transform: none;
-    animation: none;
-  }
-
-  .feedback-dialog-content :where(input, textarea, select) {
-    font-size: 16px;
-  }
-}
-
-/* Keep auth/feedback usable in phone landscape and other short visual viewports. */
-@media (max-width: 680px), (max-height: 600px) {
-  .travel-dialog-content {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: auto;
-    left: max(12px, env(safe-area-inset-left));
-    grid-template-columns: 1fr;
-    width: auto !important;
-    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    translate: none;
-    transform: none;
-    animation: none;
-  }
-  .travel-dialog-content > .app-dialog-close {
-    position: fixed;
-    z-index: 60;
-    top: max(20px, calc(env(safe-area-inset-top) + 8px));
-    right: max(20px, calc(env(safe-area-inset-right) + 8px));
-  }
-  .travel-signin-visual { display: none; }
-  .travel-signin-form-panel {
-    padding: 56px 18px 22px;
-    overflow: visible;
-  }
-  .travel-signin-form input { font-size: 16px; }
-}
-
-@media (max-height: 600px) {
-  .feedback-dialog-content {
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    left: max(12px, env(safe-area-inset-left));
-    width: auto;
-    max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
-    translate: none;
-    transform: none;
-  }
-  .feedback-dialog-content > .app-dialog-close {
-    position: fixed;
-    z-index: 60;
-    top: max(20px, calc(env(safe-area-inset-top) + 8px));
-    right: max(20px, calc(env(safe-area-inset-right) + 8px));
-  }
-  .feedback-dialog-content :where(input, textarea, select) { font-size: 16px; }
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { LEET } from '../../data/leet.js';
-import { gradeSection, computeWeakness, countFilled, hasMeta, loadQgState, saveQgState, LEET_TAXONOMY, DIFFICULTY_LEVELS } from '../lib/qg.js';
+import { gradeSection, computeWeakness, countFilled, hasMeta, loadQgState, saveQgState, LEET_TAXONOMY } from '../lib/qg.js';
 import { toast, confirmAsync } from '../lib/ui.js';
 
 const YEARS_DESC = Object.keys(LEET).map(Number).sort((a, b) => b - a);
@@ -11,7 +11,7 @@ function todayStr() {
 }
 const EMPTY_SESSION = { eon: {}, chu: {}, memo: '', bulk: {} };
 
-// app.js의 문항별 채점(qg) — 일괄 정답 입력 모드 + 유형별 약점분석
+// 문항별 채점 — 고른 답을 순서대로 넣으면 정답과 비교해 채점하고, 유형·난이도별 약점을 보여준다
 export default function QGrade({ onSave }) {
   const [qgState, setQgState] = useState(loadQgState);
   const [year, setYear] = useState(YEARS_DESC.includes(2026) ? 2026 : YEARS_DESC[0]);
@@ -43,7 +43,6 @@ export default function QGrade({ onSave }) {
   const eonCnt = countFilled(bulkEon, d ? d.items_eon : 30);
   const chuCnt = countFilled(bulkChu, d ? d.items_chu : 40);
 
-  // 결과 텍스트 (qgBulkApplyAll 이식)
   const resultParts = [];
   let hasError = false;
   if (bulkEon.trim()) {
@@ -61,7 +60,6 @@ export default function QGrade({ onSave }) {
   }
   const showResult = (bulkEon.trim() || bulkChu.trim()) && resultParts.length > 0;
 
-  // 오답 문항 번호 목록
   const wrongNums = (g) => (g.ok ? Object.keys(g.marks).filter((n) => g.marks[n] === 'incorrect').map(Number).sort((a, b) => a - b) : []);
   const eonWrong = bulkEon.trim() ? wrongNums(eonGrade) : [];
   const chuWrong = bulkChu.trim() ? wrongNums(chuGrade) : [];
@@ -85,63 +83,61 @@ export default function QGrade({ onSave }) {
     setQgState((prev) => { const n = { ...prev }; delete n[key]; return n; });
   };
 
+  const bulkField = (sec, label, value, cnt, rows) => (
+    <div className="field qg-bulk">
+      <div className="qg-bulk-head">
+        <label className="field-label" htmlFor={`qg-${sec}`}>{label}</label>
+        <span className={'badge' + (cnt.over ? ' badge-danger' : cnt.filled === cnt.max ? ' badge-safe' : ' badge-outline')}>{cnt.filled}/{cnt.max}</span>
+        <button type="button" className="link-btn qg-clear" onClick={() => setBulk(sec, '')}>지우기</button>
+      </div>
+      <textarea id={`qg-${sec}`} className="textarea qg-input" rows={rows} spellCheck={false} value={value} onChange={(e) => setBulk(sec, e.target.value)} />
+    </div>
+  );
+
   return (
     <>
-      <section className="qgrade-section" id="modePerQuestion">
-        <div className="section-label">문항별 채점</div>
-        <div className="section-desc">학년도와 풀이 날짜를 선택하고 본인이 고른 답을 순서대로 입력하면 메타데이터의 정답과 비교해 자동 채점되고, 카테고리·난이도별 약점이 분석됩니다.</div>
-
-        <div className="qgrade-controls">
-          <div className="field">
-            <label>학년도 기출</label>
-            <select className="log-select" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {YEARS_DESC.map((y) => <option key={y} value={y}>{y}학년도</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label>푼 날짜</label>
-            <input type="date" className="log-date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
-          <div className="field" style={{ flex: 2 }}>
-            <label>메모 (선택)</label>
-            <input type="text" className="log-memo" placeholder="예: 추리 후반부 시간 부족" value={session.memo || ''} onChange={(e) => setMemo(e.target.value)} />
-          </div>
+      <section className="card" id="modePerQuestion" aria-labelledby="qg-title">
+        <div className="card-head">
+          <h2 className="card-title" id="qg-title">문항별 채점</h2>
+          <span className="card-meta">고른 답을 순서대로 · 구분자 자유 · 안 푼 문항은 - 또는 0</span>
         </div>
+        <div className="card-body qg-body">
+          <div className="log-grid qg-controls">
+            <div className="field">
+              <label className="field-label" htmlFor="qg-year">학년도 기출</label>
+              <select id="qg-year" className="select" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+                {YEARS_DESC.map((y) => <option key={y} value={y}>{y}학년도</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="qg-date">푼 날짜</label>
+              <input id="qg-date" type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <div className="field log-memo">
+              <label className="field-label" htmlFor="qg-memo">메모 <span className="muted">(선택)</span></label>
+              <input id="qg-memo" type="text" className="input" placeholder="예: 추리 후반부 시간 부족" value={session.memo || ''} onChange={(e) => setMemo(e.target.value)} />
+            </div>
+          </div>
 
-        <div className="qg-mode-pane" id="qgModeBulk">
-          <div className="qg-bulk-help">
-            본인이 고른 답을 순서대로 입력하세요. 공백·쉼표·줄바꿈 등 어떤 구분자든 OK. 안 푼 문항은 <code>-</code> 또는 <code>0</code> 또는 빈칸으로.
-          </div>
-          <div className="qg-bulk-block">
-            <div className="qg-bulk-label">
-              <span>언어이해 <span className={'qg-bulk-cnt' + (eonCnt.filled === eonCnt.max ? ' complete' : '') + (eonCnt.over ? ' over' : '')}>{eonCnt.filled}/{eonCnt.max}</span></span>
-              <button className="btn-tiny" onClick={() => setBulk('eon', '')}>지우기</button>
-            </div>
-            <textarea className="qg-bulk-input" rows="2" placeholder="예: 4 2 3 2 1 4 2 3 4 1  3 1 2 3 3 4 5 4 3 2  5 2 1 5 5 2 3 4 1 2" value={bulkEon} onChange={(e) => setBulk('eon', e.target.value)} />
-          </div>
-          <div className="qg-bulk-block">
-            <div className="qg-bulk-label">
-              <span>추리논증 <span className={'qg-bulk-cnt' + (chuCnt.filled === chuCnt.max ? ' complete' : '') + (chuCnt.over ? ' over' : '')}>{chuCnt.filled}/{chuCnt.max}</span></span>
-              <button className="btn-tiny" onClick={() => setBulk('chu', '')}>지우기</button>
-            </div>
-            <textarea className="qg-bulk-input" rows="3" placeholder="예: 2 3 2 5 3 2 1 4 5 2  1 3 1 5 1 3 5 1 2 3  ..." value={bulkChu} onChange={(e) => setBulk('chu', e.target.value)} />
-          </div>
+          {bulkField('eon', '언어이해', bulkEon, eonCnt, 2)}
+          {bulkField('chu', '추리논증', bulkChu, chuCnt, 3)}
+
           {showResult && (
-            <div className={'qg-bulk-result' + (hasError ? ' has-error' : '')} id="qgBulkResult" style={{ display: 'block' }}>
-              <span>{resultParts.join(' · ')}</span>
+            <div className={'qg-result' + (hasError ? ' has-error' : '')} id="qgBulkResult" aria-live="polite">
+              <p className="qg-result-main">{resultParts.join(' · ')}</p>
               {(eonWrong.length > 0 || chuWrong.length > 0) && (
-                <div className="qg-wrong-list">
-                  {eonWrong.length > 0 && <div>언어 오답 ({eonWrong.length}문항): {eonWrong.map((n) => `${n}번`).join(', ')}</div>}
-                  {chuWrong.length > 0 && <div>추리 오답 ({chuWrong.length}문항): {chuWrong.map((n) => `${n}번`).join(', ')}</div>}
+                <div className="qg-wrong">
+                  {eonWrong.length > 0 && <p><strong>언어 오답 {eonWrong.length}</strong> {eonWrong.map((n) => `${n}번`).join(', ')}</p>}
+                  {chuWrong.length > 0 && <p><strong>추리 오답 {chuWrong.length}</strong> {chuWrong.map((n) => `${n}번`).join(', ')}</p>}
                 </div>
               )}
             </div>
           )}
-        </div>
 
-        <div className="log-actions" style={{ marginTop: '18px' }}>
-          <button className="btn-primary" onClick={handleSave} disabled={saving}>{saving ? '저장 중…' : '채점 결과 저장'}</button>
-          <button className="btn-secondary" onClick={handleReset}>전체 초기화</button>
+          <div className="qg-actions">
+            <button type="button" className="btn btn-secondary" onClick={handleReset}>전체 초기화</button>
+            <button type="button" className="btn btn-primary" onClick={handleSave} disabled={saving} aria-busy={saving}>{saving ? '저장 중…' : '채점 결과 저장'}</button>
+          </div>
         </div>
       </section>
 
@@ -150,26 +146,32 @@ export default function QGrade({ onSave }) {
   );
 }
 
+function StatsShell({ summary, children }) {
+  return (
+    <section className="card" id="qstatsSection" aria-labelledby="qstats-title">
+      <div className="card-head">
+        <h2 className="card-title" id="qstats-title">유형별 정답률</h2>
+        {summary && <span className="card-meta">{summary}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function QStats({ year, session }) {
   if (!hasMeta(year)) {
     return (
-      <section className="qstats-section" id="qstatsSection" style={{ display: 'block' }}>
-        <div className="qstats-header"><div className="section-label" style={{ margin: 0 }}>유형별 정답률 분석</div></div>
-        <div className="qstats-grid" id="qstatsGrid">
-          <div className="qstats-empty" style={{ gridColumn: '1/-1' }}>{year}학년도 메타데이터가 아직 입력되지 않았습니다.<br />관리자 모드(URL에 ?admin=1)에서 정답·카테고리·난이도를 입력하면 약점 분석이 활성화됩니다.</div>
-        </div>
-      </section>
+      <StatsShell>
+        <p className="empty">{year}학년도 정답·유형 데이터가 아직 없습니다.</p>
+      </StatsShell>
     );
   }
   const totalGraded = Object.keys(session.eon).length + Object.keys(session.chu).length;
   if (totalGraded === 0) {
     return (
-      <section className="qstats-section" id="qstatsSection" style={{ display: 'block' }}>
-        <div className="qstats-header"><div className="section-label" style={{ margin: 0 }}>유형별 정답률 분석</div></div>
-        <div className="qstats-grid" id="qstatsGrid">
-          <div className="qstats-empty" style={{ gridColumn: '1/-1' }}>위에서 답안을 입력하면 카테고리·난이도별 정답률이 표시됩니다.</div>
-        </div>
-      </section>
+      <StatsShell>
+        <p className="empty">답안을 입력하면 유형·난이도별 정답률이 표시됩니다.</p>
+      </StatsShell>
     );
   }
 
@@ -178,78 +180,60 @@ function QStats({ year, session }) {
 
   const allCorrect = Object.values(session.eon).filter((v) => v === 'correct').length + Object.values(session.chu).filter((v) => v === 'correct').length;
   const allGraded = Object.keys(session.eon).length + Object.keys(session.chu).length;
-  const summaryText = allGraded > 0 ? `채점 ${allGraded}문항 중 정답 ${allCorrect}개 (${(allCorrect / allGraded * 100).toFixed(1)}%)` : '';
-
-  const Bar = ({ label, actualPct, expectedPct, color, cls, gapNode, valNode }) => (
-    <div className="qstats-row">
-      <span className="qs-label">{label}</span>
-      <div className="qs-bar qs-bar-overlay">
-        <div className={'qs-fill' + (cls ? ' ' + cls : '')} style={{ width: `${actualPct}%`, background: color }} />
-        {expectedPct !== null && expectedPct !== undefined && <div className="qs-bar-expected" style={{ left: `${expectedPct}%` }} title={`예상 ${expectedPct.toFixed(0)}%`} />}
-      </div>
-      <span className="qs-pct">{gapNode}{valNode}</span>
-    </div>
-  );
+  const summaryText = allGraded > 0 ? `채점 ${allGraded}문항 · 정답 ${allCorrect}개 (${(allCorrect / allGraded * 100).toFixed(1)}%)` : '';
 
   const fmtN = (n) => n.toFixed(n % 1 === 0 ? 0 : 1);
-  const gapSpan = (gap) => <span className={gap >= 0 ? 'qs-gap-positive' : 'qs-gap-negative'}>({gap >= 0 ? '+' : ''}{gap})</span>;
+  const Bar = ({ label, actualPct, expectedPct, correct, total }) => {
+    const gap = expectedPct !== null && expectedPct !== undefined ? Math.round(actualPct - expectedPct) : null;
+    return (
+      <div className="qs-stat">
+        <span className="qs-stat-label">{label}</span>
+        <span className="qs-stat-bar" aria-hidden="true">
+          <span className="qs-stat-fill" style={{ width: `${actualPct}%` }} />
+          {expectedPct !== null && expectedPct !== undefined && <span className="qs-stat-expected" style={{ left: `${expectedPct}%` }} />}
+        </span>
+        <span className="qs-stat-val">
+          {gap !== null && <span className={gap >= 0 ? 'is-plus' : 'is-minus'}>{gap >= 0 ? '+' : ''}{gap}</span>}
+          {fmtN(correct)}/{total}
+        </span>
+      </div>
+    );
+  };
 
-  // 영역별 종합
-  const sectionBlock = ['eon', 'chu'].filter((s) => wk.sections[s]).map((s) => {
+  const sectionRows = ['eon', 'chu'].filter((s) => wk.sections[s]).map((s) => {
     const sec = wk.sections[s];
     const actualPct = sec.total > 0 ? sec.correct / sec.total * 100 : 0;
     const expectedPct = sec.expectedCount > 0 ? sec.expectedSum / sec.expectedCount * 100 : null;
-    const cls = actualPct >= 70 ? 'high' : (actualPct >= 50 ? 'med' : 'low');
-    const gap = expectedPct !== null ? Math.round(actualPct - expectedPct) : null;
-    return <Bar key={s} label={LEET_TAXONOMY[s].name} actualPct={actualPct} expectedPct={expectedPct} color="#7a7166" cls={cls}
-      gapNode={gap !== null ? <>{gapSpan(gap)} </> : null} valNode={`${fmtN(sec.correct)}/${sec.total}`} />;
+    return <Bar key={s} label={LEET_TAXONOMY[s].name} actualPct={actualPct} expectedPct={expectedPct} correct={sec.correct} total={sec.total} />;
   });
 
-  // 카테고리별 (영역별)
   const catBlocks = ['eon', 'chu'].map((sec) => {
     const cats = Object.values(wk.categories).filter((c) => c.sec === sec);
     if (cats.length === 0) return null;
     cats.sort((a, b) => b.weaknessScore - a.weaknessScore);
     return (
-      <div key={sec}>
-        <div className="qstats-block-title">{LEET_TAXONOMY[sec].name} 유형별 <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink-muted,#6b6256)' }}>· 점선=예상 정답률</span></div>
-        {cats.map((c) => {
-          const actualPct = c.actualRate * 100;
-          const expectedPct = c.expectedRate !== null ? c.expectedRate * 100 : null;
-          const cls = actualPct >= 70 ? 'high' : (actualPct >= 50 ? 'med' : 'low');
-          const gap = c.gap !== null ? Math.round(c.gap * 100) : null;
-          return <Bar key={c.category} label={c.name} actualPct={actualPct} expectedPct={expectedPct} color={c.color} cls={cls}
-            gapNode={gap !== null ? <>{gapSpan(gap)} </> : null} valNode={`${fmtN(c.correct)}/${c.total}`} />;
-        })}
+      <div key={sec} className="qs-block">
+        <h3 className="qs-block-title">{LEET_TAXONOMY[sec].name} 유형별</h3>
+        {cats.map((c) => (
+          <Bar key={c.category} label={c.name} actualPct={c.actualRate * 100} expectedPct={c.expectedRate !== null ? c.expectedRate * 100 : null} correct={c.correct} total={c.total} />
+        ))}
       </div>
     );
   }).filter(Boolean);
 
-  // 난이도별
-  const diffOrder = ['하', '중하', '중', '중상', '상'];
-  const diffRows = diffOrder.filter((dl) => wk.byDifficulty[dl]).map((dl) => {
+  const diffRows = ['하', '중하', '중', '중상', '상'].filter((dl) => wk.byDifficulty[dl]).map((dl) => {
     const s = wk.byDifficulty[dl];
     const actualPct = s.total > 0 ? (s.correct / s.total * 100) : 0;
-    const expectedPct = s.expected * 100;
-    const gap = Math.round(actualPct - expectedPct);
-    return <Bar key={dl} label={dl} actualPct={actualPct} expectedPct={expectedPct} color={DIFFICULTY_LEVELS[dl].color} cls={null}
-      gapNode={<>{gapSpan(gap)} </>} valNode={`${fmtN(s.correct)}/${s.total}`} />;
+    return <Bar key={dl} label={dl} actualPct={actualPct} expectedPct={s.expected * 100} correct={s.correct} total={s.total} />;
   });
 
   return (
-    <section className="qstats-section" id="qstatsSection" style={{ display: 'block' }}>
-      <div className="qstats-header">
-        <div className="section-label" style={{ margin: 0 }}>유형별 정답률 분석</div>
-        <span className="qstats-summary">{summaryText}</span>
-      </div>
-      <div className="qstats-grid" id="qstatsGrid">
+    <StatsShell summary={summaryText}>
+      <div className="card-body qs-body">
         {top3.length > 0 && (
-          <div className="weakness-card" style={{ gridColumn: '1/-1' }}>
-            <div className="weakness-card-header">
-              <span className="weakness-card-icon"></span>
-              <span className="weakness-card-title">집중 학습이 필요한 영역 TOP {top3.length}</span>
-            </div>
-            <div className="weakness-list">
+          <div className="weak-list">
+            <h3 className="qs-block-title">집중할 유형</h3>
+            <ol>
               {top3.map((c, i) => {
                 const sectionName = c.sec === 'eon' ? '언어' : '추리';
                 const actualPct = (c.actualRate * 100).toFixed(0);
@@ -257,40 +241,40 @@ function QStats({ year, session }) {
                 let detailText = `정답률 ${actualPct}%`;
                 if (expectedPct !== null) {
                   const gap = Math.round((c.actualRate - c.expectedRate) * 100);
-                  detailText += ` (예상 ${expectedPct}%, ${gap >= 0 ? '+' : ''}${gap}%p)`;
+                  detailText += ` · 예상 ${expectedPct}% (${gap >= 0 ? '+' : ''}${gap}%p)`;
                 }
                 detailText += ` · ${c.correct}/${c.total}문항`;
                 return (
-                  <div className="weakness-item" key={c.category}>
-                    <div className="weakness-rank">{String(i + 1).padStart(2, '0')}</div>
-                    <div>
-                      <div className="weakness-name">{sectionName} · {c.name}</div>
-                      <div className="weakness-detail">{detailText}</div>
+                  <li key={c.category} className="weak-item">
+                    <span className="weak-rank">{i + 1}</span>
+                    <div className="weak-copy">
+                      <strong>{sectionName} · {c.name}</strong>
+                      <span>{detailText}</span>
                     </div>
-                    <div style={{ fontSize: '12px', color: 'var(--ink-on-dark-mute)', textAlign: 'right', letterSpacing: '0.04em', textTransform: 'uppercase', fontWeight: 600 }}>
-                      약점 점수<br />
-                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--accent-on-dark)', fontSize: '18px', letterSpacing: '-0.02em' }}>{(c.weaknessScore * 100).toFixed(0)}</span>
-                    </div>
-                  </div>
+                    <div className="weak-score"><span>약점 점수</span><strong>{(c.weaknessScore * 100).toFixed(0)}</strong></div>
+                  </li>
                 );
               })}
+            </ol>
+          </div>
+        )}
+        <div className="qs-columns">
+          {sectionRows.length > 0 && (
+            <div className="qs-block">
+              <h3 className="qs-block-title">영역별</h3>
+              {sectionRows}
             </div>
-          </div>
-        )}
-        {sectionBlock.length > 0 && (
-          <div>
-            <div className="qstats-block-title">영역별 종합 <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink-muted,#6b6256)' }}>· 점선=예상 정답률</span></div>
-            {sectionBlock}
-          </div>
-        )}
-        {catBlocks}
-        {diffRows.length > 0 && (
-          <div>
-            <div className="qstats-block-title">난이도별 <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--ink-muted,#6b6256)' }}>· 점선=예상 정답률</span></div>
-            {diffRows}
-          </div>
-        )}
+          )}
+          {catBlocks}
+          {diffRows.length > 0 && (
+            <div className="qs-block">
+              <h3 className="qs-block-title">난이도별</h3>
+              {diffRows}
+            </div>
+          )}
+        </div>
+        <p className="qs-legend"><span className="qs-legend-mark" aria-hidden="true" />세로선은 난이도로 본 예상 정답률 · 숫자는 예상 대비 차이(%p)</p>
       </div>
-    </section>
+    </StatsShell>
   );
 }

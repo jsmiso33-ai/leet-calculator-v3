@@ -22,10 +22,11 @@ function formatAdmValue(value) {
   if (value === null || value === undefined || Number.isNaN(value)) return '입력 필요';
   return `${Number(value).toFixed(1)}`;
 }
-function getAdmDiffToneTw(cls) {
-  if (cls === 'plus') return 'adm-diff-plus';
-  if (cls === 'minus') return 'adm-diff-minus';
-  return 'tw:!text-slate-500';
+// 50%선 대비 차이의 색 역할(스타일은 admission.css의 .is-plus/.is-minus/.is-even)
+function getAdmDiffTone(cls) {
+  if (cls === 'plus') return 'is-plus';
+  if (cls === 'minus') return 'is-minus';
+  return 'is-even';
 }
 
 const schoolByName = (name) => LAW_SCHOOLS.find((s) => s.name === name);
@@ -137,7 +138,7 @@ function buildRows({ selectedSchools, leetSum, calc, isFav }) {
 function getPlainRow(row, leetSum, gpaPct, calc) {
   const myValue = getMyCompareValue(row, leetSum, calc);
   const myGpaLabel = gpaPct !== null ? `${gpaPct.toFixed(1)}%` : '입력 필요';
-  const diffTone = getAdmDiffToneTw(row.leetDiffClass);
+  const diffTone = getAdmDiffTone(row.leetDiffClass);
   const leetLabel = row.leet50IsConverted ? '자체환산 50%' : 'LEET 50%';
   return {
     name: row.name, enrolled: row.enrolled, grade: row.grade,
@@ -147,6 +148,7 @@ function getPlainRow(row, leetSum, gpaPct, calc) {
     leet50: stripHtml(row.leet50Text), leet75: stripHtml(row.leet75Text),
     gpa50: stripHtml(row.gpa50Text), eng50: stripHtml(row.eng50Text),
     diffClass: row.leetDiffClass, diffText: row.leetDiffText, diffDisplay: row.leetDiffDisplay,
+    diffTone, converted: row.leet50IsConverted, leetLabel,
     myValue: formatAdmValue(myValue),
     lines: [
       { label: '내 기준점수', value: formatAdmValue(myValue) },

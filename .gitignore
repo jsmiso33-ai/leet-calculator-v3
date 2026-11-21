@@ -11,3 +11,7 @@ dist/
 
 # 마이그레이션 참고용 임시 파일
 _orig_index_ref.html
+
+# impeccable 작업 산출물(검토용 스크린샷, 선택 페이지)
+.impeccable/review/
+.impeccable/questions/

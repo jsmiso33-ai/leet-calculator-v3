@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { LEET } from '../../data/leet.js';
 import { LEET_META, LEET_TAXONOMY, DIFFICULTY_LEVELS } from '../../data/meta.js';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { confirmAsync, toast } from '../lib/ui.js';
+import PageHeader from '../components/PageHeader.jsx';
+import '../styles/admin.css';
 
 // admin.js 이식 — 메타데이터 관리자(소유자 전용, ?admin=1). 드래프트는 localStorage.
 const ADMIN_KEY = 'leet_meta_draft_v1';
@@ -149,137 +152,129 @@ export default function AdminTab() {
       const catColor = item && item.category && LEET_TAXONOMY[sec].categories[item.category]
         ? LEET_TAXONOMY[sec].categories[item.category].color : null;
       cells.push(
-        <div key={n} className={'admin-cell' + (status === 'complete' ? ' complete' : status === 'partial' ? ' partial' : '')} onClick={() => openModal(sec, n)}>
-          <div className="admin-cell-num">{n}</div>
-          {item && item.answer ? <div className="admin-cell-ans">정답 {item.answer}</div> : null}
-          {catColor ? <div className="admin-cell-cat-bar" style={{ background: catColor }} /> : null}
-        </div>
+        <button key={n} type="button" className={'admin-cell is-' + status} onClick={() => openModal(sec, n)} aria-label={`${n}번 편집`}>
+          <span className="admin-cell-num">{n}</span>
+          {item && item.answer ? <span className="admin-cell-ans">정답 {item.answer}</span> : null}
+          {catColor ? <span className="admin-cell-cat" style={{ background: catColor }} aria-hidden="true" /> : null}
+        </button>
       );
     }
     return <div className="admin-grid">{cells}</div>;
   };
 
   return (
-    <>
-      <section className="input-area">
-        <div className="section-label">메타데이터 관리자 모드</div>
-        <div className="section-desc">기출문제의 정답·카테고리·난이도를 입력해서 약점 진단 기능을 활성화합니다. 입력한 데이터는 브라우저에 자동 저장되며, JSON으로 다운로드해서 코드에 포함시킬 수 있습니다.</div>
+    <div className="stack">
+      <PageHeader title="메타데이터 관리" meta="정답·유형·난이도 입력 · 브라우저에 자동 저장 · JSON으로 내보내 코드에 반영" />
 
-        <div className="admin-controls">
-          <div className="field">
-            <label>학년도</label>
-            <select className="log-select" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {YEARS_DESC.map((y) => <option key={y} value={y}>{y}학년도</option>)}
-            </select>
-          </div>
-          <div className="field admin-progress-field">
-            <label>입력 진행률</label>
-            <div className="admin-progress-wrap">
-              <div className="admin-progress-bar"><div className="admin-progress-fill" style={{ width: pct.toFixed(1) + '%' }} /></div>
-              <span className="admin-progress-text">{allComplete} / {total} ({pct.toFixed(0)}%)</span>
-            </div>
-          </div>
-          <div className="field admin-actions-field">
-            <label>&nbsp;</label>
-            <div className="admin-action-buttons">
-              <button className="btn-secondary" onClick={loadFromCode} title="코드에 내장된 기존 데이터 불러오기">코드에서 불러오기</button>
-              <label className="btn-secondary" style={{ cursor: 'pointer' }}>JSON 불러오기
-                <input type="file" accept=".json" style={{ display: 'none' }} onChange={doImport} />
-              </label>
-              <button className="btn-primary" onClick={doExport}>JSON 다운로드</button>
-            </div>
+      <section className="card card-body admin-controls" aria-label="학년도와 내보내기">
+        <div className="field">
+          <label className="field-label" htmlFor="admin-year">학년도</label>
+          <select id="admin-year" className="select" value={year} onChange={(e) => setYear(Number(e.target.value))}>
+            {YEARS_DESC.map((y) => <option key={y} value={y}>{y}학년도</option>)}
+          </select>
+        </div>
+        <div className="field admin-progress">
+          <span className="field-label">입력 진행률</span>
+          <div className="admin-progress-row">
+            <span className="admin-progress-bar" aria-hidden="true"><span style={{ width: pct.toFixed(1) + '%' }} /></span>
+            <span className="admin-progress-text">{allComplete} / {total} ({pct.toFixed(0)}%)</span>
           </div>
         </div>
-
-        <div className="admin-bulk-bar">
-          <span className="admin-bulk-label">일괄 도구:</span>
-          <button className="btn-tiny" onClick={fillSequential} title="모든 문항에 빈 카테고리 슬롯 생성">빈 슬롯 생성</button>
-          <button className="btn-tiny btn-danger" onClick={clearYear} title="이 학년도 데이터 모두 삭제">이 학년도 초기화</button>
+        <div className="admin-actions">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={loadFromCode} title="코드에 내장된 기존 데이터 불러오기">코드에서 불러오기</button>
+          <label className="btn btn-secondary btn-sm">JSON 불러오기
+            <input type="file" accept=".json" className="sr-only" onChange={doImport} />
+          </label>
+          <button type="button" className="btn btn-primary btn-sm" onClick={doExport}>JSON 다운로드</button>
+        </div>
+        <div className="admin-bulk">
+          <span className="field-label">일괄 도구</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={fillSequential} title="모든 문항에 빈 카테고리 슬롯 생성">빈 슬롯 생성</button>
+          <button type="button" className="btn btn-ghost btn-sm admin-danger" onClick={clearYear} title="이 학년도 데이터 모두 삭제">이 학년도 초기화</button>
         </div>
       </section>
 
-      <section className="qgrade-section">
-        <div className="qgrade-section-block">
-          <div className="qgrade-section-title"><span>언어이해</span><span className="qg-score">{eonDone} / {yearData.items_eon}</span></div>
+      <section className="card card-body admin-sections" aria-label="문항 격자">
+        <div className="admin-section">
+          <h2 className="admin-section-title"><span>언어이해</span><span className="card-meta">{eonDone} / {yearData.items_eon}</span></h2>
           <Grid sec="eon" />
         </div>
-        <div className="qgrade-section-block" style={{ marginTop: '24px' }}>
-          <div className="qgrade-section-title"><span>추리논증</span><span className="qg-score">{chuDone} / {yearData.items_chu}</span></div>
+        <div className="admin-section">
+          <h2 className="admin-section-title"><span>추리논증</span><span className="card-meta">{chuDone} / {yearData.items_chu}</span></h2>
           <Grid sec="chu" />
         </div>
-        <div className="admin-legend">
-          <span style={{ color: 'var(--ink)', fontWeight: 700 }}>셀 색상:</span>
-          <span className="qgrade-legend-item"><span className="qgrade-legend-swatch" style={{ background: '#FAFBFC' }} />미입력</span>
-          <span className="qgrade-legend-item"><span className="qgrade-legend-swatch" style={{ background: '#fff8e1', borderColor: '#c4a14a' }} />일부 입력</span>
-          <span className="qgrade-legend-item"><span className="qgrade-legend-swatch" style={{ background: '#e8f5e9', borderColor: '#2e7d32' }} />완료 (정답+분류+난이도)</span>
-        </div>
+        <p className="admin-legend">
+          <span><i className="is-empty" aria-hidden="true" />미입력</span>
+          <span><i className="is-partial" aria-hidden="true" />일부 입력</span>
+          <span><i className="is-complete" aria-hidden="true" />완료 (정답+분류+난이도)</span>
+        </p>
       </section>
 
       {form && (
-        <div className="admin-modal" style={{ display: 'flex' }}>
-          <div className="admin-modal-backdrop" onClick={closeModal} />
-          <div className="admin-modal-card">
-            <div className="admin-modal-head">
-              <h3>{year}학년도 {form.sec === 'eon' ? '언어이해' : '추리논증'} {form.no}번</h3>
-              <button className="admin-modal-close" onClick={closeModal}>×</button>
+        <div className="admin-modal">
+          <div className="dialog-overlay" onClick={closeModal} aria-hidden="true" />
+          <div className="dialog admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-dialog-title">
+            <div className="dialog-head">
+              <h3 className="dialog-title" id="admin-dialog-title">{year}학년도 {form.sec === 'eon' ? '언어이해' : '추리논증'} {form.no}번</h3>
             </div>
-            <div className="admin-modal-body">
-              <div className="admin-field">
-                <label>정답</label>
-                <div className="admin-answer-row">
+            <button type="button" className="dialog-close" onClick={closeModal} aria-label="닫기"><X aria-hidden="true" /></button>
+            <div className="admin-form">
+              <div className="field">
+                <span className="field-label">정답</span>
+                <div className="seg seg-block">
                   {[1, 2, 3, 4, 5].map((a) => (
-                    <button key={a} type="button" className={form.answer === a ? 'active' : ''} onClick={() => setForm((f) => ({ ...f, answer: f.answer === a ? null : a }))}>{a}</button>
+                    <button key={a} type="button" className="seg-item" aria-pressed={form.answer === a} onClick={() => setForm((f) => ({ ...f, answer: f.answer === a ? null : a }))}>{a}</button>
                   ))}
                 </div>
               </div>
-              <div className="admin-field">
-                <label>카테고리 (대분류)</label>
-                <select className="log-select" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}>
-                  <option value="">-- 선택 --</option>
+              <div className="field">
+                <label className="field-label" htmlFor="admin-cat">카테고리 (대분류)</label>
+                <select id="admin-cat" className="select" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}>
+                  <option value="">선택</option>
                   {Object.entries(LEET_TAXONOMY[form.sec].categories).map(([key, cat]) => <option key={key} value={key}>{cat.name}</option>)}
                 </select>
               </div>
-              <div className="admin-field">
-                <label>소분류 (자유 입력, 선택)</label>
-                <input type="text" placeholder="예: 주제찾기, 강화·약화, 모순 찾기" value={form.subcategory} onChange={(e) => setForm((f) => ({ ...f, subcategory: e.target.value }))} />
+              <div className="field">
+                <label className="field-label" htmlFor="admin-sub">소분류 <span className="muted">(선택)</span></label>
+                <input id="admin-sub" className="input" type="text" placeholder="예: 주제찾기, 강화·약화" value={form.subcategory} onChange={(e) => setForm((f) => ({ ...f, subcategory: e.target.value }))} />
               </div>
-              <div className="admin-field">
-                <label>난이도</label>
-                <div className="admin-diff-row">
+              <div className="field">
+                <span className="field-label">난이도</span>
+                <div className="seg seg-block">
                   {DIFFS.map((dl) => (
-                    <button key={dl} type="button" className={form.difficulty === dl ? 'active' : ''} onClick={() => setForm((f) => ({ ...f, difficulty: f.difficulty === dl ? '' : dl }))}>{dl}</button>
+                    <button key={dl} type="button" className="seg-item" aria-pressed={form.difficulty === dl} onClick={() => setForm((f) => ({ ...f, difficulty: f.difficulty === dl ? '' : dl }))}>{dl}</button>
                   ))}
                 </div>
-                <div className="admin-diff-hint">
+                <p className="admin-hint">
                   {form.difficulty && DIFFICULTY_LEVELS[form.difficulty]
-                    ? `예상 정답률: ${(DIFFICULTY_LEVELS[form.difficulty].expected_rate * 100).toFixed(0)}% — 이 난이도면 평균적으로 이 비율로 맞춥니다.`
-                    : '난이도를 선택하면 예상 정답률이 표시됩니다.'}
-                </div>
+                    ? `예상 정답률 ${(DIFFICULTY_LEVELS[form.difficulty].expected_rate * 100).toFixed(0)}%`
+                    : '난이도를 고르면 예상 정답률이 표시됩니다'}
+                </p>
               </div>
               {form.sec === 'eon' && (
-                <div className="admin-field">
-                  <label>지문 묶음 ID (언어이해, 선택)</label>
-                  <input type="number" inputMode="numeric" pattern="[0-9]*" min="1" placeholder="같은 지문 문항끼리 같은 숫자" value={form.passage_group} onChange={(e) => setForm((f) => ({ ...f, passage_group: e.target.value }))} />
+                <div className="field">
+                  <label className="field-label" htmlFor="admin-group">지문 묶음 ID <span className="muted">(선택)</span></label>
+                  <input id="admin-group" className="input" type="number" inputMode="numeric" pattern="[0-9]*" min="1" placeholder="같은 지문 문항끼리 같은 숫자" value={form.passage_group} onChange={(e) => setForm((f) => ({ ...f, passage_group: e.target.value }))} />
                 </div>
               )}
-              <div className="admin-field">
-                <label>태그 (쉼표로 구분, 선택)</label>
-                <input type="text" placeholder="예: 주제찾기, 비유추리" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} />
+              <div className="field">
+                <label className="field-label" htmlFor="admin-tags">태그 <span className="muted">(쉼표로 구분)</span></label>
+                <input id="admin-tags" className="input" type="text" placeholder="예: 주제찾기, 비유추리" value={form.tags} onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))} />
               </div>
-              <div className="admin-field">
-                <label>메모 (선택)</label>
-                <input type="text" placeholder="주관적 메모" value={form.memo} onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))} />
+              <div className="field">
+                <label className="field-label" htmlFor="admin-memo">메모 <span className="muted">(선택)</span></label>
+                <input id="admin-memo" className="input" type="text" value={form.memo} onChange={(e) => setForm((f) => ({ ...f, memo: e.target.value }))} />
               </div>
             </div>
-            <div className="admin-modal-foot">
-              <button className="btn-secondary" onClick={() => { deleteItem(form.sec, form.no); closeModal(); }}>삭제</button>
-              <div style={{ flex: 1 }} />
-              <button className="btn-secondary" onClick={() => moveTo(-1)}>← 이전</button>
-              <button className="btn-primary" onClick={() => moveTo(1)}>저장 후 다음 →</button>
+            <div className="admin-dialog-foot">
+              <button type="button" className="btn btn-ghost admin-danger" onClick={() => { deleteItem(form.sec, form.no); closeModal(); }}>삭제</button>
+              <span className="admin-spacer" />
+              <button type="button" className="btn btn-secondary" onClick={() => moveTo(-1)}><ChevronLeft aria-hidden="true" />이전</button>
+              <button type="button" className="btn btn-primary" onClick={() => moveTo(1)}>저장 후 다음<ChevronRight aria-hidden="true" /></button>
             </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

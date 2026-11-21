@@ -1,0 +1,36 @@
+/* Sign-in and feedback dialogs (loaded with their lazy chunks). */
+.signin-dialog { width: min(420px, calc(100vw - 32px)); }
+.signin-social { display: grid; gap: 8px; }
+.signin-kakao { background: var(--kakao); color: var(--kakao-ink); }
+.signin-kakao:hover:not(:disabled) { background: var(--kakao-hover); color: var(--kakao-ink); }
+.signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-4);
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+.signin-divider::before,
+.signin-divider::after { flex: 1; height: 1px; background: var(--line); content: ''; }
+.signin-form { display: grid; gap: 14px; }
+.signin-password { position: relative; }
+.signin-password .input { padding-right: 52px; }
+.signin-password .btn-icon { position: absolute; top: 6px; right: 6px; }
+.signin-notice { padding: 10px 12px; border-radius: var(--r-sm); background: var(--success-weak); color: var(--success); font-size: var(--fs-13); font-weight: 600; }
+.signin-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+.feedback-dialog { width: min(480px, calc(100vw - 32px)); }
+.feedback-form { display: grid; gap: 16px; }
+.feedback-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.feedback-form legend { padding: 0; margin-bottom: 8px; }
+.feedback-seg .seg-item { padding: 0 8px; font-size: var(--fs-13); }
+.feedback-count { justify-self: end; color: var(--text-4); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.feedback-form .dialog-foot { margin-top: 4px; }
+
+@media (max-width: 599px) {
+  .signin-dialog,
+  .feedback-dialog { width: 100%; }
+  .feedback-seg { flex-wrap: wrap; }
+  .feedback-seg .seg-item { flex: 1 1 calc(50% - 2px); }
+}

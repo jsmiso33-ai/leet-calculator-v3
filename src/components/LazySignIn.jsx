@@ -1,8 +1,8 @@
 import { cloneElement, lazy, Suspense, useState } from 'react';
 
-// 로그인 모달(Radix Dialog + 폼)은 첫 화면에 필요 없으므로 버튼을 처음 누를 때 불러온다.
-const TravelConnectSignIn = lazy(() =>
-  import('./ui/travel-connect-signin-1.jsx').then((m) => ({ default: m.TravelConnectSignIn }))
+// 로그인 대화상자(Radix Dialog + 폼)는 첫 화면에 필요 없으므로 버튼을 처음 누를 때 불러온다.
+const SignInDialog = lazy(() =>
+  import('./SignInDialog.jsx').then((m) => ({ default: m.SignInDialog }))
 );
 
 export default function LazySignIn({ trigger }) {
@@ -12,7 +12,7 @@ export default function LazySignIn({ trigger }) {
   }
   return (
     <Suspense fallback={cloneElement(trigger, { disabled: true, 'aria-busy': true })}>
-      <TravelConnectSignIn trigger={trigger} initialOpen />
+      <SignInDialog trigger={trigger} initialOpen />
     </Suspense>
   );
 }

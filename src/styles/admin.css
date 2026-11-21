@@ -1,0 +1,53 @@
+/* 메타데이터 관리(운영자 전용, ?admin=1) */
+.admin-controls { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px 24px; align-items: end; }
+.admin-progress-row { display: flex; align-items: center; gap: 12px; height: 48px; }
+.admin-progress-bar { position: relative; flex: 1 1 auto; height: 8px; overflow: hidden; border-radius: var(--r-pill); background: var(--gray-100); }
+.admin-progress-bar span { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-pill); background: var(--accent); }
+.admin-progress-text { color: var(--text-2); font-size: var(--fs-14); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-actions,
+.admin-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.admin-bulk { padding-top: 16px; border-top: 1px solid var(--line); }
+.admin-bulk .field-label { margin-right: 4px; }
+.admin-danger { color: var(--danger); }
+.admin-danger:hover:not(:disabled) { background: var(--danger-weak); color: var(--danger); }
+
+.admin-sections { display: grid; gap: 28px; }
+.admin-section { display: grid; gap: 12px; }
+.admin-section-title { display: flex; align-items: baseline; justify-content: space-between; color: var(--text-1); font-size: var(--fs-17); font-weight: 700; }
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.admin-cell {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  height: 60px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.admin-cell:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.admin-cell.is-partial { background: var(--warning-weak); box-shadow: inset 0 0 0 1px var(--warning-line); }
+.admin-cell.is-complete { background: var(--success-weak); box-shadow: inset 0 0 0 1px var(--success-line); }
+.admin-cell-num { color: var(--text-1); font-size: var(--fs-15); font-weight: 700; font-variant-numeric: tabular-nums; }
+.admin-cell-ans { color: var(--text-3); font-size: var(--fs-12); font-weight: 500; }
+.admin-cell-cat { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; }
+.admin-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-3); font-size: var(--fs-13); }
+.admin-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.admin-legend i { width: 14px; height: 14px; border-radius: var(--r-pill); background: var(--surface-sunken); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.admin-legend i.is-partial { background: var(--warning-weak); box-shadow: inset 0 0 0 1px var(--warning-line); }
+.admin-legend i.is-complete { background: var(--success-weak); box-shadow: inset 0 0 0 1px var(--success-line); }
+
+.admin-modal { position: fixed; z-index: 70; inset: 0; }
+.admin-dialog { width: min(560px, calc(100vw - 32px)); }
+.admin-form { display: grid; gap: 16px; }
+.admin-hint { color: var(--text-4); font-size: var(--fs-13); }
+.admin-dialog-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-spacer { flex: 1 1 auto; }
+
+@media (max-width: 599px) {
+  .admin-controls { grid-template-columns: 1fr; }
+  .admin-dialog { width: 100%; }
+}

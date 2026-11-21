@@ -1,0 +1,196 @@
+/* 표준점수 계산 화면 */
+
+.calc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* ── 원점수 입력 ─────────────────────────────────────────────────────── */
+.calc-input { display: grid; align-content: start; gap: 20px; padding: 24px; }
+.calc-input-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.save-note { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font-size: var(--fs-13); font-weight: 500; }
+.save-note svg { width: 14px; height: 14px; color: var(--success); }
+
+.year-picker { position: relative; }
+.year-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 14px 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  text-align: left;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.year-trigger:hover { border-color: var(--line-strong); }
+.year-trigger.is-open { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
+.year-trigger-label { color: var(--text-3); font-size: var(--fs-14); font-weight: 500; }
+.year-trigger-value { margin-left: auto; color: var(--text-1); font-size: var(--fs-15); font-weight: 600; font-variant-numeric: tabular-nums; }
+.year-trigger-chevron { width: 18px; height: 18px; color: var(--text-3); transition: transform var(--dur-2) var(--ease-out); }
+.year-trigger.is-open .year-trigger-chevron { transform: rotate(180deg); }
+
+.year-popover { top: calc(100% + 8px); right: 0; left: 0; display: grid; gap: 16px; padding: 18px; }
+.year-group { display: grid; gap: 8px; }
+.year-group-label { color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
+.year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.year-chip { min-height: 36px; padding: 0 6px; }
+.year-popover-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.year-quick { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+
+.score-fields { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.score-field { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.score-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 84px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  cursor: text;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.score-box:hover { border-color: var(--line-strong); }
+.score-box:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
+.score-box.is-invalid { border-color: var(--danger); }
+.score-box.is-invalid:focus-within { box-shadow: var(--ring-danger); }
+.score-label { flex: none; color: var(--text-2); font-size: var(--fs-16); font-weight: 600; }
+.score-box input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-input-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.score-max { flex: none; width: 3.2em; color: var(--text-3); font-size: var(--fs-16); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ── 환산 결과 ───────────────────────────────────────────────────────── */
+.calc-result { display: flex; flex-direction: column; padding: 24px; }
+.calc-result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.calc-total-block { display: grid; justify-items: center; gap: 8px; padding: 26px 0 22px; text-align: center; }
+.calc-total {
+  position: relative;
+  color: var(--text-1);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.calc-total.is-empty { color: var(--gray-300); }
+.calc-total-mark { position: absolute; top: -2px; right: -16px; color: var(--text-4); font-size: var(--fs-24); font-weight: 600; letter-spacing: 0; }
+.calc-total-label { color: var(--text-3); font-size: var(--fs-14); font-weight: 500; }
+.calc-metrics { padding: 20px 0 0; border-top: 1px solid var(--line); text-align: center; }
+.calc-metrics .metric { justify-items: center; padding: 0 8px; }
+.calc-cta { margin-top: 24px; }
+.calc-note { display: grid; gap: 2px; margin-top: 12px; color: var(--text-4); font-size: var(--fs-12); text-align: center; }
+
+/* ── 실전 타이머 띠 ─────────────────────────────────────────────────── */
+.timer-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 16px 14px 24px; }
+.timer-card-title { color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
+.timer-card-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.timer-card-controls .select { width: auto; }
+
+/* ── 학년도별 결과 표 ─────────────────────────────────────────────────── */
+.results-table { margin-top: 12px; }
+.results-table th.th-group { padding-bottom: 0; border-bottom: 0; text-align: center; }
+.results-table thead tr:first-child th[rowspan] { vertical-align: bottom; padding-bottom: 10px; }
+.results-table thead tr:nth-child(2) th { height: 30px; padding-top: 0; }
+.results-table .year-cell { color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+.results-table tr.is-hero { background: var(--accent-weak); }
+.results-table tr.is-hero:hover { background: var(--accent-weak-hover); }
+.results-table tr.is-hero .year-cell,
+.results-table tr.is-hero .total-cell { color: var(--accent); }
+.results-table .total-cell { font-size: var(--fs-15); }
+.results-table .group-row td { padding-left: 24px; }
+.results-table .sub { display: block; margin-top: 1px; color: var(--text-4); font-size: var(--fs-12); font-weight: 500; }
+.results-compact td { height: 56px; }
+.results-compact .strong { font-size: var(--fs-15); }
+.results-foot { display: grid; gap: 2px; padding-top: 14px; }
+
+/* ── 추이 차트 ───────────────────────────────────────────────────────── */
+.chart-metrics { --cols: 3; margin: 0 -16px 8px; }
+.chart-metrics .metric-value { font-size: var(--fs-17); }
+.chart-wrap { position: relative; height: 320px; }
+.chart-wrap svg text { font-variant-numeric: tabular-nums; }
+.chart-placeholder { display: grid; place-items: center; height: 320px; color: var(--text-3); font-size: var(--fs-14); }
+
+/* ── 전체 환산표 ─────────────────────────────────────────────────────── */
+.conv-years { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.conv-years::-webkit-scrollbar { display: none; }
+.conv-years .chip { flex: none; }
+.conv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.conv-col { min-width: 0; }
+.conv-title { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
+.conv-title span { color: var(--text-4); font-size: var(--fs-13); font-weight: 500; }
+.conv-scroll { max-height: 440px; overflow-y: auto; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line); }
+.conv-table th { position: sticky; z-index: 1; top: 0; background: var(--surface); }
+.conv-table td { height: 38px; }
+.conv-table th:first-child,
+.conv-table td:first-child { padding-left: 16px; }
+.conv-table th:last-child,
+.conv-table td:last-child { padding-right: 16px; }
+.conv-table tr.is-hit { background: var(--accent-weak); }
+.conv-table tr.is-hit td { color: var(--accent); font-weight: 700; }
+.conv-note { margin-top: 12px; color: var(--text-4); font-size: var(--fs-12); }
+
+@media (max-width: 899px) {
+  .calc-hero { grid-template-columns: 1fr; gap: 12px; }
+  .calc-input,
+  .calc-result { padding: 20px; }
+  .calc-input { gap: 16px; }
+  .score-fields { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .score-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label label" "input max";
+    align-items: center;
+    row-gap: 2px;
+    column-gap: 6px;
+    height: auto;
+    padding: 12px 14px 8px;
+  }
+  .score-label { grid-area: label; font-size: var(--fs-13); }
+  .score-box input { grid-area: input; height: 44px; text-align: left; }
+  .score-max { grid-area: max; width: auto; font-size: var(--fs-14); }
+  .calc-total-block { padding: 20px 0 18px; }
+  .calc-cta { margin-top: 20px; }
+  .timer-card { padding: 14px 16px; }
+  .timer-card-controls { width: 100%; margin-left: 0; }
+  .timer-card-controls .select { flex: 1 1 0; }
+  .conv-grid { grid-template-columns: 1fr; }
+  .conv-years { flex-wrap: nowrap; margin: 0 -20px 14px; padding: 0 20px 4px; overflow-x: auto; scrollbar-width: none; }
+  .chart-wrap,
+  .chart-placeholder { height: 260px; }
+}
+
+@media (max-width: 479px) {
+  .score-box { padding: 10px 12px 6px; }
+  .score-box input { font-size: var(--fs-28); }
+  .calc-metrics .metric-value { font-size: var(--fs-17); }
+  .year-trigger-label { font-size: var(--fs-13); }
+  .year-popover-foot .btn { width: 100%; }
+}

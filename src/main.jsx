@@ -8,10 +8,14 @@ import { TimerProvider } from './context/TimerContext.jsx';
 // window.track / trackDebounced 전역 노출 (가드된 호출 호환)
 import './lib/analytics.js';
 
-// 기존 스타일 자산 그대로 사용 (semantic + tw: Tailwind 빌드 산출물)
-import '../styles.css';
-import '../site-tailwind.css';
+// 디자인 시스템: 토큰 → 기본값 → 공용 컴포넌트 → 앱 틀 → 첫 화면(계산기).
+// 나머지 탭의 CSS는 각 탭 청크가 불러온다. shadcn.css는 차트 키트의 Tailwind 유틸 전용.
+import './styles/tokens.css';
+import './styles/base.css';
 import './shadcn.css';
+import './styles/components.css';
+import './styles/shell.css';
+import './styles/calc.css';
 
 createRoot(document.getElementById('root')).render(
   <AuthProvider>

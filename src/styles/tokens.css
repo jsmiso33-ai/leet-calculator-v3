@@ -1,0 +1,166 @@
+/* Design tokens — the single source of every color, size, and motion value in the app.
+   Components reference roles (--text-2, --surface), never raw ramp steps, so a later
+   dark theme only has to remap roles here. */
+:root {
+  color-scheme: light;
+
+  /* Neutral ramp: cool grays tuned to sit with the 감청 accent */
+  --gray-0: #ffffff;
+  --gray-25: #fafbfc;
+  --gray-50: #f5f6f8;
+  --gray-100: #f2f4f7;
+  --gray-150: #eaedf1;
+  --gray-200: #e1e5ea;
+  --gray-300: #cdd3da;
+  --gray-400: #a2aab5;
+  --gray-500: #7e8794;
+  --gray-600: #5f6875;
+  --gray-700: #3f4651;
+  --gray-800: #2c323b;
+  --gray-900: #181c22;
+
+  /* Surfaces */
+  --bg: var(--gray-100);
+  --surface: var(--gray-0);
+  --surface-sunken: var(--gray-50);
+  --surface-hover: var(--gray-25);
+  --line: var(--gray-150);
+  --line-strong: var(--gray-200);
+  --scrim: rgb(24 28 34 / 0.48);
+
+  /* Text — every step clears 4.5:1 on white and on --surface-sunken */
+  --text-1: var(--gray-900);
+  --text-2: var(--gray-700);
+  --text-3: var(--gray-600);
+  --text-4: #646d7a;
+  --text-disabled: var(--gray-400);
+  --text-on-accent: #ffffff;
+
+  /* Accent: 감청 */
+  --accent: #1d3f8f;
+  --accent-rgb: 29 63 143;
+  --accent-hover: #16306e;
+  --accent-press: #122859;
+  --accent-weak: #ecf1fa;
+  --accent-weak-hover: #e0e8f6;
+  --accent-line: #b9c8e8;
+  --accent-soft: #6e87c4;
+  --accent-faint: #a9badf;
+
+  /* Status */
+  --success: #157a4a;
+  --success-weak: #e5f4ec;
+  --success-line: #a9d8bd;
+  --warning: #a8530a;
+  --warning-weak: #fcf0e2;
+  --warning-line: #ecc79c;
+  --danger: #c2312c;
+  --danger-weak: #fcebea;
+  --danger-hover: #a8271f;
+  --neutral: #4a5260;
+  --neutral-weak: #eef0f3;
+
+  /* Status tints for dark floating surfaces (toast, timer dock) */
+  --on-dark-info: #8fa6d8;
+  --on-dark-success: #6fdc9f;
+  --on-dark-danger: #ff8a80;
+  --on-dark-warning: #ffc266;
+
+  /* Third-party brand (Kakao login button guideline) */
+  --kakao: #fee500;
+  --kakao-hover: #f5dc00;
+  --kakao-ink: #191600;
+
+  /* Type */
+  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-28: 28px;
+  --fs-display: 56px;
+  --fs-input-xl: 36px;
+  --fs-timer: 120px;
+  --fs-badge: 11px;
+
+  /* Shape */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-control: 10px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Depth: only things that float over the page get a shadow */
+  --shadow-pop: 0 12px 32px -10px rgb(24 28 34 / 0.22), 0 2px 8px -2px rgb(24 28 34 / 0.08), 0 0 0 1px rgb(24 28 34 / 0.05);
+  --shadow-float: 0 20px 48px -16px rgb(24 28 34 / 0.38), 0 4px 12px -4px rgb(24 28 34 / 0.12);
+  --shadow-raised: 0 1px 2px rgb(24 28 34 / 0.08), 0 0 0 1px rgb(24 28 34 / 0.04);
+  --ring: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
+  --ring-danger: 0 0 0 3px rgb(194 49 44 / 0.16);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+
+  /* Layout */
+  --container: 1120px;
+  --gutter: 24px;
+  --header-h: 64px;
+  --bottom-nav-h: 0px;
+  --bottom-safe: env(safe-area-inset-bottom, 0px);
+
+  /* Chart kit (src/components/charts) reads these names */
+  --font-sans: var(--font);
+  --font-mono: var(--font);
+  --foreground: var(--text-1);
+  --muted-foreground: var(--text-3);
+  --ink: var(--text-1);
+  --shadow-lg: var(--shadow-pop);
+  --chart-1: var(--accent);
+  --chart-2: var(--accent-soft);
+  --chart-3: var(--gray-500);
+  --chart-4: var(--gray-300);
+  --chart-5: var(--gray-100);
+  --chart-background: transparent;
+  --chart-foreground: var(--text-3);
+  --chart-foreground-muted: rgb(24 28 34 / 0.14);
+  --chart-label: var(--text-3);
+  --chart-line-primary: var(--accent);
+  --chart-line-secondary: var(--accent-soft);
+  --chart-crosshair: rgb(24 28 34 / 0.26);
+  --chart-grid: rgb(24 28 34 / 0.07);
+  --chart-brush-border: var(--chart-grid);
+  --chart-tooltip-background: var(--surface);
+  --chart-tooltip-foreground: var(--text-1);
+  --chart-tooltip-muted: var(--text-3);
+  --chart-indicator-color: var(--accent);
+  --chart-indicator-secondary-color: var(--surface);
+  --chart-marker-background: var(--surface);
+  --chart-marker-border: var(--line-strong);
+  --chart-marker-foreground: var(--text-2);
+  --chart-marker-badge-background: var(--text-1);
+  --chart-marker-badge-foreground: #ffffff;
+  --chart-segment-background: rgb(var(--accent-rgb) / 0.06);
+  --chart-segment-line: rgb(var(--accent-rgb) / 0.25);
+}
+
+@media (max-width: 899px) {
+  :root {
+    --gutter: 16px;
+    --header-h: 56px;
+    --bottom-nav-h: 60px;
+    --fs-display: 48px;
+    --fs-input-xl: 30px;
+  }
+}
+
+@media (max-width: 599px) {
+  :root { --fs-timer: 72px; }
+}

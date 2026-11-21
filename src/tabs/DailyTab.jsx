@@ -5,6 +5,9 @@ import { getSupabase, withTimeout } from '../lib/supabase.js';
 import { toast, confirmAsync } from '../lib/ui.js';
 import { track } from '../lib/analytics.js';
 import PassageAnnotator from '../components/PassageAnnotator.jsx';
+// 이 탭만 옛 tw: 유틸을 쓴다(현재 비활성). 다른 화면은 src/styles/ 체계만 쓴다.
+import '../../site-tailwind.css';
+import '../styles/legacy-daily.css';
 
 // 오늘의 지문 — AI 생성 언어이해 지문 1개 + 문항 3개를 매일 발행.
 // 발행분은 Supabase daily_passages(RLS: published만 공개)에서 읽는다.

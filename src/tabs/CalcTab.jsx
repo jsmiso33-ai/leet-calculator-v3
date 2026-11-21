@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { LEET } from '../../data/leet.js';
 import { calcForYear, ALL_YEARS } from '../lib/score.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useSchoolInput } from '../context/SchoolInputContext.jsx';
 import { track } from '../lib/analytics.js';
-import HeaderTimer from '../components/HeaderTimer.jsx';
 import { validateRawInput } from '../lib/rawInput.js';
-import { LATEST_YEAR } from '../../data/site.js';
-import { useAnimatedDisclosure } from '../lib/useAnimatedDisclosure.js';
+import { FIRST_YEAR, LATEST_YEAR } from '../../data/site.js';
+import PageHeader from '../components/PageHeader.jsx';
+import YearPicker from '../components/YearPicker.jsx';
+import TimerCard from '../components/TimerCard.jsx';
 
 const TrendChart = lazy(() => import('../components/TrendChart.jsx'));
 
@@ -29,8 +31,6 @@ function WhenNearViewport({ children, fallback }) {
 }
 
 const STORAGE_KEY = 'leet_calculator_state_v1';
-// styles.css의 hpYearsCollapse(40ms 지연 + 220ms)가 끝난 뒤 팝오버를 언마운트한다.
-const PICKER_CLOSE_MS = 260;
 
 function loadState() {
   try {
@@ -39,21 +39,13 @@ function loadState() {
   } catch { return null; }
 }
 
-function yearsSummary(set) {
-  const years = [...set].filter((y) => LEET[y]).sort((a, b) => b - a);
-  if (!years.length) return '선택 없음';
-  if (years.length === 1) return `${years[0]}학년도`;
-  if (years.length <= 3) return years.map(String).join(', ');
-  return `${years.length}개 선택 · 최신 ${years[0]}`;
-}
-
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
 
-// 숫자 카운트업: target이 바뀌면 이전 값에서 부드럽게 증가. null이면 애니메이션 없이 null 반환.
-function useCountUp(target, duration = 480) {
+// 숫자 카운트업: target이 바뀌면 이전 값에서 부드럽게 바뀐다. null이면 애니메이션 없이 null.
+function useCountUp(target, duration = 220) {
   const [display, setDisplay] = useState(target);
   const fromRef = useRef(target ?? 0);
   const rafRef = useRef(0);
@@ -66,7 +58,7 @@ function useCountUp(target, duration = 480) {
       return undefined;
     }
     let start;
-    const ease = (t) => 1 - Math.pow(1 - t, 3); // easeOutCubic
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
     const step = (ts) => {
       if (start === undefined) start = ts;
       const p = Math.min(1, (ts - start) / duration);
@@ -80,6 +72,8 @@ function useCountUp(target, duration = 480) {
   return display;
 }
 
+const fmt = (v) => (v == null ? '—' : v.toFixed(1));
+
 export default function CalcTab() {
   const { setActiveTab } = useApp();
   const { patch: patchSchoolInput, markHandoff } = useSchoolInput();
@@ -89,29 +83,6 @@ export default function CalcTab() {
   const [selectedYears, setSelectedYears] = useState(
     () => new Set((Array.isArray(saved?.selectedYears) ? saved.selectedYears : ALL_YEARS.slice(-4)).filter((y) => LEET[y]))
   );
-  const [detailYear, setDetailYear] = useState(LATEST_YEAR);
-  const detailViewer = useAnimatedDisclosure();
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerClosing, setPickerClosing] = useState(false);
-  const pickerRef = useRef(null);
-  const pickerTriggerRef = useRef(null);
-  const closeTimerRef = useRef(0);
-
-  const openPicker = () => {
-    clearTimeout(closeTimerRef.current);
-    setPickerClosing(false);
-    setPickerOpen(true);
-  };
-  const closePicker = (restoreFocus = false) => {
-    if (!pickerOpen || pickerClosing) return;
-    setPickerClosing(true);
-    closeTimerRef.current = setTimeout(() => {
-      setPickerOpen(false);
-      setPickerClosing(false);
-      if (restoreFocus) pickerTriggerRef.current?.focus();
-    }, PICKER_CLOSE_MS);
-  };
-  useEffect(() => () => clearTimeout(closeTimerRef.current), []);
 
   const heroYear = selectedYears.size ? Math.max(...selectedYears) : LATEST_YEAR;
   const heroData = LEET[heroYear];
@@ -132,31 +103,24 @@ export default function CalcTab() {
     } catch { /* localStorage 비활성 환경 무시 */ }
   }, [eonInput, chuInput, selectedYears]);
 
-  // 연도 팝오버: 바깥 클릭/Esc로 닫기
-  useEffect(() => {
-    if (!pickerOpen || pickerClosing) return;
-    const onDoc = (e) => { if (pickerRef.current && !pickerRef.current.contains(e.target)) closePicker(); };
-    const onKey = (e) => { if (e.key === 'Escape') closePicker(true); };
-    document.addEventListener('click', onDoc);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('click', onDoc); document.removeEventListener('keydown', onKey); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pickerOpen, pickerClosing]);
-
   const results = useMemo(
-    () => [...selectedYears].sort((a, b) => a - b).map((y) => calcForYear(y, eonRaw, chuRaw)).filter(Boolean),
+    () => [...selectedYears].sort((a, b) => b - a).map((y) => calcForYear(y, eonRaw, chuRaw)).filter(Boolean),
     [selectedYears, eonRaw, chuRaw]
   );
 
-  // Hero Pulse
   const heroResult = useMemo(() => calcForYear(heroYear, eonRaw, chuRaw), [heroYear, eonRaw, chuRaw]);
   const eonStd = heroResult?.eon?.std ?? null;
   const chuStd = heroResult?.chu?.std ?? null;
-  const hasHero = selectedYears.size > 0 && eonRaw !== null && chuRaw !== null && eonStd !== null && chuStd !== null;
+  const hasYears = selectedYears.size > 0;
+  const hasHero = hasYears && eonRaw !== null && chuRaw !== null && eonStd !== null && chuStd !== null;
   const heroTotal = hasHero ? eonStd + chuStd : null;
   const eonPct = heroResult?.eon?.pct;
   const chuPct = heroResult?.chu?.pct;
   const combinedPct = (hasHero && eonPct != null && chuPct != null) ? Math.sqrt(eonPct * chuPct) : null;
+  const heroEstimated = hasHero && (heroResult.eon.estimated || heroResult.chu.estimated);
+
+  const animTotal = useCountUp(hasHero ? heroTotal : null);
+  const animPct = useCountUp(combinedPct);
 
   const continueToSchools = () => {
     if (!hasHero || eonPct == null || chuPct == null) return;
@@ -172,10 +136,6 @@ export default function CalcTab() {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
-  // 히어로 숫자 카운트업
-  const animTotal = useCountUp(hasHero ? heroTotal : null);
-  const animPct = useCountUp(combinedPct);
-
   const toggleYear = (y) => setSelectedYears((prev) => {
     const n = new Set(prev);
     if (n.has(y)) n.delete(y); else n.add(y);
@@ -188,257 +148,312 @@ export default function CalcTab() {
     else if (which === 'clear') setSelectedYears(new Set());
   };
 
-  // 연도 칩 (구/신 리트 라벨 삽입)
-  const chips = [];
-  let oldLabel = false, newLabel = false;
-  ALL_YEARS.forEach((y) => {
-    const isOld = LEET[y].era === 'old';
-    if (isOld && !oldLabel) { chips.push({ type: 'label', text: '구 리트', key: 'lbl-old' }); oldLabel = true; }
-    if (!isOld && !newLabel) { chips.push({ type: 'label', text: '신 리트', key: 'lbl-new' }); newLabel = true; }
-    chips.push({ type: 'chip', y, isOld, key: 'y-' + y });
-  });
-
-  const detail = LEET[detailYear];
+  const prompt = inputError
+    ? '입력한 원점수를 확인하세요'
+    : !hasYears ? '비교할 학년도를 선택하세요' : '두 영역 원점수를 입력하세요';
+  const eonShown = hasYears && eonRaw !== null ? eonStd : null;
+  const chuShown = hasYears && chuRaw !== null ? chuStd : null;
 
   return (
-    <>
-      <section className="hero-pulse" id="heroPulse">
-        <div className="hp-input">
-          <div className="hp-input-header"><strong>원점수 입력</strong><span className="save-tag">· 자동 저장</span></div>
-          <div className="hp-years" id="hpYearsPicker" ref={pickerRef}>
-            <button ref={pickerTriggerRef} type="button" className={'hp-years-trigger' + (pickerOpen && !pickerClosing ? ' open' : '')} aria-expanded={pickerOpen && !pickerClosing} aria-controls="hpYearsPopover"
-              onClick={(e) => { e.stopPropagation(); if (pickerOpen && !pickerClosing) closePicker(); else openPicker(); }}>
-              <span className="hp-years-label">비교할 학년도</span>
-              <span className="hp-years-current">{yearsSummary(selectedYears)}</span>
-              <svg className="hp-years-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
-            </button>
-            {pickerOpen && <div className={'hp-years-popover open' + (pickerClosing ? ' closing' : '')} id="hpYearsPopover" onClick={(e) => e.stopPropagation()}>
-              <div className="hp-years-inner">
-                <div className="hp-years-body">
-                  <div className="year-chips">
-                    {chips.map((c, i) => c.type === 'label'
-                      ? <div key={c.key} className="year-era-label" style={{ '--i': i }}>{c.text}</div>
-                      : <button key={c.key} type="button" style={{ '--i': i }} className={'y-chip' + (c.isOld ? ' era-old' : '') + (selectedYears.has(c.y) ? ' active' : '')} aria-pressed={selectedYears.has(c.y)} onClick={() => toggleYear(c.y)}>{c.y}</button>
-                    )}
-                  </div>
-                  <div className="hp-quick-actions">
-                    <button type="button" style={{ '--i': chips.length }} onClick={() => quick('all')}>전체 선택</button>
-                    <button type="button" style={{ '--i': chips.length + 1 }} onClick={() => quick('new')}>신리트만 (2020~)</button>
-                    <button type="button" style={{ '--i': chips.length + 2 }} onClick={() => quick('recent')}>최근 5개년</button>
-                    <button type="button" style={{ '--i': chips.length + 3 }} onClick={() => quick('clear')}>선택 해제</button>
-                  </div>
-                </div>
-              </div>
-            </div>}
+    <div className="stack">
+      <PageHeader title="표준점수 계산" meta={`${FIRST_YEAR}–${LATEST_YEAR}학년도 환산표 · 원점수 → 표준점수·백분위`} />
+
+      <div className="calc-hero">
+        <section className="card calc-input" aria-labelledby="calc-input-title">
+          <div className="calc-input-head">
+            <h2 className="card-title" id="calc-input-title">원점수</h2>
+            <span className="save-note"><Check aria-hidden="true" />자동 저장</span>
           </div>
 
-          <div className="hp-input-grid">
-            <label className="hp-field">
-              <div className="hp-field-label">언어이해</div>
-              <div className="hp-field-row">
-                <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" aria-label="언어이해 원점수"
-                  aria-invalid={!!eonValidation.error} aria-describedby={eonValidation.error ? 'eon-input-error' : undefined}
-                  value={eonInput} onChange={(e) => setEonInput(e.target.value)} />
-                <span className="hp-field-max">/ {heroData ? heroData.items_eon : 30}</span>
-              </div>
-              {eonValidation.error && <span className="hp-field-error" id="eon-input-error" role="status">{eonValidation.error}</span>}
-            </label>
-            <label className="hp-field">
-              <div className="hp-field-label">추리논증</div>
-              <div className="hp-field-row">
-                <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0" aria-label="추리논증 원점수"
-                  aria-invalid={!!chuValidation.error} aria-describedby={chuValidation.error ? 'chu-input-error' : undefined}
-                  value={chuInput} onChange={(e) => setChuInput(e.target.value)} />
-                <span className="hp-field-max">/ {heroData ? heroData.items_chu : 40}</span>
-              </div>
-              {chuValidation.error && <span className="hp-field-error" id="chu-input-error" role="status">{chuValidation.error}</span>}
-            </label>
+          <YearPicker selected={selectedYears} onToggle={toggleYear} onQuick={quick} />
+
+          <div className="score-fields">
+            <ScoreField id="eon" label="언어이해" max={heroData.items_eon} value={eonInput} onChange={setEonInput} error={eonValidation.error} />
+            <ScoreField id="chu" label="추리논증" max={heroData.items_chu} value={chuInput} onChange={setChuInput} error={chuValidation.error} />
+          </div>
+        </section>
+
+        <section className="card calc-result" aria-labelledby="calc-result-title" aria-live="polite">
+          <div className="calc-result-head">
+            <h2 className="card-title" id="calc-result-title">환산 결과</h2>
+            <span className="card-meta">{heroYear}학년도 기준</span>
           </div>
 
-        </div>
-
-        <div className="hp-result">
-          <p className="hp-basis">{heroYear}학년도 환산표 기준</p>
-          <div className="hp-score-block">
-            <div className={'hp-score' + (hasHero ? ' has-value' : '')}>{hasHero && animTotal != null ? animTotal.toFixed(1) : '—'}</div>
-            <div className="hp-score-meta">합계 표준점수 <span className="dim">언어이해 + 추리논증</span></div>
-          </div>
-          {hasHero ? (
-            <dl className="hp-breakdown">
-              <div><dt>언어이해</dt><dd>{eonStd.toFixed(1)}{heroResult.eon.estimated && '*'}</dd></div>
-              <div><dt>추리논증</dt><dd>{chuStd.toFixed(1)}{heroResult.chu.estimated && '*'}</dd></div>
-              {combinedPct != null && (
-                <div><dt>추정 백분위</dt><dd>{(animPct ?? combinedPct).toFixed(1)}</dd></div>
-              )}
-            </dl>
-          ) : (
-            <p className="hp-percentile-text">
-              {inputError ? '입력한 원점수를 확인하세요' : !selectedYears.size ? '비교할 학년도를 선택하세요' : '원점수를 입력하세요'}
+          <div className="calc-total-block">
+            <p className={'calc-total' + (hasHero ? '' : ' is-empty')}>
+              {hasHero && animTotal != null ? animTotal.toFixed(1) : '—'}
+              {heroEstimated && <span className="calc-total-mark" aria-label="추정값 포함">*</span>}
             </p>
-          )}
-          {hasHero && (heroResult.eon.estimated || heroResult.chu.estimated) && (
-            <p className="hp-estimate-note">* 표에 없는 구간을 보정한 추정 표준점수입니다.</p>
-          )}
-          {hasHero && eonPct != null && chuPct != null && (
-            <div className="hp-next-step">
-              <button type="button" onClick={continueToSchools}>
-                이 점수로 25개교 환산점수 보기
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          )}
-        </div>
-
-      </section>
-
-      <details className="calc-timer-toggle">
-        <summary>기출 풀이 타이머</summary>
-        <HeaderTimer />
-      </details>
-
-      <CombinedSection results={results} />
-
-      <div className="results-area">
-        <div className="result-card">
-          <div className="head"><span className="name">언어이해</span><span className="max-info">{eonRaw ?? '—'} / {heroData.items_eon}</span></div>
-          <SubjectTable results={results} subjectKey="eon" raw={eonRaw} />
-        </div>
-        <div className="result-card">
-          <div className="head"><span className="name">추리논증</span><span className="max-info">{chuRaw ?? '—'} / {heroData.items_chu}</span></div>
-          <SubjectTable results={results} subjectKey="chu" raw={chuRaw} />
-        </div>
-      </div>
-
-      <section className="chart-card">
-        <div className="section-label">연도별 표준점수 합계 추이</div>
-        <div className="section-desc">같은 원점수가 학년도별로 합산 표준점수가 어떻게 다르게 환산되는지 보여줍니다. 점에 마우스를 올리면 영역별 점수도 같이 확인할 수 있어요.</div>
-        {results.some((r) => r.eon?.std != null && r.chu?.std != null) ? (
-          <WhenNearViewport fallback={<p role="status">차트 불러오는 중…</p>}><Suspense fallback={<p role="status">차트 불러오는 중…</p>}><TrendChart results={results} /></Suspense></WhenNearViewport>
-        ) : <p className="empty-state">두 영역의 원점수를 입력하면 연도별 추이를 보여드립니다.</p>}
-      </section>
-
-      <details className={'detail-viewer' + (detailViewer.closing ? ' closing' : '')} open={detailViewer.open}>
-        <summary onClick={detailViewer.onSummaryClick}>전체 환산표 (연도별 원점수–표준점수–백분위)</summary>
-        <div className="disclosure-panel"><div className="disclosure-panel-inner">
-          <div className="viewer-body">
-            <div className="year-tabs">
-              {ALL_YEARS.map((y, i) => (
-                <button key={y} style={{ '--i': i }} className={'y-tab' + (detailYear === y ? ' active' : '')} onClick={() => setDetailYear(y)}>{y}</button>
-              ))}
-            </div>
-            <div className="conv-tables-wrap" style={{ '--i': ALL_YEARS.length }}><ConvTables detail={detail} detailYear={detailYear} eonRaw={eonRaw} chuRaw={chuRaw} /></div>
+            <p className="calc-total-label">{hasHero ? '표준점수 합계' : prompt}</p>
           </div>
-        </div></div>
-      </details>
-    </>
-  );
-}
 
-function SubjectTable({ results, subjectKey, raw }) {
-  const sorted = [...results].sort((a, b) => a.year - b.year);
-  const latestYear = sorted.length > 0 ? sorted[sorted.length - 1].year : null;
-  return (
-    <table className="score-table">
-      <thead><tr><th>학년도</th><th>구분</th><th>표준점수</th><th>백분위</th></tr></thead>
-      <tbody>
-        {(raw === null || results.length === 0) ? (
-          <tr><td colSpan="4" className="empty-state">원점수를 입력하고 학년도를 선택하세요</td></tr>
-        ) : sorted.map((r) => {
-          const v = r[subjectKey];
-          const eraLabel = r.era === 'new' ? '신리트' : '구리트';
-          return (
-            <tr key={r.year} className={r.year === latestYear ? 'row-latest' : undefined}>
-              <td className="year">{r.year}</td>
-              <td className="era">{eraLabel}</td>
-              {v && v.std !== null
-                ? <td className={'std' + (v.estimated ? ' estimated' : '')}>{v.std.toFixed(1)}{v.estimated && <span className="badge-est">추정</span>}</td>
-                : <td className="std"><span className="score-unavailable">{raw > LEET[r.year][subjectKey === 'eon' ? 'items_eon' : 'items_chu'] ? `${LEET[r.year][subjectKey === 'eon' ? 'items_eon' : 'items_chu']}문항 초과` : '환산값 없음'}</span></td>}
-              {v && v.pct != null
-                ? <td className="pct">{v.pct.toFixed(1)}</td>
-                : <td className="pct">—</td>}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
-}
+          <dl className="metrics calc-metrics">
+            <div className="metric">
+              <dt className="metric-label">언어이해</dt>
+              <dd className={'metric-value' + (eonShown == null ? ' is-empty' : '')}>{fmt(eonShown)}{eonShown != null && heroResult.eon.estimated && <span className="est">*</span>}</dd>
+            </div>
+            <div className="metric">
+              <dt className="metric-label">추리논증</dt>
+              <dd className={'metric-value' + (chuShown == null ? ' is-empty' : '')}>{fmt(chuShown)}{chuShown != null && heroResult.chu.estimated && <span className="est">*</span>}</dd>
+            </div>
+            <div className="metric">
+              <dt className="metric-label">추정 백분위</dt>
+              <dd className={'metric-value' + (combinedPct == null ? ' is-empty' : '')}>{combinedPct == null ? '—' : (animPct ?? combinedPct).toFixed(1)}</dd>
+            </div>
+          </dl>
 
-function CombinedSection({ results }) {
-  const valid = results.filter((r) => r.eon && r.chu && r.eon.std !== null && r.chu.std !== null);
-  if (valid.length === 0) return null;
-  const sorted = [...valid].sort((a, b) => a.year - b.year);
-  const latestYear = sorted[sorted.length - 1].year;
-  return (
-    <section className="combined" style={{ display: 'grid' }}>
-      <div className="label-block"><div className="lbl">표준점수 합계</div><div className="lbl-main">언어 + 추리</div></div>
-      <div className="table-block">
-        <table id="combinedTable" aria-describedby="combined-estimate-note">
-          <thead><tr><th>학년도</th><th>언어이해</th><th>추리논증</th><th>합계</th><th>추정 백분위</th></tr></thead>
-          <tbody>
-            {sorted.map((r) => {
-              const total = r.eon.std + r.chu.std;
-              const isEst = r.eon.estimated || r.chu.estimated;
-              const hasPct = r.eon.pct != null && r.chu.pct != null;
-              const combined = hasPct ? Math.sqrt(r.eon.pct * r.chu.pct) : null;
-              return (
-                <tr key={r.year} className={r.year === latestYear ? 'row-latest' : undefined}>
-                  <td className="year">{r.year}</td>
-                  <td>{r.eon.std.toFixed(1)}{r.eon.estimated ? '*' : ''}</td>
-                  <td>{r.chu.std.toFixed(1)}{r.chu.estimated ? '*' : ''}</td>
-                  <td className="total">{total.toFixed(1)}{isEst ? '*' : ''}</td>
-                  {hasPct ? <td className="combined-pct has-value">{combined.toFixed(1)}%</td> : <td className="combined-pct">—</td>}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p className="hp-estimate-note combined-estimate-note" id="combined-estimate-note">추정 백분위는 두 영역 백분위의 기하평균으로 계산한 참고값이며, 실제 합계 백분위나 등수가 아닙니다.</p>
+          {hasHero && eonPct != null && chuPct != null && (
+            <button type="button" className="btn btn-primary btn-lg btn-block calc-cta" onClick={continueToSchools}>
+              이 점수로 25개교 환산하기<ArrowRight aria-hidden="true" />
+            </button>
+          )}
+          {heroEstimated && <p className="calc-note">* 표에 없는 구간을 보정한 추정값</p>}
+        </section>
       </div>
+
+      <TimerCard />
+
+      <ResultsCard results={results} eonRaw={eonRaw} chuRaw={chuRaw} heroYear={heroYear} hasYears={hasYears} />
+
+      <section className="card" aria-labelledby="trend-title">
+        <div className="card-head">
+          <h2 className="card-title" id="trend-title">학년도별 표준점수 합계</h2>
+          <span className="card-meta">같은 원점수 기준</span>
+        </div>
+        <div className="card-body">
+          {results.some((r) => r.eon?.std != null && r.chu?.std != null) ? (
+            <WhenNearViewport fallback={<div className="chart-placeholder" role="status">차트 불러오는 중…</div>}>
+              <Suspense fallback={<div className="chart-placeholder" role="status">차트 불러오는 중…</div>}>
+                <TrendChart results={results} />
+              </Suspense>
+            </WhenNearViewport>
+          ) : (
+            <p className="empty">두 영역 원점수를 입력하면 학년도별 추이가 표시됩니다.</p>
+          )}
+        </div>
+      </section>
+
+      <ConversionTables eonRaw={eonRaw} chuRaw={chuRaw} />
+    </div>
+  );
+}
+
+function ScoreField({ id, label, max, value, onChange, error }) {
+  return (
+    <div className="score-field">
+      <label className={'score-box' + (error ? ' is-invalid' : '')} htmlFor={`raw-${id}`}>
+        <span className="score-label">{label}</span>
+        <input
+          id={`raw-${id}`}
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          autoComplete="off"
+          aria-invalid={!!error}
+          aria-describedby={error ? `raw-${id}-error` : undefined}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <span className="score-max" aria-hidden="true">/ {max}</span>
+      </label>
+      {error && <p className="field-error" id={`raw-${id}-error`} role="status">{error}</p>}
+    </div>
+  );
+}
+
+// 학년도별 결과: 언어이해·추리논증 표준점수/백분위와 합계를 한 표에. 휴대폰에서는 백분위를 숫자 아래로 접는다.
+function cellFor(r, key, raw) {
+  const v = r[key];
+  if (v && v.std !== null) return { std: v.std, pct: v.pct, est: v.estimated };
+  if (raw === null) return { missing: '—' };
+  const items = LEET[r.year][key === 'eon' ? 'items_eon' : 'items_chu'];
+  return { missing: raw > items ? `${items}문항 초과` : '환산값 없음' };
+}
+
+function ResultsCard({ results, eonRaw, chuRaw, heroYear, hasYears }) {
+  const ready = hasYears && (eonRaw !== null || chuRaw !== null) && results.length > 0;
+  const rows = results.map((r) => {
+    const eon = cellFor(r, 'eon', eonRaw);
+    const chu = cellFor(r, 'chu', chuRaw);
+    const both = eon.std != null && chu.std != null;
+    const total = both ? eon.std + chu.std : null;
+    const combined = both && eon.pct != null && chu.pct != null ? Math.sqrt(eon.pct * chu.pct) : null;
+    return { year: r.year, era: r.era, eon, chu, total, totalEst: both && (eon.est || chu.est), combined };
+  });
+  const eras = new Set(rows.map((r) => r.era));
+  const grouped = eras.size > 1;
+
+  const stdCell = (c) => (c.std != null
+    ? <>{c.std.toFixed(1)}{c.est && <span className="est" title="추정값">*</span>}</>
+    : <span className={c.missing === '—' ? 'dash' : 'na'}>{c.missing}</span>);
+  const pctText = (c) => (c.std != null && c.pct != null ? c.pct.toFixed(1) : '—');
+
+  const renderRows = (compact) => {
+    const out = [];
+    let lastEra = null;
+    rows.forEach((r) => {
+      if (grouped && r.era !== lastEra) {
+        lastEra = r.era;
+        out.push(
+          <tr key={`g-${r.era}`} className="group-row">
+            <td colSpan={compact ? 4 : 7}>{r.era === 'new' ? '신리트 (2020~)' : '구리트 (2009–2019)'}</td>
+          </tr>
+        );
+      }
+      const hero = r.year === heroYear;
+      out.push(compact ? (
+        <tr key={r.year} className={hero ? 'is-hero' : undefined}>
+          <th scope="row" className="year-cell">{r.year}</th>
+          <td className="num">{stdCell(r.eon)}<span className="sub">{pctText(r.eon)}</span></td>
+          <td className="num">{stdCell(r.chu)}<span className="sub">{pctText(r.chu)}</span></td>
+          <td className="num strong">{r.total == null ? <span className="dash">—</span> : <>{r.total.toFixed(1)}{r.totalEst && <span className="est">*</span>}</>}<span className="sub">{r.combined == null ? '—' : `${r.combined.toFixed(1)}%`}</span></td>
+        </tr>
+      ) : (
+        <tr key={r.year} className={hero ? 'is-hero' : undefined}>
+          <th scope="row" className="year-cell">{r.year}</th>
+          <td className="num">{stdCell(r.eon)}</td>
+          <td className="num muted">{pctText(r.eon)}</td>
+          <td className="num">{stdCell(r.chu)}</td>
+          <td className="num muted">{pctText(r.chu)}</td>
+          <td className="num strong total-cell">{r.total == null ? <span className="dash">—</span> : <>{r.total.toFixed(1)}{r.totalEst && <span className="est">*</span>}</>}</td>
+          <td className="num muted">{r.combined == null ? '—' : `${r.combined.toFixed(1)}%`}</td>
+        </tr>
+      ));
+    });
+    return out;
+  };
+
+  return (
+    <section className="card" aria-labelledby="results-title">
+      <div className="card-head">
+        <h2 className="card-title" id="results-title">학년도별 환산 결과</h2>
+        {ready && <span className="card-meta">원점수 언어이해 {eonRaw ?? '—'} · 추리논증 {chuRaw ?? '—'}</span>}
+      </div>
+      {!ready ? (
+        <p className="empty">{hasYears ? '원점수를 입력하면 선택한 학년도별 결과가 표시됩니다.' : '비교할 학년도를 하나 이상 선택하세요.'}</p>
+      ) : (
+        <>
+          <div className="table-scroll hide-mobile">
+            <table className="table results-table">
+              <thead>
+                <tr>
+                  <th rowSpan={2} scope="col">학년도</th>
+                  <th colSpan={2} scope="colgroup" className="th-group">언어이해</th>
+                  <th colSpan={2} scope="colgroup" className="th-group">추리논증</th>
+                  <th rowSpan={2} scope="col" className="num">합계</th>
+                  <th rowSpan={2} scope="col" className="num">추정 백분위</th>
+                </tr>
+                <tr>
+                  <th scope="col" className="num">표준점수</th>
+                  <th scope="col" className="num">백분위</th>
+                  <th scope="col" className="num">표준점수</th>
+                  <th scope="col" className="num">백분위</th>
+                </tr>
+              </thead>
+              <tbody>{renderRows(false)}</tbody>
+            </table>
+          </div>
+          <table className="table results-table results-compact show-mobile">
+            <thead>
+              <tr>
+                <th scope="col">학년도</th>
+                <th scope="col" className="num">언어이해</th>
+                <th scope="col" className="num">추리논증</th>
+                <th scope="col" className="num">합계</th>
+              </tr>
+            </thead>
+            <tbody>{renderRows(true)}</tbody>
+          </table>
+          <p className="card-foot results-foot">
+            <span>* 표에 없는 구간을 보정한 추정 표준점수</span>
+            <span>추정 백분위: 두 영역 백분위의 기하평균으로 계산한 참고값이며 실제 합계 백분위나 등수가 아닙니다</span>
+            <span className="show-mobile-inline">작은 숫자는 백분위</span>
+          </p>
+        </>
+      )}
     </section>
   );
 }
 
-function ConvTables({ detail, detailYear, eonRaw, chuRaw }) {
-  if (!detail) return null;
-  if (detail.isFullyEstimated) {
-    return (
-      <div className="empty-state" style={{ padding: '20px' }}>
-        {detailYear}학년도는 공식 환산표가 아직 정리되지 않았습니다.<br />
-        법률저널 발표 데이터(언어 평균 {detail.eon_mean}·만점 표점 {detail.eon_top} / 추리 평균 {detail.chu_mean}·만점 표점 {detail.chu_top})를 기반으로 추정 계산만 가능합니다.
-      </div>
-    );
-  }
-  const renderTable = (subject, table, est, items, userRaw) => {
-    const subName = subject === 'eon' ? '언어이해' : '추리논증';
+// 전체 환산표: 접힌 채로 두었다가 열 때만 표를 그린다(학년도당 70행)
+function ConversionTables({ eonRaw, chuRaw }) {
+  const [open, setOpen] = useState(false);
+  const [year, setYear] = useState(LATEST_YEAR);
+  const bodyRef = useRef(null);
+  const detail = LEET[year];
+
+  // 내 원점수 행이 보이도록 각 표의 스크롤을 맞춘다
+  useEffect(() => {
+    if (!open || !bodyRef.current) return;
+    bodyRef.current.querySelectorAll('.conv-scroll').forEach((box) => {
+      const hit = box.querySelector('.is-hit');
+      if (!hit) { box.scrollTop = 0; return; }
+      box.scrollTop = Math.max(0, hit.offsetTop - box.clientHeight / 2 + hit.offsetHeight / 2);
+    });
+  }, [open, year, eonRaw, chuRaw]);
+
+  const renderTable = (subject) => {
+    const table = subject === 'eon' ? detail.eon : detail.chu;
+    const est = subject === 'eon' ? detail.eon_est : detail.chu_est;
+    const items = subject === 'eon' ? detail.items_eon : detail.items_chu;
+    const userRaw = subject === 'eon' ? eonRaw : chuRaw;
+    const name = subject === 'eon' ? '언어이해' : '추리논증';
     const keys = Object.keys(table).map(Number).sort((a, b) => b - a);
     return (
-      <div className="conv-table" key={subject}>
-        <div className="ct-head">{subName} <span style={{ fontWeight: 400, color: 'var(--ink-mute)', fontSize: '12px' }}>{items}문항</span></div>
-        <table className="conv">
-          <thead><tr><th>원점수</th><th>표점</th><th>백분위</th></tr></thead>
-          <tbody>
-            {keys.map((k) => {
-              const [s, p] = table[k];
-              const isEst = Array.isArray(est) && est.includes(k);
-              const isHit = userRaw !== null && userRaw === k;
-              return (
-                <tr key={k} className={isHit ? 'user-hit' : ''}>
-                  <td className="r">{k}</td>
-                  <td className={'s' + (isEst ? ' est' : '')}>{s !== null ? s.toFixed(1) : '—'}</td>
-                  <td className="p">{p !== null ? p.toFixed(1) : '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="conv-col" key={subject}>
+        <p className="conv-title">{name}<span>{items}문항</span></p>
+        <div className="conv-scroll">
+          <table className="table conv-table">
+            <thead>
+              <tr><th scope="col">원점수</th><th scope="col" className="num">표준점수</th><th scope="col" className="num">백분위</th></tr>
+            </thead>
+            <tbody>
+              {keys.map((k) => {
+                const [s, p] = table[k];
+                const isEst = Array.isArray(est) && est.includes(k);
+                const isHit = userRaw !== null && userRaw === k;
+                return (
+                  <tr key={k} className={isHit ? 'is-hit' : undefined}>
+                    <td>{k}</td>
+                    <td className="num">{s !== null ? s.toFixed(1) : '—'}{isEst && s !== null && <span className="est">*</span>}</td>
+                    <td className="num muted">{p !== null ? p.toFixed(1) : '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   };
+
   return (
-    <div className="conv-tables">
-      {renderTable('eon', detail.eon, detail.eon_est, detail.items_eon, eonRaw)}
-      {renderTable('chu', detail.chu, detail.chu_est, detail.items_chu, chuRaw)}
-    </div>
+    <details className="card disclosure" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        <span className="card-title">전체 환산표</span>
+        <span className="card-meta">학년도별 원점수 → 표준점수·백분위</span>
+        <ChevronDown className="disclosure-chevron" aria-hidden="true" />
+      </summary>
+      {open && (
+        <div className="disclosure-body" ref={bodyRef}>
+          <div className="conv-years" role="group" aria-label="환산표 학년도">
+            {[...ALL_YEARS].reverse().map((y) => (
+              <button key={y} type="button" className="chip" aria-pressed={year === y} onClick={() => setYear(y)}>{y}</button>
+            ))}
+          </div>
+          {detail.isFullyEstimated ? (
+            <p className="empty">
+              {year}학년도는 공식 환산표가 아직 정리되지 않았습니다. 법률저널 발표 데이터(언어 평균 {detail.eon_mean}·만점 표점 {detail.eon_top} / 추리 평균 {detail.chu_mean}·만점 표점 {detail.chu_top})로 추정 계산만 합니다.
+            </p>
+          ) : (
+            <div className="conv-grid">
+              {renderTable('eon')}
+              {renderTable('chu')}
+            </div>
+          )}
+          <p className="conv-note">* 표 범위 밖이라 평균·표준편차로 보정한 값{(eonRaw !== null || chuRaw !== null) ? ' · 강조한 행은 내 원점수' : ''}</p>
+        </div>
+      )}
+    </details>
   );
 }

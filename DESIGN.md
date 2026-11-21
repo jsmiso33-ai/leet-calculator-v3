@@ -2,244 +2,336 @@
 name: LEET 표준점수 계산기
 description: LEET 원점수를 표준점수·백분위·표점합으로 환산하고 25개 로스쿨을 비교하는 무료 도구
 colors:
-  precision-blue: "#1D3F8F"
-  precision-blue-hover: "#16306E"
-  precision-blue-soft: "#3A5AA6"
-  deep-charcoal: "#18181B"
-  ink-soft: "#27272A"
-  muted-slate: "#52525B"
-  ink-tertiary: "#71717A"
-  quiet-paper: "#F6F7F9"
-  white-card: "#FFFFFF"
-  whisper-line: "rgba(15, 23, 42, 0.08)"
-  ledger-teal: "#0F766E"
-  correct-green: "#15803D"
-  caution-amber: "#B45309"
-  incorrect-red: "#B91C1C"
+  gamcheong: "#1D3F8F"
+  gamcheong-hover: "#16306E"
+  gamcheong-press: "#122859"
+  gamcheong-weak: "#ECF1FA"
+  gamcheong-soft: "#6E87C4"
+  gamcheong-faint: "#A9BADF"
+  desk-gray: "#F2F4F7"
+  paper-white: "#FFFFFF"
+  sunken-gray: "#F5F6F8"
+  hairline: "#EAEDF1"
+  control-line: "#E1E5EA"
+  ink: "#181C22"
+  ink-soft: "#3F4651"
+  ink-muted: "#5F6875"
+  ink-faint: "#646D7A"
+  ink-disabled: "#A2AAB5"
+  safe-green: "#157A4A"
+  safe-green-weak: "#E5F4EC"
+  reach-amber: "#A8530A"
+  reach-amber-weak: "#FCF0E2"
+  error-red: "#C2312C"
+  error-red-weak: "#FCEBEA"
+  neutral-slate: "#4A5260"
+  neutral-weak: "#EEF0F3"
+  ink-dock: "#181C22"
 typography:
   display:
-    fontFamily: "'Noto Serif KR', Georgia, 'Apple SD Gothic Neo', serif"
-    fontSize: "24px"
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.01em"
-  body:
-    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Helvetica Neue', sans-serif"
-    fontSize: "14px"
-    fontWeight: 500
-    lineHeight: 1.5
-    letterSpacing: "0"
-  label:
-    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "12px"
-    fontWeight: 700
-    letterSpacing: "0"
-  mono:
-    fontFamily: "'JetBrains Mono', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', ui-monospace, 'SF Mono', Menlo, monospace"
-    fontSize: "28px"
+    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+    fontSize: "56px"
     fontWeight: 700
     lineHeight: 1
+    letterSpacing: "-0.035em"
+    fontFeature: "tnum"
+  headline:
+    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+    fontSize: "28px"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1.35
+    letterSpacing: "-0.01em"
+  body:
+    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.3
+  data:
+    fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.5
+    fontFeature: "tnum"
 rounded:
+  xs: "6px"
   sm: "8px"
-  md: "10px"
-  lg: "12px"
-  xl: "16px"
+  control: "10px"
+  md: "12px"
+  lg: "16px"
+  xl: "20px"
   pill: "999px"
 spacing:
   1: "4px"
   2: "8px"
   3: "12px"
   4: "16px"
-  5: "24px"
-  6: "32px"
-  7: "48px"
+  5: "20px"
+  6: "24px"
+  7: "32px"
+  8: "56px"
 components:
   button-primary:
-    backgroundColor: "{colors.deep-charcoal}"
-    textColor: "#FFFFFF"
+    backgroundColor: "{colors.gamcheong}"
+    textColor: "{colors.paper-white}"
     rounded: "{rounded.md}"
-    padding: "9px 18px"
+    padding: "0 18px"
+    height: "44px"
   button-primary-hover:
-    backgroundColor: "#27272A"
+    backgroundColor: "{colors.gamcheong-hover}"
+  button-primary-lg:
+    backgroundColor: "{colors.gamcheong}"
+    textColor: "{colors.paper-white}"
+    rounded: "{rounded.md}"
+    padding: "0 22px"
+    height: "52px"
+  button-weak:
+    backgroundColor: "{colors.gamcheong-weak}"
+    textColor: "{colors.gamcheong}"
+    rounded: "{rounded.md}"
+    padding: "0 18px"
+    height: "44px"
   button-secondary:
-    backgroundColor: "{colors.white-card}"
-    textColor: "{colors.deep-charcoal}"
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    padding: "9px 16px"
-  button-accent:
-    backgroundColor: "{colors.precision-blue}"
-    textColor: "#FFFFFF"
-    rounded: "{rounded.md}"
-    padding: "9px 18px"
-  button-accent-hover:
-    backgroundColor: "{colors.precision-blue-hover}"
-  card-stat:
-    backgroundColor: "{colors.white-card}"
-    rounded: "{rounded.lg}"
-    padding: "18px 20px"
+    padding: "0 18px"
+    height: "44px"
+  button-sm:
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "36px"
   input-field:
-    backgroundColor: "{colors.white-card}"
+    backgroundColor: "{colors.sunken-gray}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    padding: "14px 16px"
+    padding: "0 14px"
+    height: "48px"
+  score-field:
+    backgroundColor: "{colors.sunken-gray}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0 22px"
+    height: "84px"
+  card:
+    backgroundColor: "{colors.paper-white}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
+  chip-selected:
+    backgroundColor: "{colors.gamcheong-weak}"
+    textColor: "{colors.gamcheong}"
+    rounded: "{rounded.pill}"
+    height: "34px"
+  badge-safe:
+    backgroundColor: "{colors.safe-green-weak}"
+    textColor: "{colors.safe-green}"
+    rounded: "{rounded.xs}"
+    height: "24px"
+  badge-match:
+    backgroundColor: "{colors.gamcheong-weak}"
+    textColor: "{colors.gamcheong}"
+    rounded: "{rounded.xs}"
+    height: "24px"
+  badge-reach:
+    backgroundColor: "{colors.reach-amber-weak}"
+    textColor: "{colors.reach-amber}"
+    rounded: "{rounded.xs}"
+    height: "24px"
+  badge-hard:
+    backgroundColor: "{colors.neutral-weak}"
+    textColor: "{colors.neutral-slate}"
+    rounded: "{rounded.xs}"
+    height: "24px"
 ---
 
 # Design System: LEET 표준점수 계산기
 
 ## Overview
 
-**Creative North Star: "합격 판정 데스크 (The Verdict Desk)"**
+**Creative North Star: "조용한 책상 (The Quiet Desk)"**
 
-이 시스템은 시험 결과를 받아 든 사람이 진지하게 마주 앉는 책상이라는 은유에서 출발한다. 중성적인 차콜과 종이 같은 회색 위에, 판단이 필요한 지점에서만 정밀한 파란색이 켜진다. 장식이 아니라 "지금 봐야 할 숫자"를 가리키는 신호로 색을 쓴다는 점에서, 화려함보다 신뢰를 우선하는 시험 도구의 태도를 그대로 반영한다.
+회색 책상 위에 흰 종이 몇 장, 그리고 감청 펜 한 자루. 이 시스템은 수험생이 점수를 들고 마주 앉는 책상을 그대로 옮긴다. 바탕은 차분한 회색(#F2F4F7), 일은 그림자 없는 흰 면 위에서 일어나고, 지금 눌러야 할 곳과 지금 고른 것에만 감청이 켜진다. 2026-11-22 운영자가 '표준'을 골랐다: 은유적인 새 세계 대신 이 분야 사람들이 이미 아는 배치 — 상단 탭, 입력 카드와 결과 카드가 나란히, 큰 숫자 — 를 최고 완성도로 만든다. 마감의 기준은 토스(입력에서 결과로 가는 흐름, 큰 숫자, 넉넉한 여백)와 Stripe 대시보드(표·지표·차트의 정렬과 밀도)다.
 
-무드는 **차분하고 정밀함(Calm & Precise)**. 그림자는 존재를 숨기듯 옅고, 모서리는 넉넉하게 둥글며, 핵심 수치(표준점수·타이머·통계)는 항상 모노스페이스 숫자로 고정폭 정렬되어 계기판처럼 읽힌다. 세리프 헤딩(Noto Serif KR)이 권위와 진지함을, 산세리프 본문이 실무적 가독성을, 모노스페이스가 데이터의 정밀함을 각각 맡는 3분할 타이포 체계다.
-
-컴포넌트의 성격은 **정밀하고 절제됨(Precise & Restrained)**: 버튼과 카드는 미세한 트랜지션과 절제된 그림자로 상태 변화를 알리고, 장식적 요소 없이 기능에 집중한다. 유일하게 시스템이 스스로 허용한 "표현"은 히어로 점수 카드의 은은한 그라데이션 배경과 성적 미터의 블루→틸 그라데이션 정도다.
+밀도는 화면의 일에 맞춘다. 계산과 판정은 넉넉하고 가운데 정렬된 큰 숫자로, 학년도별 표·25개교 목록·비교표는 Stripe처럼 촘촘하고 오른쪽 정렬된 숫자로. 글자는 Pretendard 한 벌이 제목부터 표의 숫자까지 모두 맡고, 숫자는 언제나 tabular라 자릿수가 바뀌어도 열이 흔들리지 않는다. 장식은 상태를 알리는 정도까지만 쓴다 — 그라데이션, 펄스, 유리, 장식용 칩, 왼쪽 컬러 띠는 없다.
 
 **Key Characteristics:**
-- 중성 차콜·회색 배경 위에 파란 포인트만 신호로 사용
-- 핵심 수치는 항상 모노스페이스 + tabular-nums
-- 그림자는 거의 보이지 않을 정도로 절제, 구조는 1px 보더가 담당
-- 넉넉한 라운딩(8~16px)과 캡슐형(999px) 탭/배지
-- 세리프(헤딩) · 산세리프(본문) · 모노스페이스(데이터) 3역할 타이포
+- 회색 바탕 + 그림자 없는 흰 면(16px), 깊이는 그림자가 아니라 바탕 대비로
+- 감청 하나: 주요 버튼·선택 상태·포커스·차트 선에만
+- Pretendard 한 벌, 모든 숫자 tabular, 결과 숫자 56px(휴대폰 48px)
+- 판정·결과·요약 블록은 가운데 정렬, 표·목록은 왼쪽 라벨 + 오른쪽 숫자
+- 휴대폰은 하단 탭 바, 대화상자는 아래에서 올라오는 시트
 
 ## Colors
 
-절제된 중성 팔레트에 파란색 하나만 신호로 얹은 팔레트. 채도 높은 색은 정답/오답 같은 명확한 판정에만 쓴다.
+차가운 회색 계단 위에 감청 하나, 판정에만 쓰는 기능색 넷.
 
 ### Primary
-- **Precision Blue** (`#1D3F8F`): 유일한 핵심 액센트. 활성 탭, 주요 강조 버튼(`btn-accent`), 포커스 링, 진행률 미터, D-day 배지에만 등장한다.
-- **Precision Blue Hover** (`#16306E`): 액센트 버튼/트리거의 hover·active 상태.
-- **Precision Blue Soft** (`#3A5AA6`): 더 옅은 강조가 필요한 보조 표면(예: 배지 점 애니메이션의 확장 상태).
-
-### Secondary
-- **Ledger Teal** (`#0F766E`, 토큰 `--teal`): 기록·추적 계열의 보조 신호색. 동기화 진행 표시, 저장 태그, 성적 추이 차트의 두 번째 계열(영어 점수 막대), 백분위 미터 그라데이션의 끝점에 쓰인다. Primary(판단의 순간)와 역할이 분리되어 있다 — Precision Blue가 "지금 결정할 것"을, Ledger Teal은 "쌓여가는 기록"을 가리킨다.
+- **감청 (Gamcheong)** (#1D3F8F): 화면마다 가장 중요한 한 동작(‘이 점수로 25개교 환산하기’, ‘기록 추가’, 로그인 대화상자의 ‘이메일로 로그인’), 선택된 탭의 밑줄, 하단 탭의 현재 위치, 포커스 테두리·링, 차트의 합계 선, 강조된 표 행의 학년도·합계 숫자. hover #16306E, press #122859.
+- **옅은 감청 (Gamcheong Weak)** (#ECF1FA): 선택된 칩·학년도, 강조 행 바탕(현재 기준 학년도, 비교 중인 학교), 보조 버튼(상단 바 ‘로그인’, 타이머 ‘시작’), 안내 배너 바탕. 테두리는 #B9C8E8.
+- **감청 단계 (Soft / Faint)** (#6E87C4 / #A9BADF): 학교 카드 막대의 학점·영어, 차트 보조 계열. 같은 색의 농도로 종류를 나눈다.
 
 ### Neutral
-- **Deep Charcoal** (`#18181B`): 기본 텍스트, 그리고 `btn-primary`의 배경. 검정에 가깝지만 파란 기가 전혀 없는 순수 중성색.
-- **Ink Soft** (`#27272A`): 본문 텍스트의 메인 톤, charcoal 버튼의 hover 배경.
-- **Muted Slate** (`#52525B`): 보조 텍스트.
-- **Ink Tertiary** (`#71717A`): 캡션·타임스탬프 같은 가장 약한 텍스트.
-- **Quiet Paper** (`#F6F7F9`): 페이지 배경 — 시험지처럼 밝고 조용한 회색.
-- **White Card** (`#FFFFFF`): 카드·모달·입력 필드 배경.
-- **Whisper Line** (`rgba(15, 23, 42, 0.08)`): 카드·구분선의 거의 안 보이는 보더. `--line-strong`(0.14 알파)은 입력 필드처럼 경계가 더 필요한 곳에.
+- **책상 회색 (Desk Gray)** (#F2F4F7): 페이지 바탕. 세그먼트 컨트롤의 바탕도 같은 값.
+- **종이 흰색 (Paper White)** (#FFFFFF): 카드·대화상자·상단 바·하단 탭 바.
+- **오목한 회색 (Sunken Gray)** (#F5F6F8): 입력칸 채움, 표의 묶음 머리 행, 학교 카드 안내 상자.
+- **실선 (Hairline / Control Line)** (#EAEDF1 / #E1E5EA): 표 행 구분·카드 안 구분선 / 보조 버튼·칩 테두리·입력 hover.
+- **먹 (Ink)** (#181C22): 본문·숫자. **Ink Soft** (#3F4651) 표 안 본문, **Ink Muted** (#5F6875) 라벨·메타·비활성 탭, **Ink Faint** (#646D7A) 캡션·placeholder·단위, **Ink Disabled** (#A2AAB5) 빈 값 대시(—)에만.
+- **먹색 독 (Ink Dock)** (#181C22): 화면 위에 떠 있는 토스트·타이머 막대의 바탕. 그 위 상태 점은 밝은 틴트(#6FDC9F·#FF8A80·#FFC266·#8FA6D8).
 
-### 판정 신호색 (기능색)
-- **Correct Green** (`#15803D`) / 연한 배경 `#DCFCE7`: 정답, 긍정적 결과.
-- **Caution Amber** (`#B45309`) / 연한 배경 `#FEF3C7`: 주의·경고.
-- **Incorrect Red** (`#B91C1C`) / 연한 배경 `#FEE2E2`: 오답, 부정적 결과.
+### 판정 색 (지원권·차이)
+- **안정 초록** (#157A4A, 바탕 #E5F4EC): 안정권, 50%선 대비 +.
+- **적정 감청**: 적정권은 Primary를 그대로 쓴다.
+- **도전 호박** (#A8530A, 바탕 #FCF0E2): 도전권, 주의.
+- **위험 회색** (#4A5260, 바탕 #EEF0F3): 위험권은 경고색이 아니라 중립 — 겁주지 않는다.
+- **오류 빨강** (#C2312C, 바탕 #FCEBEA): 입력 오류, 50%선 대비 −, 삭제.
 
 ### Named Rules
-**The One Blue Rule.** Precision Blue는 화면당 "지금 상호작용하거나 주목해야 할 지점" 한두 곳에만 켠다 — 활성 탭 하나, 강조 버튼 하나, 포커스 링 하나. 장식으로 번지는 순간 신호로서의 힘을 잃는다.
+**The One Pen Rule.** 감청은 펜이다. 한 화면에서 채워진 감청 버튼은 하나, 나머지 감청은 선택·포커스·현재 위치 같은 상태 표시로만 쓴다. 장식으로 번지는 순간 신호가 사라진다.
 
-**The Legacy Name Trap.** `--blue`와 `--gold`는 이름과 실제 색이 어긋난 레거시 별칭으로, 이제 각각 `--ink`(차콜)와 `--teal`을 가리키기만 한다. 새 코드는 `--ink`/`--teal`/`--accent`처럼 역할 이름을 쓴다.
+**The Single Source Rule.** 색 값은 `src/styles/tokens.css`의 `:root`에만 있다. 컴포넌트는 역할 이름(`--text-3`, `--surface-sunken`, `--accent-weak`)만 쓰고, 반투명은 채널 토큰으로 만든다(`rgb(var(--accent-rgb) / 0.2)`). 차트 키트와 Tailwind 유틸(`src/shadcn.css`)도 값을 따로 갖지 않고 이 토큰을 가리킨다.
 
-**The Single Source Rule.** 색 값은 `styles.css`의 `:root`에만 존재한다. 반투명이 필요하면 채널 토큰을 쓴다 — `rgb(var(--accent-rgb) / 0.12)`, `rgb(var(--line-rgb) / 0.08)`. shadcn/ui 토큰(`src/shadcn.css`)도 값을 따로 갖지 않고 사이트 토큰을 가리킨다(`--color-primary: var(--accent)`).
+**The Readable Gray Rule.** 글자에 쓰는 회색은 흰 면과 오목한 회색 위에서 모두 4.5:1 이상이다(#646D7A까지). #A2AAB5는 빈 값 대시에만 쓰고, ‘환산값 없음’ 같은 말은 Ink Muted로 쓴다.
 
 ## Typography
 
-**Display Font:** 'Noto Serif KR' (with Georgia, 'Apple SD Gothic Neo' fallback)
-**Body Font:** 'Pretendard' (with -apple-system, 'Apple SD Gothic Neo', Helvetica Neue, sans-serif fallback)
-**Label/Mono Font:** 'JetBrains Mono' (한글 글리프는 스택의 Pretendard로 폴백, 이후 ui-monospace, SF Mono, Menlo)
+**Display Font:** Pretendard (with -apple-system, Apple SD Gothic Neo, Malgun Gothic, system-ui)
+**Body Font:** Pretendard
+**Label/Mono Font:** Pretendard — 별도 모노 글꼴 없음, 숫자는 `font-variant-numeric: tabular-nums`
 
-**Character:** 세리프 헤딩이 진지함과 권위를, 산세리프 본문이 실무 도구다운 가독성을, 모노스페이스가 숫자 데이터의 정밀함을 나눠 맡는 3역할 조합.
+**Character:** 한 벌의 고딕이 굵기와 크기만으로 위계를 만든다. 큰 숫자는 촘촘하게(−0.035em), 한글 제목은 살짝 좁게(−0.01~−0.03em), 본문과 라벨은 기본 자간.
 
-**폰트 로딩:** Pretendard는 jsDelivr CDN의 `pretendard-dynamic-subset.css`(화면에 쓰인 글자 조각만 받음), JetBrains Mono(400–700)·Noto Serif KR(400–700)은 Google Fonts에서 로드한다(`index.html`). Nanum Myeongjo는 `--font-serif` 스택에 로컬 폴백 이름으로만 남아 있고 웹폰트로 받지 않는다 — 한국어 웹폰트는 패밀리·굵기 하나가 렌더 차단 CSS와 다운로드 비용을 크게 늘린다.
+**폰트 로딩:** Pretendard dynamic subset(jsDelivr, v1.3.9)을 비동기로 받는다(`index.html`의 media=print → onload). 다른 웹폰트는 받지 않는다.
 
 ### Hierarchy
-- **Display** (600, 24px, line-height 1.15): 마스트헤드 `h1` 등 페이지 최상단 타이틀 전용. Noto Serif KR.
-- **Body** (500, 14px, line-height 1.5): 기본 본문. Pretendard 스택.
-- **Label** (700, 12~13px, 한글은 letter-spacing 0·대문자 변환 없음): 입력 라벨, 표 머리글, 통계 라벨 등 메타 정보. 알약형 배지(지역·등급·P/F)만 11px.
-- **숫자 표시 (mono)** (700, 필드에 따라 13~92px까지 가변, tabular-nums): 표준점수·타이머·통계 수치 전용. 아래 Named Rule 참고.
+- **Display** (700, 56px / 휴대폰 48px, line-height 1, −0.035em, tabular): 계산 결과의 표점합 하나. 입력 큰 숫자는 36px(휴대폰 30px), 실전 타이머 집중 화면은 120px(휴대폰 72px).
+- **Headline** (700, 28px / 휴대폰 24px, 1.25, −0.03em): 화면 제목(표준점수 계산·기출 풀이 기록·학교별 환산점수·입시결과 비교)과 입시 판정 문장.
+- **Title** (700, 17px, 1.35, −0.01em): 카드 제목, 학교 이름. 대화상자 제목은 20px.
+- **Body** (400–500, 15px, 1.5): 본문·안내. 표 안은 14px.
+- **Label** (600, 13–14px): 입력 라벨·지표 라벨·탭. 캡션 12px이 최저.
+- **Data** (14–20px, 600–700, tabular): 표 숫자 14px, 지표 값 20px, 학교 카드 총점 24px.
 
 ### Named Rules
-**The Score Display Rule.** 표준점수, 타이머, 통계처럼 사용자가 신뢰해야 할 핵심 수치는 항상 JetBrains Mono + `font-variant-numeric: tabular-nums`로 렌더링한다. 자릿수가 바뀌어도 폭이 흔들리지 않아야 계기판처럼 신뢰가 간다.
+**The Tabular Rule.** 사용자가 믿어야 하는 숫자 — 표준점수·백분위·합계·커트라인·타이머 — 는 모두 tabular-nums. 표에서는 오른쪽 정렬, 판정 블록에서는 가운데 정렬.
 
-**The Hangul Floor Rule.** 한글 라벨·본문은 최소 12px, 알약형 배지만 11px로 둔다. 한글에는 자간 확대, 대문자 변환, 이탤릭을 쓰지 않는다 — Hangul에는 효과가 없거나(대문자) 가짜 기울임이 되고(이탤릭), 좁은 크기에서 글자가 흩어진다. 모노 폰트 요소에 한글이 섞여도 `--font-mono` 스택이 한글만 Pretendard로 그린다. 최종 값은 `styles.css`의 TYPE FLOOR 블록이 정한다.
+**The Hangul Floor Rule.** 한글은 최소 12px(‘NEW’ 같은 라틴 배지만 11px). 한글에 자간 확대·대문자 변환·이탤릭을 쓰지 않는다.
+
+**The One Family Rule.** 글꼴은 Pretendard 한 벌. 세리프 제목이나 모노 숫자를 다시 들이지 않는다 — 한국어 웹폰트는 한 벌마다 로딩 비용이 크고, 이 도구의 개성은 글꼴이 아니라 정렬과 숫자에서 나온다.
 
 ## Layout
 
-기본 컨테이너는 `max-width: 1200px`, 중앙 정렬. 단, **오늘의 지문 탭만 `960px`로 좁힌다** — 긴 지문을 읽는 화면이라 가독성을 위해 시험지 폭에 가깝게 좁힌 의도적 예외다(`.container--daily`).
+콘텐츠 최대 폭 1120px(좌우 여백 24px, 휴대폰 16px)을 가운데 둔다. 상단 바 64px(휴대폰 56px)는 위에 붙어 있고, 899px 이하에서는 상단 탭이 사라지고 60px 하단 탭 바(안전 영역 포함)가 생긴다.
 
-반응형 분기점은 480 / 640 / 680 / 720 / 900px에 흩어져 있으며, 640px가 "2열 → 1열" 전환의 주력 분기점이다(통계 카드 4열→2열, 학교 비교 표, 로그 목록 등). 본문 좌우 여백은 `padding: 32px 24px 80px` — 하단 80px 여백은 화면 우하단에 떠 있는 `.timer-dock`(고정 타이머 바)과 콘텐츠가 겹치지 않게 확보한 공간이다.
+각 화면은 같은 머리로 시작한다: 제목(28px) + 한 줄 메타, 오른쪽에 그 화면의 전환 컨트롤(예: 점수 입력 / 문항별 채점). 그 아래로 카드가 16px 간격으로 쌓인다. 계산 화면의 첫 줄은 7:5 두 열(입력 카드 | 결과 카드), 899px 이하에서 한 열.
 
-간격 스케일은 4/8/12/16/24/32/48px(`--space-1`~`--space-7`)의 절제된 8px 기반 척도.
+간격 리듬은 4·8·12·16·20·24·32·56px. 카드 안쪽 여백 24px(휴대폰 20px), 표의 첫·끝 칸은 카드 여백과 맞춰 24px.
 
-**터치 타깃:** 마우스 환경은 촘촘한 도구 밀도(버튼 높이 29~38px)를 유지하지만, `@media (pointer: coarse)`에서는 타이머·보조 버튼·칩·링크를 최소 44px로 키운다. 즐겨찾기·삭제 같은 아이콘 버튼은 모양은 그대로 두고 `::after { inset: -8px }`로 눌리는 영역만 넓힌다(`styles.css` 끝의 TOUCH TARGETS 블록).
+**같은 내용, 폭에 맞는 형태:** 학년도별 결과 표는 휴대폰에서 백분위를 숫자 아래로 접은 4열 표로, 입시결과 목록은 데스크톱 표 / 휴대폰 학교별 묶음으로 바뀐다(`.hide-mobile` / `.show-mobile`). 학교 카드는 3열 → 2열(1023px) → 1열(639px).
 
 ## Elevation & Depth
 
-**거의 보이지 않는 레이어드.** 그림자는 존재감을 드러내기 위해서가 아니라 표면을 살짝 분리하기 위해서만 쓴다. 대부분의 그림자(`--shadow-xs`, `--shadow-sm`)는 색 자체보다 `rgba(15, 23, 42, 0.05)` 수준의 1px 보더 시뮬레이션에 가깝고, 카드가 눈에 띄게 "떠 보이는" 지점은 거의 없다. 깊이는 그림자보다 배경 대비(카드 흰색 vs 페이지 회색)와 1px 보더가 주로 담당한다.
+평평하다. 카드는 그림자 없이 흰 면과 회색 바탕의 대비로만 떠 보인다. 그림자는 실제로 화면 위에 떠 있는 것 — 팝오버, 대화상자, 토스트, 타이머 막대 — 에만 쓴다.
 
 ### Shadow Vocabulary
-- **xs** (`0 0 0 1px rgba(15,23,42,0.05)`): 그림자라기보다 미세한 경계선 대체.
-- **sm** (`0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.05)`): 기본 카드.
-- **md** (`0 3px 10px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.05)`): 마스트헤드, 통계 카드 hover.
-- **lg** (`0 8px 22px rgba(15,23,42,0.07), 0 0 0 1px rgba(15,23,42,0.05)`): 히어로 점수 카드(`.hero-pulse`).
-- **xl** (`0 14px 36px rgba(15,23,42,0.10), 0 0 0 1px rgba(15,23,42,0.05)`): 화면에 고정된 타이머 독(`.timer-dock`) — 유일하게 뚜렷하게 "떠 있어야" 하는 요소.
+- **raised** (`box-shadow: 0 1px 2px rgb(24 28 34 / .08), 0 0 0 1px rgb(24 28 34 / .04)`): 세그먼트 컨트롤의 선택된 칸.
+- **pop** (`box-shadow: 0 12px 32px -10px rgb(24 28 34 / .22), 0 2px 8px -2px rgb(24 28 34 / .08), 0 0 0 1px rgb(24 28 34 / .05)`): 학년도 선택·기록 불러오기 팝오버, 차트 툴팁.
+- **float** (`box-shadow: 0 20px 48px -16px rgb(24 28 34 / .38), 0 4px 12px -4px rgb(24 28 34 / .12)`): 대화상자·시트, 토스트, 타이머 집중 화면과 막대.
 
 ### Named Rules
-**The Almost-Flat Rule.** 그림자를 진하게 키우고 싶은 충동이 들면 대신 보더 대비나 배경색 대비를 먼저 조정한다. 이 시스템에서 뚜렷한 그림자는 `.timer-dock`처럼 "화면 위에 진짜로 떠 있는" 요소에만 예외적으로 허용된다.
+**The Flat Desk Rule.** 책상 위 종이에는 그림자가 없다. 카드를 더 띄우고 싶으면 그림자 대신 바탕 대비나 간격을 조정한다.
 
 ## Shapes
 
-라운딩은 넉넉하다: `sm` 8px, `md` 10px, `lg` 12px, `xl` 16px, 그리고 탭 네비게이션·배지 같은 캡슐형 요소는 `999px`(완전한 pill). 날카로운 직각 모서리는 시스템 어디에도 없다. 보더는 대부분 1px, 중성 회색 계열(`--line`, `--line-strong`)이며 컬러 보더는 포커스 상태(파란 링)에서만 등장한다.
+부드럽지만 단정한 모서리. 카드 16px, 입력·버튼 12px, 작은 버튼·아이콘 버튼 10px, 배지 6px, 칩·막대·점은 완전한 알약(999px). 대화상자는 20px, 휴대폰 시트는 위쪽 두 모서리만 20px. 세그먼트 안쪽 칸은 바깥 반경에서 안쪽 여백을 뺀 반경(12 − 3 = 9px)으로 동심원을 맞춘다.
 
-**The No-Stripe Rule.** 카드·목록·안내 박스의 좌우에 3px 이상 컬러 스트라이프를 두지 않는다. 분류 정보는 글자가 담긴 `grade-pill`(안정·적정·도전·위험)이나 6px 점(지역 칩)으로 전달하고, 안내 박스는 1px 중성 보더 + `--bg-subtle` 배경으로 구분한다. 예외: 학교 카드 상단 3px 띠는 반영비 구간(50%↑/40~50%/40% 미만)을 나타내는 기존 장치로 유지한다.
+테두리는 1px 중성 회색뿐이고, 컬러 테두리는 포커스·선택(감청)과 오류(빨강)에서만 나타난다.
+
+**The No-Stripe Rule.** 카드·목록·안내 상자의 좌우에 컬러 띠를 두지 않는다. 분류는 글자가 담긴 배지(안정·적정·도전·위험)로 전한다. 예외: 운영자 메타데이터 편집 격자의 셀 아래 3px 유형 색 띠.
 
 ## Components
 
 ### Buttons
-- **Shape:** `border-radius: 10px`(`--radius-md`), 패딩 `9px 16-18px`, 폰트 13px/500.
-- **Primary** (`btn-primary`): 배경 Deep Charcoal, 흰 텍스트 — 가장 흔한 기본 액션(저장, 확인 등).
-- **Secondary** (`btn-secondary`): 흰 배경 + 중성 보더 — 취소/보조 액션.
-- **Accent** (`btn-accent`): 배경 Precision Blue — 다운로드처럼 "이건 특별히 강조하고 싶다"는 액션에만. Primary(charcoal)가 기본값이고 Accent(blue)는 예외라는 위계가 핵심.
-- **Hover / Focus:** 모든 버튼이 `translateY(-1px)` + 미세한 그림자로 떠오르는 hover, `active`에서 원위치. 트랜지션은 `--motion-fast`(150ms) + `--ease-out`.
+- **Shape:** 12px 모서리, 높이 44px(작은 버튼 36px·10px, 큰 버튼 52px). 손가락 입력에서는 작은 버튼도 44px.
+- **Primary:** 감청 바탕 + 흰 글씨, 15px/600. 화면의 가장 중요한 한 동작.
+- **Weak:** 옅은 감청 바탕 + 감청 글씨. 같은 화면의 두 번째 동작(상단 바와 안내 배너의 ‘로그인’, 타이머 ‘시작’, ‘완료’).
+- **Secondary:** 흰 바탕 + 1px 실선 테두리. 취소·초기화·다운로드.
+- **Ghost:** 바탕 없음, hover 시 옅은 먹 5%. 상단 바의 ‘의견 보내기’·‘로그아웃’, 삭제 아이콘.
+- **Hover / Press:** 색만 한 단계 진해지고, 누르는 순간 98%로 살짝 눌린다(모션 감소 시 눌림 없음).
 
-### Cards
-- **Corner Style:** 12px(`--radius-lg`).
-- **Background:** White Card, 페이지 배경(Quiet Paper) 위에 얹힘.
-- **Shadow Strategy:** `--shadow-sm` 기본, hover 시 `--shadow-lg`로 살짝만 상승 + `translateY(-2px)`.
-- **Border:** 없음(그림자의 인셋 보더가 대신함) 또는 Whisper Line.
-- **Internal Padding:** 18~20px.
+### Chips
+- **Style:** 흰 바탕 + 1px 실선 테두리의 알약, 14px.
+- **State:** 선택되면 옅은 감청 바탕 + 감청 테두리·글씨. 학년도 선택, 학교 선택, 환산표 학년도에 쓴다.
 
-### Inputs
-- **Style:** 카드형 필드(`.hp-field`) — 라운드 보더 박스 안에 작은 라벨(12px, 굵게) + 실제 `<input>`은 테두리 없이 큰 모노스페이스 숫자(28px, 700)로 표시. 입력 자체보다 "결과가 나올 자리"처럼 보이게 디자인됨.
-- **Focus:** 보더가 Precision Blue로 바뀌고 `box-shadow: 0 0 0 3px rgba(37,99,235,0.12)` 링이 켜짐.
-- **Error / Disabled:** 별도 에러 보더 스타일은 확인되지 않음 — 인라인 폼 에러는 별도 영역(토스트/인라인 메시지)으로 처리.
+### Segmented control
+- 책상 회색 바탕 위에 칸들이 놓이고, 선택된 칸만 흰 면 + raised 그림자. 정렬 기준, 입력 방식, 만점 기준, 시험 종류, 지원권 필터(칸 옆에 개수).
+
+### Cards / Containers
+- **Corner Style:** 16px.
+- **Background:** 흰 면.
+- **Shadow Strategy:** 없음(Elevation & Depth 참고).
+- **Internal Padding:** 24px(휴대폰 20px). 머리 줄은 왼쪽 제목 + 오른쪽 메타(13px).
+- 카드 안에 카드를 넣지 않는다. 안쪽 구획은 1px 구분선이나 오목한 회색 상자로 나눈다.
+
+### Inputs / Fields
+- **Style:** 오목한 회색 채움, 1px 투명 테두리, 12px, 높이 48px, 16px 글씨(iOS 확대 방지). 라벨은 위에 14px/600.
+- **Hover:** 실선 테두리가 드러난다.
+- **Focus:** 흰 바탕으로 바뀌고 감청 테두리 + 3px 감청 링(20%).
+- **Error / Disabled:** 빨간 테두리 + 아래 13px 오류 문장(무엇이 틀렸고 어떻게 고칠지). 비활성은 반투명.
+- **점수 칸:** 원점수는 84px 높이의 큰 칸(데스크톱은 라벨 왼쪽·숫자 오른쪽 36px, 휴대폰은 라벨 위·숫자 아래 30px, 단위 ‘/ 30’은 칸 안). 정량 점수는 52px 칸에 ‘표준점수’·‘백분위’ 같은 접두와 ‘%’·‘/ 4.5’ 같은 단위를 칸 안에 붙이고 숫자는 가운데.
+
+### Tables
+- 12px/600 회색 머리글, 숫자 열 오른쪽 정렬, 행 48px, 1px 구분선, hover 시 아주 옅은 회색. 첫·끝 칸 여백 24px.
+- 강조 행(현재 기준 학년도, 비교 중인 학교)은 옅은 감청 바탕.
+- 신리트/구리트, 자체 환산점수 학교처럼 성격이 다른 묶음은 오목한 회색의 얇은 묶음 머리 행으로 나눈다.
+
+### Badges
+- 24px 높이, 6px 모서리, 12px/700. 지원권 4단: 안정(초록)·적정(감청)·도전(호박)·위험(회색), 판단 대기는 테두리만.
 
 ### Navigation
-- **탭 네비게이션(`nav.tab-nav`):** 반투명 흰 배경(`rgba(255,255,255,0.72)`) + `backdrop-filter: blur(18px)`의 캡슐형 pill 바. 비활성 탭은 중성 회색 텍스트, 활성 탭은 Precision Blue + 700 굵기.
-- **모바일:** 별도 `.mobile-tab-picker`로 전환(좁은 화면에서 pill 바 대신 사용).
+- **데스크톱:** 상단 바 안의 텍스트 탭(15px/600, 비활성 Ink Muted, 활성 Ink). 활성 탭 아래 2px 감청 밑줄이 180ms에 미끄러져 옮겨 간다. role=tablist, 화살표·Home·End 이동.
+- **휴대폰:** 하단 탭 바, 아이콘(lucide, 22px) + 12px 라벨, 현재 위치는 감청.
 
-### Verdict Desk 시그니처 컴포넌트
+### 환산 결과 블록 (Signature)
+계산 화면의 오른쪽 카드. 머리 줄 ‘환산 결과 · N학년도 기준’, 가운데 정렬된 56px 표점합(값이 바뀌면 220ms 카운트업, 모션 감소 시 즉시), 그 아래 1px 선과 3열 지표(언어이해·추리논증·추정 백분위), 맨 아래 전폭 감청 버튼 ‘이 점수로 25개교 환산하기’. 입력 전에는 회색 대시와 ‘두 영역 원점수를 입력하세요’.
 
-**히어로 펄스 카드 (`.hero-pulse`, calc 탭)** — 이 시스템에서 가장 상징적인 조각. 좌측엔 원점수를 입력하는 카드형 필드 그리드, 우측엔 옅은 블루→민트 그라데이션 배경 위에 표준점수를 거대한 모노스페이스 숫자(clamp 64~92px)로 표시한다. 값이 없을 땐 반투명 회색, 값이 채워지면 즉시 진한 차콜로 전환(`.has-value`)되어 "지금 판정이 나왔다"는 순간을 시각적으로 알린다. 백분위 미터는 Precision Blue → Ledger Teal 그라데이션 바로, 시스템에서 유이(唯二)하게 허용된 그라데이션 표현 중 하나다.
+### 실전 타이머 (Signature)
+시작하면 화면 가운데(휴대폰은 아래 시트) 흰 집중 화면에 120px 시각이 뜨고 뒤쪽은 어두워져 조작되지 않는다. ‘작게 보기’나 바깥을 누르면 오른쪽 아래(휴대폰은 하단 탭 위) 먹색 막대로 접힌다. 종료하면 시각이 초록으로 바뀌고 ‘기록 입력’으로 풀이 기록에 넘어간다.
 
-**아날로그 타이머 + 도킹 바 (`ExamTimer`, `TimerDock`)** — 기출 풀이 시간을 재는 손목시계 스타일 아날로그 시계(SVG가 아닌 순수 CSS 회전 바늘)와, 타이머 작동 중 화면 우하단에 고정되는 다크 도킹 바(`.timer-dock`, 배경 `#0f172a`). 도킹 바는 시간이 얼마 안 남으면 배경이 `#9a3412`(주의), 종료되면 `#14532d`(완료)로 바뀌어 상태를 색으로만 전달한다 — 이 시스템에서 상태를 배경색 전환으로 알리는 유일한 사례.
-
-**탭 램프 인디케이터 (`.tab-lamp`)** — 활성 탭 아래에서 은은하게 빛나는 파란 광원(box-shadow 3중 레이어 + blur)이 탭 전환 시 `transform`으로 부드럽게 이동한다. 정적인 밑줄이 아니라 "빛이 이동하는" 표현으로, 절제된 시스템 안에서 허용된 몇 안 되는 장식적 순간이다. 모션 감소 설정에서는 미끄러지지 않고 새 탭 자리에서 켜진다.
+### Dialogs, toasts, confirm
+- 대화상자: 흰 면 20px, float 그림자, 오른쪽 위 40px 닫기. 599px 이하에서는 아래에서 올라오는 시트(위 모서리 20px, 하단 안전 영역 여백).
+- 토스트: 먹색 알약, 왼쪽 8px 상태 점, 하단 가운데(휴대폰은 하단 탭 위).
+- 확인창: 400px, 취소(회색)·확인(감청) 또는 위험(빨강) 두 버튼이 반반.
 
 ### Motion
-- **토큰:** `--motion-instant` 80ms / `--motion-fast` 150ms / `--motion-base` 220ms / `--motion-medium` 320ms / `--motion-slow` 480ms, 기본 이징 `--ease-out`, 등장용 `--ease-out-soft`. 튕기는 이징은 쓰지 않는다.
-- **모션 감소(`prefers-reduced-motion`):** 전부 끄지 않는다. 슬라이드·확대·호버 리프트·스윕·반복 루프는 없애고, 탭 전환·토스트·점수 미터처럼 "무엇이 바뀌었는지" 알려주는 페이드와 색 전환은 남긴다. 구현은 `styles.css` 맨 끝 REDUCED MOTION 블록에 모여 있다(`@keyframes`를 같은 이름의 페이드로 재정의하므로 반드시 모든 키프레임 뒤에 둔다).
+- 토큰: 120ms(색·hover) / 180ms(밑줄·팝오버·토스트) / 240ms(대화상자·시트), 이징 `cubic-bezier(0.22, 1, 0.36, 1)`. 튕기는 이징 없음.
+- 모션 감소: 이동(미끄러짐·눌림·올라옴)은 같은 길이의 페이드로 바꾸고, 무엇이 바뀌었는지 알리는 색·투명도 전환은 남긴다.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** Precision Blue를 화면당 한두 지점(활성 탭, 강조 버튼, 포커스 링, 진행 미터)에만 신호로 사용한다.
-- **Do** 표준점수·타이머·통계처럼 신뢰해야 할 숫자는 항상 JetBrains Mono + tabular-nums로 표시한다.
-- **Do** 그림자를 `--shadow-xs`~`--shadow-md` 범위로 억제하고, 표면 분리는 1px 중성 보더로 우선 해결한다. `.timer-dock`처럼 실제로 화면 위에 떠 있는 요소에만 `--shadow-xl` 예외를 허용한다.
-- **Do** 라운딩은 8~16px 범위를 유지하고, 탭·배지 등 캡슐형 요소는 완전한 pill(999px)로 만든다.
-- **Do** 긴 텍스트를 읽는 화면(오늘의 지문 등)은 컨테이너를 960px로 좁혀 가독성을 확보한다.
-- **Do** 반투명 액센트·라인은 채널 토큰으로 쓴다: `rgb(var(--accent-rgb) / 0.12)`, `rgb(var(--line-rgb) / 0.08)`.
-- **Do** 분류(등급·지역)는 `grade-pill` 텍스트나 작은 점으로 표시한다.
-- **Do** 새 애니메이션을 추가하면 REDUCED MOTION 블록에 이동 없는 대체안을 함께 추가한다.
+- **Do** 화면마다 채워진 감청 버튼은 하나만 둔다(The One Pen Rule).
+- **Do** 판정·결과·요약 블록(계산 결과, 입시 판정)은 가운데 정렬한다 — 운영자가 왼쪽 정렬을 두 번 되돌렸다.
+- **Do** 설명은 짧은 라벨과 한 줄 메타로 끝낸다. 긴 안내는 ‘입력 방법 안내’처럼 접어 둔다.
+- **Do** 신뢰해야 하는 숫자는 tabular-nums, 표에서는 오른쪽 정렬로 둔다.
+- **Do** 새 색이 필요하면 먼저 `tokens.css`의 역할 토큰으로 표현할 수 있는지 확인하고, 새 값은 그 파일에만 추가한다.
+- **Do** 빈 상태에는 무엇을 하면 채워지는지 한 문장으로 쓴다(‘원점수를 입력하면 선택한 학년도별 결과가 표시됩니다.’).
+- **Do** 새 움직임을 넣으면 모션 감소용 페이드도 함께 넣는다.
 
 ### Don't:
-- **Don't** 새 강조색을 추가하지 않는다 — Ledger Teal은 이미 "기록·추적" 역할로 예약되어 있고, 새로운 액센트 색이 필요하면 먼저 Precision Blue/Ledger Teal로 표현할 수 있는지 확인한다.
-- **Don't** 히어로 카드의 그라데이션과 백분위 미터 그라데이션 외의 곳에 새 그라데이션을 넣지 않는다 — 이 시스템은 플랫이 기본값이고 그라데이션은 확정된 예외 두 곳뿐이다.
-- **Don't** 새 코드에서 `--blue`·`--gold` 레거시 별칭을 쓰지 않는다(각각 `--ink`·`--teal`의 별칭일 뿐이다).
-- **Don't** 카드·목록·안내 박스에 3px 이상 좌우 컬러 스트라이프를 두지 않는다(The No-Stripe Rule).
-- **Don't** 토큰과 같은 색을 hex·rgba 리터럴로 다시 적지 않는다(The Single Source Rule).
-- **Don't** 한글에 11px 이하 크기(배지 제외), 자간 확대, 대문자 변환, 이탤릭을 쓰지 않는다(The Hangul Floor Rule).
-- **Don't** 새 폰트 패밀리를 추가하지 않는다 — 이미 산세리프(Pretendard) · 세리프(Noto Serif KR) · 모노(JetBrains Mono) 3역할이 모두 채워져 있고, 한국어 웹폰트는 한 벌 추가할 때마다 로딩 비용이 크다.
+- **Don't** 카드에 그림자를 주지 않는다. 그림자는 떠 있는 것(팝오버·대화상자·토스트·타이머)만.
+- **Don't** 그라데이션·펄스·유리 효과·장식용 칩을 넣지 않는다 — 2026-10 ‘AI 티’ 정리에서 걷어낸 것들이다.
+- **Don't** 같은 숫자를 여러 벌의 표·카드로 반복하지 않는다. 한 정보는 한 곳에서, 폭에 따라 형태만 바꾼다.
+- **Don't** 세리프 제목·모노 숫자 등 새 글꼴을 들이지 않는다(The One Family Rule).
+- **Don't** 제목 위에 작은 라벨(키커)을 얹지 않는다. 메타는 제목 아래 한 줄로.
+- **Don't** 별·×·▲ 같은 문자로 아이콘을 대신하지 않는다. 아이콘은 lucide 한 벌.
+- **Don't** 한글에 11px 이하·자간 확대·대문자 변환·이탤릭을 쓰지 않는다.
+- **Don't** 위험권을 빨강으로 칠하지 않는다. 빨강은 입력 오류와 ‘50%선 대비 −’ 숫자에만.

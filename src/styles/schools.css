@@ -1,0 +1,230 @@
+/* 학교별 환산점수 화면 + 학교 선택 패널(입시결과 화면도 사용) */
+
+/* ── 내 정량 점수 ───────────────────────────────────────────────────── */
+.qs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 20px 0 4px; }
+.qs-group {
+  display: grid;
+  grid-template-rows: auto auto 52px 52px;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 24px 12px;
+  border: 0;
+  text-align: center;
+}
+.qs-group + .qs-group { box-shadow: inset 1px 0 0 var(--line); }
+.qs-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  float: left;
+  width: 100%;
+  min-height: 28px;
+  margin-bottom: 4px;
+  padding: 0;
+}
+.qs-group-head + * { clear: both; }
+.qs-group-name {
+  color: var(--text-1);
+  font-size: var(--fs-16);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--dur-2) var(--ease-out);
+}
+.qs-group-name.is-done { text-decoration-color: var(--accent); }
+.qs-cols { display: grid; gap: 8px; color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
+.qs-cols-2 { grid-template-columns: 1fr 1fr; }
+.qs-row { display: grid; gap: 8px; min-width: 0; }
+.qs-row-2 { grid-template-columns: 1fr 1fr; }
+.qs-row .seg { height: 52px; align-items: stretch; }
+.qs-row .seg-item { min-height: 0; padding: 0 6px; font-size: var(--fs-13); }
+
+.qs-num { position: relative; display: grid; gap: 4px; min-width: 0; }
+.qs-num-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+.qs-num-box:hover { border-color: var(--line-strong); }
+.qs-num-box:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
+.qs-num.is-invalid .qs-num-box { border-color: var(--danger); }
+.qs-num.is-invalid .qs-num-box:focus-within { box-shadow: var(--ring-danger); }
+.qs-num input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-17);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.qs-affix { flex: none; color: var(--text-4); font-size: var(--fs-12); font-weight: 600; white-space: nowrap; }
+.qs-num .field-error {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  font-size: var(--fs-12);
+}
+
+.qs-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 0 24px;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--line);
+}
+.qs-guide {
+  display: grid;
+  gap: 8px;
+  max-width: 76ch;
+  margin: 0 auto;
+  padding: 0 24px 22px;
+  color: var(--text-3);
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  list-style: none;
+}
+.qs-guide strong { margin-right: 6px; color: var(--text-1); font-weight: 600; }
+
+.import-log { display: inline-flex; align-items: center; gap: 12px; }
+.import-applied { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-size: var(--fs-13); font-weight: 600; }
+.import-applied svg { width: 14px; height: 14px; }
+.import-popover { top: calc(100% - 6px); left: 50%; width: min(440px, 100%); max-height: 340px; padding: 8px; overflow-y: auto; transform: translateX(-50%); animation-name: fade-in; }
+.import-list { display: grid; gap: 2px; list-style: none; }
+.import-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  text-align: left;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.import-item:hover { background: var(--gray-50); }
+.import-year { color: var(--text-1); font-size: var(--fs-14); font-weight: 700; font-variant-numeric: tabular-nums; }
+.import-scores { color: var(--text-2); font-size: var(--fs-14); font-variant-numeric: tabular-nums; text-align: right; }
+.import-scores span { color: var(--text-4); font-size: var(--fs-12); }
+.import-date { grid-column: 1 / -1; color: var(--text-4); font-size: var(--fs-12); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-empty { padding: 16px 12px; color: var(--text-3); font-size: var(--fs-14); text-align: center; }
+
+/* ── 목록 도구 막대 (학교별 환산·입시결과 공용) ─────────────────────── */
+.list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.search-box { position: relative; flex: 1 1 260px; min-width: 0; }
+.search-icon { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; color: var(--text-4); transform: translateY(-50%); pointer-events: none; }
+.search-input { height: 44px; padding-left: 42px; padding-right: 44px; background: var(--surface); }
+.search-input:hover { border-color: var(--line-strong); }
+.search-clear { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
+.toolbar-seg { background: var(--gray-150); }
+.toolbar-seg .seg-item { min-height: 38px; }
+.filter-btn { height: 44px; padding: 0 14px; font-size: var(--fs-14); }
+.filter-btn.is-open { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.filter-count { color: var(--text-4); font-weight: 600; font-variant-numeric: tabular-nums; }
+.filter-btn.is-open .filter-count { color: var(--accent); }
+.filter-chevron { width: 16px !important; height: 16px !important; color: var(--text-4); transition: transform var(--dur-2) var(--ease-out); }
+.filter-btn.is-open .filter-chevron { transform: rotate(180deg); }
+.list-count { margin: 0 4px; color: var(--text-3); font-size: var(--fs-13); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.filter-panel { display: grid; gap: 16px; padding: 20px 24px; animation: rise-in var(--dur-2) var(--ease-out); }
+.filter-quick { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.filter-groups { display: grid; gap: 14px; }
+.filter-group { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 8px 12px; }
+.filter-group-label { padding-top: 8px; color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
+
+/* ── 학교 카드 ─────────────────────────────────────────────────────── */
+.school-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.school-empty { grid-column: 1 / -1; }
+.school-card { display: grid; align-content: start; gap: 16px; padding: 20px; }
+.sc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sc-title { display: grid; gap: 2px; min-width: 0; }
+.sc-name { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; letter-spacing: -0.01em; }
+.sc-ratio { color: var(--text-3); font-size: var(--fs-13); font-weight: 500; }
+.sc-ratio strong { color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fav-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -8px 0 0;
+  border-radius: var(--r-control);
+  color: var(--gray-400);
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.fav-btn::after { position: absolute; inset: -4px; content: ''; }
+.fav-btn:hover { background: var(--gray-50); color: var(--text-3); }
+.fav-btn svg { width: 20px; height: 20px; }
+.fav-btn.is-on { color: var(--accent); }
+.fav-btn.is-on svg { fill: currentColor; }
+
+.sc-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.sc-total-label { color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
+.sc-total-val { color: var(--text-1); font-size: var(--fs-24); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sc-total-val .denom { color: var(--text-4); font-size: var(--fs-14); font-weight: 500; letter-spacing: 0; }
+.sc-total-missing { color: var(--text-3); font-size: var(--fs-14); font-weight: 600; }
+.sc-rows { display: grid; gap: 10px; }
+.sc-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.sc-area { color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
+.sc-bar { position: relative; height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--gray-100); }
+.sc-bar.is-pf { background: repeating-linear-gradient(90deg, var(--gray-150) 0 4px, transparent 4px 8px); }
+.sc-fill { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-pill); }
+.sc-fill.is-leet { background: var(--accent); }
+.sc-fill.is-gpa { background: var(--accent-soft); }
+.sc-fill.is-eng { background: var(--accent-faint); }
+.sc-val { min-width: 92px; color: var(--text-1); font-size: var(--fs-13); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.sc-val .denom { color: var(--text-4); font-weight: 500; }
+.sc-pf { color: var(--text-3); font-weight: 600; }
+.sc-note { padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-sunken); color: var(--text-3); font-size: var(--fs-13); line-height: 1.5; }
+
+@media (max-width: 1023px) {
+  .school-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 899px) {
+  .qs-grid { grid-template-columns: 1fr; padding: 8px 0 0; }
+  .qs-group { padding: 16px 20px 18px; }
+  .qs-group + .qs-group { box-shadow: inset 0 1px 0 var(--line); }
+  .qs-foot { margin: 0 20px; }
+  .qs-guide { padding: 0 20px 20px; }
+  .list-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .search-box { grid-column: 1 / -1; }
+  .toolbar-seg { width: 100%; }
+  .toolbar-seg .seg-item { flex: 1 1 0; padding: 0 6px; font-size: var(--fs-13); }
+  .filter-panel { padding: 18px 20px; }
+  .filter-group { grid-template-columns: 1fr; gap: 8px; }
+  .filter-group-label { padding-top: 0; }
+}
+
+@media (max-width: 639px) {
+  .school-grid { grid-template-columns: 1fr; }
+  .list-toolbar { grid-template-columns: 1fr; }
+  .filter-btn { justify-content: flex-start; }
+  .filter-btn .filter-chevron { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-panel { animation-name: fade-in; }
+}
