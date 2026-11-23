@@ -176,7 +176,7 @@ export default function AdminTab() {
         <div className="field admin-progress">
           <span className="field-label">입력 진행률</span>
           <div className="admin-progress-row">
-            <span className="admin-progress-bar" aria-hidden="true"><span style={{ width: pct.toFixed(1) + '%' }} /></span>
+            <span className="admin-progress-bar" aria-hidden="true"><span style={{ '--w': pct.toFixed(1) + '%' }} /></span>
             <span className="admin-progress-text">{allComplete} / {total} ({pct.toFixed(0)}%)</span>
           </div>
         </div>
@@ -196,11 +196,11 @@ export default function AdminTab() {
 
       <section className="card card-body admin-sections" aria-label="문항 격자">
         <div className="admin-section">
-          <h2 className="admin-section-title"><span>언어이해</span><span className="card-meta">{eonDone} / {yearData.items_eon}</span></h2>
+          <h2 className="admin-section-title"><span className="dot-label tone-eon">언어이해</span><span className="card-meta">{eonDone} / {yearData.items_eon}</span></h2>
           <Grid sec="eon" />
         </div>
         <div className="admin-section">
-          <h2 className="admin-section-title"><span>추리논증</span><span className="card-meta">{chuDone} / {yearData.items_chu}</span></h2>
+          <h2 className="admin-section-title"><span className="dot-label tone-chu">추리논증</span><span className="card-meta">{chuDone} / {yearData.items_chu}</span></h2>
           <Grid sec="chu" />
         </div>
         <p className="admin-legend">

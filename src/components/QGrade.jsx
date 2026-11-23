@@ -43,20 +43,21 @@ export default function QGrade({ onSave }) {
   const eonCnt = countFilled(bulkEon, d ? d.items_eon : 30);
   const chuCnt = countFilled(bulkChu, d ? d.items_chu : 40);
 
+  // 채점 요약: 영역별 결과는 영역색 점과 함께, 오류는 점 없이 문장으로
   const resultParts = [];
   let hasError = false;
   if (bulkEon.trim()) {
-    if (eonGrade.ok) resultParts.push(`언어 ${eonGrade.correct}/${eonGrade.total - eonGrade.blank}`);
-    else { resultParts.push(`언어: ${eonGrade.msg}`); hasError = true; }
+    if (eonGrade.ok) resultParts.push({ tone: 'eon', text: `언어 ${eonGrade.correct}/${eonGrade.total - eonGrade.blank}` });
+    else { resultParts.push({ text: `언어: ${eonGrade.msg}` }); hasError = true; }
   }
   if (bulkChu.trim()) {
-    if (chuGrade.ok) resultParts.push(`추리 ${chuGrade.correct}/${chuGrade.total - chuGrade.blank}`);
-    else { resultParts.push(`추리: ${chuGrade.msg}`); hasError = true; }
+    if (chuGrade.ok) resultParts.push({ tone: 'chu', text: `추리 ${chuGrade.correct}/${chuGrade.total - chuGrade.blank}` });
+    else { resultParts.push({ text: `추리: ${chuGrade.msg}` }); hasError = true; }
   }
   if (eonGrade.ok && chuGrade.ok && (bulkEon.trim() || bulkChu.trim())) {
     const totalCorrect = eonGrade.correct + chuGrade.correct;
     const totalGraded = (eonGrade.total - eonGrade.blank) + (chuGrade.total - chuGrade.blank);
-    if (totalGraded > 0) resultParts.push(`전체 ${totalCorrect}/${totalGraded} (${(totalCorrect / totalGraded * 100).toFixed(1)}%)`);
+    if (totalGraded > 0) resultParts.push({ total: true, text: `전체 ${totalCorrect}/${totalGraded} (${(totalCorrect / totalGraded * 100).toFixed(1)}%)` });
   }
   const showResult = (bulkEon.trim() || bulkChu.trim()) && resultParts.length > 0;
 
@@ -84,9 +85,9 @@ export default function QGrade({ onSave }) {
   };
 
   const bulkField = (sec, label, value, cnt, rows) => (
-    <div className="field qg-bulk">
+    <div className={`field qg-bulk tone-${sec}`}>
       <div className="qg-bulk-head">
-        <label className="field-label" htmlFor={`qg-${sec}`}>{label}</label>
+        <label className="field-label dot-label" htmlFor={`qg-${sec}`}>{label}</label>
         <span className={'badge' + (cnt.over ? ' badge-danger' : cnt.filled === cnt.max ? ' badge-safe' : ' badge-outline')}>{cnt.filled}/{cnt.max}</span>
         <button type="button" className="link-btn qg-clear" onClick={() => setBulk(sec, '')}>지우기</button>
       </div>
@@ -124,7 +125,11 @@ export default function QGrade({ onSave }) {
 
           {showResult && (
             <div className={'qg-result' + (hasError ? ' has-error' : '')} id="qgBulkResult" aria-live="polite">
-              <p className="qg-result-main">{resultParts.join(' · ')}</p>
+              <p className="qg-result-main">
+                {resultParts.map((part) => (
+                  <span key={part.text} className={part.tone ? `dot-label tone-${part.tone}` : part.total ? 'qg-result-total' : undefined}>{part.text}</span>
+                ))}
+              </p>
               {(eonWrong.length > 0 || chuWrong.length > 0) && (
                 <div className="qg-wrong">
                   {eonWrong.length > 0 && <p><strong>언어 오답 {eonWrong.length}</strong> {eonWrong.map((n) => `${n}번`).join(', ')}</p>}
@@ -183,13 +188,14 @@ function QStats({ year, session }) {
   const summaryText = allGraded > 0 ? `채점 ${allGraded}문항 · 정답 ${allCorrect}개 (${(allCorrect / allGraded * 100).toFixed(1)}%)` : '';
 
   const fmtN = (n) => n.toFixed(n % 1 === 0 ? 0 : 1);
-  const Bar = ({ label, actualPct, expectedPct, correct, total }) => {
+  // 막대 색은 감싸는 블록의 영역색(tone-*)을 따르고, tone을 주면 그 막대만 바꾼다
+  const Bar = ({ label, actualPct, expectedPct, correct, total, tone }) => {
     const gap = expectedPct !== null && expectedPct !== undefined ? Math.round(actualPct - expectedPct) : null;
     return (
-      <div className="qs-stat">
+      <div className={'qs-stat' + (tone ? ` tone-${tone}` : '')}>
         <span className="qs-stat-label">{label}</span>
         <span className="qs-stat-bar" aria-hidden="true">
-          <span className="qs-stat-fill" style={{ width: `${actualPct}%` }} />
+          <span className="qs-stat-fill" style={{ '--w': `${actualPct}%` }} />
           {expectedPct !== null && expectedPct !== undefined && <span className="qs-stat-expected" style={{ left: `${expectedPct}%` }} />}
         </span>
         <span className="qs-stat-val">
@@ -204,7 +210,7 @@ function QStats({ year, session }) {
     const sec = wk.sections[s];
     const actualPct = sec.total > 0 ? sec.correct / sec.total * 100 : 0;
     const expectedPct = sec.expectedCount > 0 ? sec.expectedSum / sec.expectedCount * 100 : null;
-    return <Bar key={s} label={LEET_TAXONOMY[s].name} actualPct={actualPct} expectedPct={expectedPct} correct={sec.correct} total={sec.total} />;
+    return <Bar key={s} tone={s} label={<span className="dot-label">{LEET_TAXONOMY[s].name}</span>} actualPct={actualPct} expectedPct={expectedPct} correct={sec.correct} total={sec.total} />;
   });
 
   const catBlocks = ['eon', 'chu'].map((sec) => {
@@ -212,8 +218,8 @@ function QStats({ year, session }) {
     if (cats.length === 0) return null;
     cats.sort((a, b) => b.weaknessScore - a.weaknessScore);
     return (
-      <div key={sec} className="qs-block">
-        <h3 className="qs-block-title">{LEET_TAXONOMY[sec].name} 유형별</h3>
+      <div key={sec} className={`qs-block tone-${sec}`}>
+        <h3 className="qs-block-title"><span className="dot-label">{LEET_TAXONOMY[sec].name}</span> 유형별</h3>
         {cats.map((c) => (
           <Bar key={c.category} label={c.name} actualPct={c.actualRate * 100} expectedPct={c.expectedRate !== null ? c.expectedRate * 100 : null} correct={c.correct} total={c.total} />
         ))}
@@ -245,7 +251,7 @@ function QStats({ year, session }) {
                 }
                 detailText += ` · ${c.correct}/${c.total}문항`;
                 return (
-                  <li key={c.category} className="weak-item">
+                  <li key={c.category} className={`weak-item tone-${c.sec}`}>
                     <span className="weak-rank">{i + 1}</span>
                     <div className="weak-copy">
                       <strong>{sectionName} · {c.name}</strong>
@@ -267,7 +273,7 @@ function QStats({ year, session }) {
           )}
           {catBlocks}
           {diffRows.length > 0 && (
-            <div className="qs-block">
+            <div className="qs-block tone-mixed">
               <h3 className="qs-block-title">난이도별</h3>
               {diffRows}
             </div>

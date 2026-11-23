@@ -10,6 +10,7 @@ import { withTimeout } from '../lib/supabase.js';
 import { track } from '../lib/analytics.js';
 import PageHeader from '../components/PageHeader.jsx';
 import { SchoolFilterButton, SchoolFilterPanel } from '../components/SchoolFilter.jsx';
+import { useAnimatedToggle } from '../lib/useAnimatedDisclosure.js';
 import '../styles/schools.css';
 
 const SORTS = [
@@ -136,11 +137,11 @@ function rangeError(value, min, max) {
 }
 
 // 숫자 입력칸: 단위/만점은 칸 안쪽에 붙이고, 범위를 벗어나면 바로 알려준다
-function NumField({ id, label, value, onChange, prefix, suffix, error, step = '0.1', inputMode = 'decimal' }) {
+function NumField({ id, label, value, onChange, prefix, suffix, error, tone, step = '0.1', inputMode = 'decimal' }) {
   const filled = value !== null && value !== undefined;
   return (
-    <div className={'qs-num' + (error ? ' is-invalid' : filled ? ' is-filled' : '')}>
-      <div className="qs-num-box">
+    <div className={'qs-num' + (tone ? ` tone-${tone}` : '') + (error ? ' is-invalid' : filled ? ' is-filled' : '')}>
+      <div className={'qs-num-box' + (prefix ? ' has-prefix' : '')}>
         {prefix && <span className="qs-affix" aria-hidden="true">{prefix}</span>}
         <input
           id={id}
@@ -155,6 +156,8 @@ function NumField({ id, label, value, onChange, prefix, suffix, error, step = '0
           data-qs-input=""
         />
         {suffix && <span className="qs-affix" aria-hidden="true">{suffix}</span>}
+        {/* 접두가 있는 칸은 단위가 없어도 오른쪽 자리를 비워 둬 숫자 위치를 맞춘다 */}
+        {prefix && !suffix && <span className="qs-affix" aria-hidden="true" />}
       </div>
       {error && <span className="field-error" id={`${id}-error`} aria-live="polite">{error}</span>}
     </div>
@@ -184,7 +187,7 @@ export default function SchoolsTab() {
   const { schState, patch, input, favSet, getFavoriteSchoolNames, toggleFavorite, handoff } = useSchoolInput();
   const [searchQuery, setSearchQuery] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
+  const filter = useAnimatedToggle();
 
   const gpaMissing = schState.gpaPct === null && schState.gpaScore === null;
   const engMissing = schState.engScore === null;
@@ -328,14 +331,14 @@ export default function SchoolsTab() {
               <span className={'qs-group-name' + (leetDone ? ' is-done' : '')}>LEET</span>
               <GroupState error={leetError} missing={!leetDone} />
             </legend>
-            <div className="qs-cols qs-cols-2"><label htmlFor="sch-eon-std">언어이해</label><label htmlFor="sch-chu-std">추리논증</label></div>
+            <div className="qs-cols qs-cols-2"><label htmlFor="sch-eon-std" className="dot-label tone-eon">언어이해</label><label htmlFor="sch-chu-std" className="dot-label tone-chu">추리논증</label></div>
             <div className="qs-row qs-row-2">
-              <NumField id="sch-eon-std" prefix="표준점수" label="언어이해 표준점수" value={schState.eonStd} onChange={numChange('eonStd')} error={inputErrors.eonStd} />
-              <NumField id="sch-chu-std" prefix="표준점수" label="추리논증 표준점수" value={schState.chuStd} onChange={numChange('chuStd')} error={inputErrors.chuStd} />
+              <NumField id="sch-eon-std" tone="eon" prefix="표준점수" label="언어이해 표준점수" value={schState.eonStd} onChange={numChange('eonStd')} error={inputErrors.eonStd} />
+              <NumField id="sch-chu-std" tone="chu" prefix="표준점수" label="추리논증 표준점수" value={schState.chuStd} onChange={numChange('chuStd')} error={inputErrors.chuStd} />
             </div>
             <div className="qs-row qs-row-2">
-              <NumField id="sch-eon-pct" prefix="백분위" suffix="%" label="언어이해 백분위 (%)" value={schState.eonPct} onChange={numChange('eonPct')} error={inputErrors.eonPct} />
-              <NumField id="sch-chu-pct" prefix="백분위" suffix="%" label="추리논증 백분위 (%)" value={schState.chuPct} onChange={numChange('chuPct')} error={inputErrors.chuPct} />
+              <NumField id="sch-eon-pct" tone="eon" prefix="백분위" suffix="%" label="언어이해 백분위 (%)" value={schState.eonPct} onChange={numChange('eonPct')} error={inputErrors.eonPct} />
+              <NumField id="sch-chu-pct" tone="chu" prefix="백분위" suffix="%" label="추리논증 백분위 (%)" value={schState.chuPct} onChange={numChange('chuPct')} error={inputErrors.chuPct} />
             </div>
           </fieldset>
 
@@ -388,34 +391,36 @@ export default function SchoolsTab() {
         )}
       </section>
 
-      <div className="list-toolbar">
-        <div className="search-box">
-          <Search className="search-icon" aria-hidden="true" />
-          <input
-            type="search"
-            className="input search-input"
-            placeholder="학교 이름 검색"
-            autoComplete="off"
-            enterKeyHint="search"
-            aria-label="학교 이름 검색"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <button type="button" className="btn btn-ghost btn-icon btn-sm search-clear" aria-label="검색어 지우기" onClick={() => setSearchQuery('')}>
-              <X aria-hidden="true" />
-            </button>
-          )}
+      {/* 도구 막대와 학교 선택 판을 한 덩어리로: 판이 펼쳐질 때 간격까지 함께 늘어나 아래 목록이 한 번에 밀린다 */}
+      <div className="list-head">
+        <div className="list-toolbar">
+          <div className="search-box">
+            <Search className="search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              className="input search-input"
+              placeholder="학교 이름 검색"
+              autoComplete="off"
+              enterKeyHint="search"
+              aria-label="학교 이름 검색"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button type="button" className="btn btn-ghost btn-icon btn-sm search-clear" aria-label="검색어 지우기" onClick={() => setSearchQuery('')}>
+                <X aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <SchoolFilterButton open={filter.expanded} onClick={filter.toggle} countText={filterCount} controls="schools-filter" />
+          <div className="seg toolbar-seg" role="group" aria-label="정렬 기준">
+            {SORTS.map(([key, label]) => (
+              <button key={key} type="button" className="seg-item" aria-pressed={schState.sortBy === key} data-sort={key} onClick={() => setSort(key)}>{label}</button>
+            ))}
+          </div>
         </div>
-        <SchoolFilterButton open={filterOpen} onClick={() => setFilterOpen((v) => !v)} countText={filterCount} controls="schools-filter" />
-        <div className="seg toolbar-seg" role="group" aria-label="정렬 기준">
-          {SORTS.map(([key, label]) => (
-            <button key={key} type="button" className="seg-item" aria-pressed={schState.sortBy === key} data-sort={key} onClick={() => setSort(key)}>{label}</button>
-          ))}
-        </div>
+        {filter.open && <SchoolFilterPanel id="schools-filter" groups={groups} onToggle={toggleChip} onQuick={quickSelect} closing={filter.closing} />}
       </div>
-
-      {filterOpen && <SchoolFilterPanel id="schools-filter" groups={groups} onToggle={toggleChip} onQuick={quickSelect} />}
 
       <p className="list-count" aria-live="polite">{resultText}{favSet.size > 0 && ' · 즐겨찾기 먼저'}</p>
 
@@ -439,7 +444,7 @@ function ScoreRow({ area, tone, value, denom, pf }) {
     <div className="sc-row">
       <span className="sc-area">{area}</span>
       {pf ? <span className="sc-bar is-pf" aria-hidden="true" /> : (
-        <span className="sc-bar" aria-hidden="true"><span className={'sc-fill ' + tone} style={{ width: `${pct}%` }} /></span>
+        <span className="sc-bar" aria-hidden="true"><span className={'sc-fill ' + tone} style={{ '--w': `${pct}%` }} /></span>
       )}
       <span className="sc-val">
         {pf ? <span className="sc-pf">P/F</span>

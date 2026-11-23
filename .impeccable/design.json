@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-21T16:55:06Z",
+  "generatedAt": "2026-11-23T09:38:35Z",
   "title": "Design System: LEET 표준점수 계산기",
   "extensions": {
     "colorMeta": {
@@ -17,6 +17,21 @@
           "#6E87C4",
           "#A9BADF",
           "#ECF1FA"
+        ]
+      },
+      "cheongnok": {
+        "role": "secondary",
+        "displayName": "청록 (Cheongnok) · 추리논증 영역색",
+        "canonical": "#0A8393",
+        "tonalRamp": [
+          "#03343C",
+          "#0C515B",
+          "#06707E",
+          "#0A8393",
+          "#44A1B1",
+          "#76BFCB",
+          "#A9D7E0",
+          "#E5F6F9"
         ]
       },
       "desk-gray": {
@@ -121,33 +136,63 @@
         "name": "focus-ring",
         "value": "0 0 0 3px rgb(29 63 143 / .2)",
         "purpose": "포커스된 입력·트리거."
+      },
+      {
+        "name": "focus-ring-chu",
+        "value": "0 0 0 3px rgb(10 131 147 / .22)",
+        "purpose": "추리논증 영역 칸의 포커스."
+      },
+      {
+        "name": "lift",
+        "value": "0 0 0 1px rgb(29 63 143 / .24), 0 8px 22px rgb(24 28 34 / .07)",
+        "purpose": "마우스를 올린 학교 카드가 2px 떠오르는 동안만."
+      },
+      {
+        "name": "button-lift",
+        "value": "0 2px 8px rgb(29 63 143 / .24)",
+        "purpose": "마우스를 올린 감청 버튼이 1px 떠오르는 동안만."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
-        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "모든 상태 전환의 기본 이징."
+        "value": "cubic-bezier(0.32, 0.72, 0.27, 1)",
+        "purpose": "기본 상태 전환(원래 사이트의 부드러운 도달)."
+      },
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "등장: 탭 전환, 토스트, 확인창, 램프·막대."
+      },
+      {
+        "name": "ease-dialog",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "대화상자 98%→100%."
       },
       {
         "name": "dur-1",
-        "value": "120ms",
-        "purpose": "색·hover·누름."
+        "value": "150ms",
+        "purpose": "hover·칩·눌림, 토스트 퇴장."
       },
       {
         "name": "dur-2",
-        "value": "180ms",
-        "purpose": "탭 밑줄 이동, 팝오버(150ms), 토스트."
+        "value": "220ms",
+        "purpose": "기본 상태 변화(색, 결과 숫자 색)."
       },
       {
         "name": "dur-3",
-        "value": "240ms",
-        "purpose": "대화상자·시트 등장."
+        "value": "320ms",
+        "purpose": "탭 전환·밑줄·램프·막대·토스트·확인창."
       },
       {
-        "name": "count-up",
-        "value": "220ms ease-out cubic",
-        "purpose": "결과 숫자가 바뀔 때. 모션 감소 시 즉시."
+        "name": "dur-4",
+        "value": "480ms",
+        "purpose": "결과 숫자 카운트업(easeOutCubic)."
+      },
+      {
+        "name": "unfold",
+        "value": "260ms + stagger 16ms (+60ms)",
+        "purpose": "펼침 판과 칩의 차례 등장. 닫힘은 칩 140ms → 40ms 뒤 판 220ms."
       }
     ],
     "breakpoints": [
@@ -176,7 +221,7 @@
       "refersTo": "button-primary",
       "description": "화면의 가장 중요한 한 동작. 감청 바탕 + 흰 글씨.",
       "html": "<button class=\"ds-btn-primary\">이 점수로 25개교 환산하기</button>",
-      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; height:52px; padding:0 22px; border:0; border-radius:12px; background:var(--accent, #1d3f8f); color:#fff; font:600 16px/1 'Pretendard', system-ui, sans-serif; cursor:pointer; transition:background-color 120ms cubic-bezier(.22,1,.36,1), transform 120ms cubic-bezier(.22,1,.36,1); } .ds-btn-primary:hover { background:#16306e; } .ds-btn-primary:active { background:#122859; transform:scale(.98); } .ds-btn-primary:focus-visible { outline:2px solid #1d3f8f; outline-offset:2px; }"
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; height:52px; padding:0 22px; border:0; border-radius:12px; background:var(--accent, #1d3f8f); color:#fff; font:600 16px/1 'Pretendard', system-ui, sans-serif; cursor:pointer; transition:background-color 150ms cubic-bezier(.32,.72,.27,1), transform 150ms cubic-bezier(.32,.72,.27,1), box-shadow 150ms cubic-bezier(.32,.72,.27,1); } .ds-btn-primary:hover { background:#16306e; transform:translateY(-1px); box-shadow:0 2px 8px rgb(29 63 143 / .24); } .ds-btn-primary:active { background:#122859; transform:translateY(0); box-shadow:none; } .ds-btn-primary:focus-visible { outline:2px solid #1d3f8f; outline-offset:2px; } @media (prefers-reduced-motion: reduce) { .ds-btn-primary:hover, .ds-btn-primary:active { transform:none; } }"
     },
     {
       "name": "Weak Button",
@@ -198,9 +243,25 @@
       "name": "Score Field",
       "kind": "input",
       "refersTo": "score-field",
-      "description": "원점수 큰 입력칸. 라벨 왼쪽, 숫자 오른쪽, 단위는 칸 안.",
-      "html": "<label class=\"ds-score\"><span class=\"ds-score-label\">언어이해</span><input value=\"24\" inputmode=\"numeric\" aria-label=\"언어이해 원점수\"><span class=\"ds-score-max\">/ 30</span></label>",
-      "css": ".ds-score { display:flex; align-items:center; gap:12px; width:360px; height:84px; padding:0 22px; border:1px solid transparent; border-radius:12px; background:#f5f6f8; font-family:'Pretendard', system-ui, sans-serif; cursor:text; transition:border-color 120ms, background-color 120ms, box-shadow 120ms; } .ds-score:hover { border-color:#e1e5ea; } .ds-score:focus-within { border-color:#1d3f8f; background:#fff; box-shadow:0 0 0 3px rgb(29 63 143 / .2); } .ds-score-label { color:#3f4651; font-size:16px; font-weight:600; } .ds-score input { flex:1; min-width:0; border:0; background:transparent; color:#181c22; font:700 36px/1 'Pretendard', system-ui, sans-serif; letter-spacing:-.02em; text-align:right; font-variant-numeric:tabular-nums; outline:none; } .ds-score-max { color:#5f6875; font-size:16px; font-weight:500; }"
+      "description": "원점수 큰 입력칸. 라벨 앞 영역색 점, 숫자는 영역 먹색(언어 감청·추리 청록), 포커스도 영역색.",
+      "html": "<div class=\"ds-scores\"><label class=\"ds-score\"><span class=\"ds-score-label\">언어이해</span><input value=\"24\" inputmode=\"numeric\" aria-label=\"언어이해 원점수\"><span class=\"ds-score-max\">/ 30</span></label><label class=\"ds-score is-chu\"><span class=\"ds-score-label\">추리논증</span><input value=\"29\" inputmode=\"numeric\" aria-label=\"추리논증 원점수\"><span class=\"ds-score-max\">/ 40</span></label></div>",
+      "css": ".ds-scores { display:grid; gap:10px; width:360px; } .ds-score { --tone:#1d3f8f; --tone-ink:#1d3f8f; --tone-ring:rgb(29 63 143 / .2); display:flex; align-items:center; gap:12px; height:84px; padding:0 22px; border:1px solid transparent; border-radius:12px; background:#f5f6f8; font-family:'Pretendard', system-ui, sans-serif; cursor:text; transition:border-color 120ms, background-color 120ms, box-shadow 120ms; } .ds-score.is-chu { --tone:#0a8393; --tone-ink:#06707e; --tone-ring:rgb(10 131 147 / .22); } .ds-score:hover { border-color:#e1e5ea; } .ds-score:focus-within { border-color:var(--tone); background:#fff; box-shadow:0 0 0 3px var(--tone-ring); } .ds-score-label { color:#3f4651; font-size:16px; font-weight:600; white-space:nowrap; } .ds-score-label::before { content:''; display:inline-block; width:8px; height:8px; margin-right:.4em; border-radius:50%; background:var(--tone); vertical-align:.1em; } .ds-score input { flex:1; min-width:0; border:0; background:transparent; color:var(--tone-ink); caret-color:var(--tone); font:700 36px/1 'Pretendard', system-ui, sans-serif; letter-spacing:-.02em; text-align:right; font-variant-numeric:tabular-nums; outline:none; } .ds-score-max { color:#5f6875; font-size:16px; font-weight:500; }"
+    },
+    {
+      "name": "Subject Labels",
+      "kind": "chip",
+      "refersTo": "subject-tone",
+      "description": "두 영역의 표지: 이름 앞 점(글자 크기의 절반). 표에서는 두 열을 감싸는 2px 괄호.",
+      "html": "<div class=\"ds-subj-demo\"><span class=\"ds-dot\">언어이해</span> <span class=\"ds-dot is-chu\">추리논증</span><table class=\"ds-group\"><tr><th>언어이해</th><th class=\"is-chu\">추리논증</th></tr></table></div>",
+      "css": ".ds-subj-demo { display:grid; gap:14px; font:600 14px/1.4 'Pretendard', system-ui, sans-serif; color:#3f4651; } .ds-dot { --tone:#1d3f8f; white-space:nowrap; } .ds-dot.is-chu, .ds-group th.is-chu { --tone:#0a8393; } .ds-dot::before { content:''; display:inline-block; width:.5em; height:.5em; margin-right:.4em; border-radius:50%; background:var(--tone); vertical-align:.1em; } .ds-group { border-collapse:collapse; } .ds-group th { --tone:#1d3f8f; position:relative; width:180px; height:36px; color:#3f4651; font-size:12px; font-weight:600; } .ds-group th::after { content:''; position:absolute; left:12px; right:12px; bottom:0; height:2px; border-radius:999px; background:var(--tone); }"
+    },
+    {
+      "name": "Grade Distribution",
+      "kind": "chart",
+      "refersTo": "badge-safe",
+      "description": "입시 판정의 지원권 분포: 칸 너비 = 학교 수인 네 칸 막대 + 색 점 범례.",
+      "html": "<div class=\"ds-dist\"><span class=\"ds-dist-bar\"><i style=\"flex-grow:13;background:#157a4a\"></i><i style=\"flex-grow:1;background:#1d3f8f\"></i><i style=\"flex-grow:6;background:#a8530a\"></i><i style=\"flex-grow:5;background:#4a5260\"></i></span><span class=\"ds-dist-legend\"><span style=\"--c:#157a4a\">안정 <b>13</b></span><span style=\"--c:#1d3f8f\">적정 <b>1</b></span><span style=\"--c:#a8530a\">도전 <b>6</b></span><span style=\"--c:#4a5260\">위험 <b>5</b></span></span></div>",
+      "css": ".ds-dist { display:grid; justify-items:center; gap:10px; width:260px; font:500 13px/1.4 'Pretendard', system-ui, sans-serif; color:#5f6875; } .ds-dist-bar { display:flex; gap:2px; width:240px; height:8px; overflow:hidden; border-radius:999px; } .ds-dist-bar i { flex:1 1 0; min-width:4px; } .ds-dist-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; } .ds-dist-legend span::before { content:''; display:inline-block; width:6.5px; height:6.5px; margin-right:.4em; border-radius:50%; background:var(--c); vertical-align:.1em; } .ds-dist-legend b { color:#181c22; font-weight:700; font-variant-numeric:tabular-nums; }"
     },
     {
       "name": "Text Input",
@@ -239,16 +300,16 @@
       "kind": "card",
       "refersTo": "card",
       "description": "환산 결과 블록: 가운데 정렬 큰 숫자 + 3열 지표 + 전폭 감청 버튼.",
-      "html": "<section class=\"ds-result\"><div class=\"ds-result-head\"><b>환산 결과</b><span>2027학년도 기준</span></div><p class=\"ds-total\">129.3</p><p class=\"ds-total-label\">표준점수 합계</p><dl class=\"ds-metrics\"><div><dt>언어이해</dt><dd>58.4</dd></div><div><dt>추리논증</dt><dd>70.9</dd></div><div><dt>추정 백분위</dt><dd>87.3</dd></div></dl></section>",
-      "css": ".ds-result { width:420px; padding:24px; border-radius:16px; background:#fff; font-family:'Pretendard', system-ui, sans-serif; text-align:center; } .ds-result-head { display:flex; justify-content:space-between; font-size:13px; color:#5f6875; } .ds-result-head b { color:#181c22; font-size:17px; } .ds-total { margin:26px 0 8px; color:#181c22; font-size:56px; font-weight:700; letter-spacing:-.035em; line-height:1; font-variant-numeric:tabular-nums; } .ds-total-label { margin:0; color:#5f6875; font-size:14px; } .ds-metrics { display:grid; grid-template-columns:repeat(3,1fr); margin:22px 0 0; padding-top:20px; border-top:1px solid #eaedf1; } .ds-metrics div + div { box-shadow:inset 1px 0 0 #eaedf1; } .ds-metrics dt { color:#5f6875; font-size:13px; } .ds-metrics dd { margin:4px 0 0; color:#181c22; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }"
+      "html": "<section class=\"ds-result\"><div class=\"ds-result-head\"><b>환산 결과</b><span>2027학년도 기준</span></div><p class=\"ds-total\">129.3</p><p class=\"ds-total-label\">표준점수 합계</p><dl class=\"ds-metrics\"><div><dt><span class=\"ds-mdot\">언어이해</span></dt><dd>58.4</dd></div><div><dt><span class=\"ds-mdot is-chu\">추리논증</span></dt><dd>70.9</dd></div><div><dt>추정 백분위</dt><dd>87.3</dd></div></dl></section>",
+      "css": ".ds-result { width:420px; padding:24px; border-radius:16px; background:#fff; font-family:'Pretendard', system-ui, sans-serif; text-align:center; } .ds-result-head { display:flex; justify-content:space-between; font-size:13px; color:#5f6875; } .ds-result-head b { color:#181c22; font-size:17px; } .ds-total { margin:26px 0 8px; color:#181c22; font-size:56px; font-weight:700; letter-spacing:-.035em; line-height:1; font-variant-numeric:tabular-nums; } .ds-total-label { margin:0; color:#5f6875; font-size:14px; } .ds-metrics { display:grid; grid-template-columns:repeat(3,1fr); margin:22px 0 0; padding-top:20px; border-top:1px solid #eaedf1; } .ds-metrics div + div { box-shadow:inset 1px 0 0 #eaedf1; } .ds-metrics dt { color:#5f6875; font-size:13px; } .ds-metrics dd { margin:4px 0 0; color:#181c22; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; } .ds-mdot::before { content:''; display:inline-block; width:6.5px; height:6.5px; margin-right:.4em; border-radius:50%; background:#1d3f8f; vertical-align:.1em; } .ds-mdot.is-chu::before { background:#0a8393; }"
     }
   ],
   "narrative": {
     "northStar": "조용한 책상 (The Quiet Desk)",
-    "overview": "회색 책상 위에 흰 종이 몇 장, 그리고 감청 펜 한 자루. 이 시스템은 수험생이 점수를 들고 마주 앉는 책상을 그대로 옮긴다. 바탕은 차분한 회색(#F2F4F7), 일은 그림자 없는 흰 면 위에서 일어나고, 지금 눌러야 할 곳과 지금 고른 것에만 감청이 켜진다. 2026-11-22 운영자가 '표준'을 골랐다: 은유적인 새 세계 대신 이 분야 사람들이 이미 아는 배치 — 상단 탭, 입력 카드와 결과 카드가 나란히, 큰 숫자 — 를 최고 완성도로 만든다. 마감의 기준은 토스(입력에서 결과로 가는 흐름, 큰 숫자, 넉넉한 여백)와 Stripe 대시보드(표·지표·차트의 정렬과 밀도)다.\n\n밀도는 화면의 일에 맞춘다. 계산과 판정은 넉넉하고 가운데 정렬된 큰 숫자로, 학년도별 표·25개교 목록·비교표는 Stripe처럼 촘촘하고 오른쪽 정렬된 숫자로. 글자는 Pretendard 한 벌이 제목부터 표의 숫자까지 모두 맡고, 숫자는 언제나 tabular라 자릿수가 바뀌어도 열이 흔들리지 않는다. 장식은 상태를 알리는 정도까지만 쓴다 — 그라데이션, 펄스, 유리, 장식용 칩, 왼쪽 컬러 띠는 없다.",
+    "overview": "회색 책상 위에 흰 종이 몇 장, 그리고 펜 두 자루 — 감청과 청록. 이 시스템은 수험생이 점수를 들고 마주 앉는 책상을 그대로 옮긴다. 바탕은 차분한 회색(#F2F4F7), 일은 그림자 없는 흰 면 위에서 일어나고, 지금 눌러야 할 곳과 지금 고른 것에는 감청이 켜진다. 두 영역은 각자의 펜으로 쓴다: 언어이해는 감청, 추리논증은 청록. 같은 날 운영자가 \"색을 하나 더 넣어 디테일을 더하자\"고 해서 청록이 들어왔고, 장식이 아니라 영역을 가리키는 표지로만 쓴다. 2026-11-22 운영자가 '표준'을 골랐다: 은유적인 새 세계 대신 이 분야 사람들이 이미 아는 배치 — 상단 탭, 입력 카드와 결과 카드가 나란히, 큰 숫자 — 를 최고 완성도로 만든다. 마감의 기준은 토스(입력에서 결과로 가는 흐름, 큰 숫자, 넉넉한 여백)와 Stripe 대시보드(표·지표·차트의 정렬과 밀도)다.\n\n밀도는 화면의 일에 맞춘다. 계산과 판정은 넉넉하고 가운데 정렬된 큰 숫자로, 학년도별 표·25개교 목록·비교표는 Stripe처럼 촘촘하고 오른쪽 정렬된 숫자로. 글자는 Pretendard 한 벌이 제목부터 표의 숫자까지 모두 맡고, 숫자는 언제나 tabular라 자릿수가 바뀌어도 열이 흔들리지 않는다. 장식은 상태를 알리는 정도까지만 쓴다 — 그라데이션, 펄스, 유리, 장식용 칩, 왼쪽 컬러 띠는 없다.",
     "keyCharacteristics": [
       "회색 바탕 + 그림자 없는 흰 면(16px), 깊이는 그림자가 아니라 바탕 대비로",
-      "감청 하나: 주요 버튼·선택 상태·포커스·차트 선에만",
+      "감청은 주요 버튼·선택 상태·포커스·차트 선, 청록은 추리논증의 영역색(언어이해는 감청) — 점·괄호·막대·입력 숫자로만",
       "Pretendard 한 벌, 모든 숫자 tabular, 결과 숫자 56px(휴대폰 48px)",
       "판정·결과·요약 블록은 가운데 정렬, 표·목록은 왼쪽 라벨 + 오른쪽 숫자",
       "휴대폰은 하단 탭 바, 대화상자는 아래에서 올라오는 시트"
@@ -256,12 +317,17 @@
     "rules": [
       {
         "name": "The One Pen Rule",
-        "body": "감청은 펜이다. 한 화면에서 채워진 감청 버튼은 하나, 나머지 감청은 선택·포커스·현재 위치 같은 상태 표시로만 쓴다. 장식으로 번지는 순간 신호가 사라진다.",
+        "body": "감청은 동작의 펜이다. 한 화면에서 채워진 감청 버튼은 하나, 나머지 감청은 선택·포커스·현재 위치·언어이해 표지로만 쓴다. 장식으로 번지는 순간 신호가 사라진다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Subjects Rule",
+        "body": "언어이해 = 감청, 추리논증 = 청록. 두 영역이 나오는 곳이면 어디서나 같은 색이 따라다닌다 — 라벨 앞 점, 열 묶음 괄호, 막대, 환산표의 내 원점수 행, 입력칸의 포커스와 직접 쓴 숫자. 쓴 것은 펜, 계산된 것은 먹: 표준점수·합계·백분위 같은 결과 숫자와 본문은 먹색 그대로 둔다. 두 영역이 섞인 값(합계 차트, 난이도별 막대)에는 영역색 대신 감청 선이나 회색(#7E8794) 막대를 쓴다. 청록은 버튼·링크·선택 상태가 되지 않고, 색만으로 영역을 알리지 않는다(이름이 늘 함께 있다).",
         "section": "colors"
       },
       {
         "name": "The Single Source Rule",
-        "body": "색 값은 `src/styles/tokens.css`의 `:root`에만 있다. 컴포넌트는 역할 이름(`--text-3`, `--surface-sunken`, `--accent-weak`)만 쓰고, 반투명은 채널 토큰으로 만든다(`rgb(var(--accent-rgb) / 0.2)`). 차트 키트와 Tailwind 유틸(`src/shadcn.css`)도 값을 따로 갖지 않고 이 토큰을 가리킨다.",
+        "body": "색 값은 `src/styles/tokens.css`의 `:root`에만 있다. 컴포넌트는 역할 이름(`--text-3`, `--surface-sunken`, `--accent-weak`)만 쓰고, 반투명은 채널 토큰으로 만든다(`rgb(var(--accent-rgb) / 0.2)`). 영역색·판정색은 `.tone-eon`·`.tone-chu`·`.tone-mixed`·`.tone-safe` 등이 `--tone`(점·선·막대·테두리), `--tone-ink`(글자), `--tone-weak`(옅은 바탕), `--tone-ring`(포커스 링)으로 내려 주고, 점은 `.dot-label` 하나로 그린다. 차트 키트와 Tailwind 유틸(`src/shadcn.css`)도 값을 따로 갖지 않고 이 토큰을 가리킨다.",
         "section": "colors"
       },
       {
@@ -286,7 +352,7 @@
       },
       {
         "name": "The Flat Desk Rule",
-        "body": "책상 위 종이에는 그림자가 없다. 카드를 더 띄우고 싶으면 그림자 대신 바탕 대비나 간격을 조정한다.",
+        "body": "책상 위 종이에는 그림자가 없다. 카드를 더 띄우고 싶으면 그림자 대신 바탕 대비나 간격을 조정한다. 예외는 원래 사이트에서 이어 온 '떠오름' 하나 — 마우스를 올린 동안 학교 카드(2px)·감청 버튼·로그인·비교 버튼·관리 칸(1px)이 떠오르며 옅은 그림자를 얻고, 손을 떼면 다시 평평해진다. 손가락 입력과 모션 감소에서는 떠오르지 않는다.",
         "section": "elevation"
       },
       {
@@ -297,6 +363,7 @@
     ],
     "dos": [
       "**Do** 화면마다 채워진 감청 버튼은 하나만 둔다(The One Pen Rule).",
+      "**Do** 언어이해·추리논증이 나오면 영역색을 붙인다 — 라벨 앞 점, 열 묶음 괄호, 막대, 입력 숫자(The Two Subjects Rule).",
       "**Do** 판정·결과·요약 블록(계산 결과, 입시 판정)은 가운데 정렬한다 — 운영자가 왼쪽 정렬을 두 번 되돌렸다.",
       "**Do** 설명은 짧은 라벨과 한 줄 메타로 끝낸다. 긴 안내는 ‘입력 방법 안내’처럼 접어 둔다.",
       "**Do** 신뢰해야 하는 숫자는 tabular-nums, 표에서는 오른쪽 정렬로 둔다.",
@@ -305,14 +372,18 @@
       "**Do** 새 움직임을 넣으면 모션 감소용 페이드도 함께 넣는다."
     ],
     "donts": [
-      "**Don't** 카드에 그림자를 주지 않는다. 그림자는 떠 있는 것(팝오버·대화상자·토스트·타이머)만.",
+      "**Don't** 카드에 그림자를 주지 않는다. 그림자는 떠 있는 것(팝오버·대화상자·토스트·타이머)과 마우스를 올린 동안의 떠오름에만.",
+      "**Don't** 원래 사이트에서 이어 온 움직임(탭 전환, 펼침 판의 차례 등장, 480ms 카운트업, 떠오름)의 속도·순서를 임의로 줄이거나 빼지 않는다. 바꾸려면 운영자에게 먼저 묻는다.",
       "**Don't** 그라데이션·펄스·유리 효과·장식용 칩을 넣지 않는다 — 2026-10 ‘AI 티’ 정리에서 걷어낸 것들이다.",
       "**Don't** 같은 숫자를 여러 벌의 표·카드로 반복하지 않는다. 한 정보는 한 곳에서, 폭에 따라 형태만 바꾼다.",
       "**Don't** 세리프 제목·모노 숫자 등 새 글꼴을 들이지 않는다(The One Family Rule).",
       "**Don't** 제목 위에 작은 라벨(키커)을 얹지 않는다. 메타는 제목 아래 한 줄로.",
       "**Don't** 별·×·▲ 같은 문자로 아이콘을 대신하지 않는다. 아이콘은 lucide 한 벌.",
       "**Don't** 한글에 11px 이하·자간 확대·대문자 변환·이탤릭을 쓰지 않는다.",
-      "**Don't** 위험권을 빨강으로 칠하지 않는다. 빨강은 입력 오류와 ‘50%선 대비 −’ 숫자에만."
+      "**Don't** 위험권을 빨강으로 칠하지 않는다. 빨강은 입력 오류와 ‘50%선 대비 −’ 숫자에만.",
+      "**Don't** 청록을 버튼·링크·선택 상태·장식에 쓰지 않는다. 청록은 추리논증을 가리킬 때만 켠다.",
+      "**Don't** 계산된 숫자(표준점수·합계·백분위)를 영역색으로 칠하지 않는다. 색은 표지에, 숫자는 먹에.",
+      "**Don't** 학교 카드 막대(LEET·학점·영어)에 청록을 쓰지 않는다. 같은 화면의 추리논증 표지와 겹친다."
     ]
   }
 }

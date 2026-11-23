@@ -9,7 +9,12 @@
 .adm-verdict-go { margin-top: 6px; }
 .adm-verdict-stats { padding-top: 22px; border-top: 1px solid var(--line); }
 .adm-verdict-stats .metric { justify-items: center; }
-.adm-distrib { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
+.adm-distrib { display: grid; justify-items: center; gap: 10px; width: 100%; margin-top: 6px; }
+/* 25개교가 네 지원권에 어떻게 나뉘는지 한 줄로: 칸 너비 = 학교 수 */
+.adm-distrib-bar { display: flex; gap: 2px; width: min(100%, 240px); height: 8px; overflow: hidden; border-radius: var(--r-pill); }
+.adm-distrib-bar > span { flex: 1 1 0; min-width: 4px; background: var(--tone); }
+.adm-distrib-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--text-3); font-size: var(--fs-13); font-weight: 500; }
+.adm-distrib-legend strong { color: var(--text-1); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ── 비교 ─────────────────────────────────────────────────────────── */
 .adm-compare-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -67,7 +72,7 @@
   font-size: var(--fs-13);
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .compare-toggle:hover { background: var(--gray-50); color: var(--text-1); }
 .compare-toggle svg { width: 15px; height: 15px; }
@@ -78,6 +83,18 @@
 }
 .compare-toggle.is-compact { width: 40px; height: 40px; padding: 0; border-radius: var(--r-control); }
 .compare-toggle.is-compact svg { width: 18px; height: 18px; }
+/* 원래 사이트처럼: 비교 버튼·선택 초기화는 올리면 1px 떠오른다 */
+@media (hover: hover) and (pointer: fine) {
+  .compare-toggle:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--line-strong), 0 8px 18px rgb(24 28 34 / 0.08); }
+  .compare-toggle.is-on:hover { box-shadow: 0 10px 22px rgb(var(--accent-rgb) / 0.22); }
+  .adm-compare-actions .btn:hover { transform: translateY(-1px); }
+}
+/* admCardIn: 비교에 학교가 새로 들어오면 그 학교 열이 8px 아래에서 떠오른다 */
+.adm-compare-cell { animation: card-in 260ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .compare-toggle:hover,
+  .adm-compare-actions .btn:hover { transform: none; }
+}
 
 /* 휴대폰: 표 대신 학교별 묶음 */
 .adm-items { margin-top: 8px; list-style: none; }

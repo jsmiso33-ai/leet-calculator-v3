@@ -52,9 +52,10 @@
   font-size: var(--fs-15);
   font-weight: 600;
   white-space: nowrap;
-  transition: color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .top-tab:hover { color: var(--text-1); }
+.top-tab:active { transform: scale(0.96); }
 .top-tab[aria-selected="true"] { color: var(--text-1); }
 .top-tab:focus-visible { outline-offset: -6px; border-radius: var(--r-control); }
 .top-tab-badge { padding: 2px 6px; border-radius: var(--r-xs); background: var(--accent); color: #fff; font-size: var(--fs-badge); font-weight: 700; line-height: 1.2; }
@@ -67,10 +68,17 @@
   background: var(--accent);
   transform: translateX(var(--ix, 0)) scaleX(var(--iw, 0));
   transform-origin: left center;
-  transition: transform var(--dur-2) var(--ease-out);
+  /* 원래 사이트의 탭 램프와 같은 속도·곡선으로 미끄러진다 */
+  transition: transform var(--dur-3) var(--ease-out-soft);
 }
 
 .header-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+/* 로그인·의견 보내기: 원래 사이트처럼 올리면 1px 떠오른다 */
+@media (hover: hover) and (pointer: fine) {
+  .header-actions .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .header-actions #authBtn.btn-weak:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 3px rgb(var(--accent-rgb) / 0.08); }
+}
+.header-actions .btn:active:not(:disabled) { transform: translateY(0); }
 .header-account { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; color: var(--text-3); font-size: var(--fs-13); font-weight: 500; }
 .header-account svg { width: 16px; height: 16px; color: var(--success); }
 .header-account span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -106,7 +114,30 @@
     color: var(--text-3);
     font-size: var(--fs-12);
     font-weight: 600;
-    transition: color var(--dur-1) var(--ease-out);
+    transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .bottom-nav-item:active { transform: scale(0.96); }
+  /* 탭 램프: 현재 칸 위의 감청 막대가 원래 사이트의 램프처럼 미끄러져 옮겨 간다 */
+  .bottom-nav-indicator {
+    position: absolute;
+    top: 0;
+    left: max(8px, env(safe-area-inset-left));
+    width: calc((100% - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right))) / var(--n, 4));
+    height: 3px;
+    pointer-events: none;
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform var(--dur-3) var(--ease-out-soft);
+  }
+  .bottom-nav-indicator::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 28px;
+    height: 3px;
+    margin-left: -14px;
+    border-radius: 0 0 var(--r-pill) var(--r-pill);
+    background: var(--accent);
+    content: '';
   }
   .bottom-nav-item svg { width: 22px; height: 22px; stroke-width: 1.9; }
   .bottom-nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -115,12 +146,18 @@
 }
 
 /* ── Page frame ───────────────────────────────────────────────────────── */
+/* pageFadeIn: 처음 열 때 상단 바·본문·푸터가 살며시 나타난다 */
+.app-header,
+.app-main,
+.app-footer { animation: page-in var(--dur-3) var(--ease-out-soft); }
 .app-main {
   max-width: calc(var(--container) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 32px var(--gutter) 56px;
 }
 .tab-panel:focus-visible { outline: none; }
+/* tabFadeIn: 탭을 바꿀 때마다 새 화면이 8px 아래에서 떠오른다 */
+.tab-panel:not([hidden]) { animation: tab-in var(--dur-3) var(--ease-out-soft); }
 .page-head {
   display: flex;
   flex-wrap: wrap;
@@ -271,4 +308,10 @@
 @media (prefers-reduced-motion: reduce) {
   .timer-focus,
   .timer-dock { animation-name: fade-in; }
+  /* 램프는 미끄러지지 않고 새 탭 자리에서 켜진다 */
+  .top-tabs-indicator,
+  .bottom-nav-indicator { transition: none; }
+  .top-tab:active,
+  .bottom-nav-item:active,
+  .header-actions .btn:hover:not(:disabled) { transform: none; }
 }

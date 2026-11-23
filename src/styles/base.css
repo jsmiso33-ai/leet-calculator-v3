@@ -35,7 +35,7 @@
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   button { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  input, textarea { caret-color: var(--accent); }
+  input, textarea { caret-color: var(--tone, var(--accent)); }
   textarea { resize: vertical; }
 
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -97,14 +97,53 @@
 
 .num { font-variant-numeric: tabular-nums; }
 
-/* Shared keyframes. Movement variants are swapped for a plain fade under reduced motion
-   (see the end of components.css): what changed still announces itself, nothing slides. */
+/* Shared keyframes. 이름 옆 괄호는 원래 사이트에서 같은 일을 하던 키프레임.
+   모션 감소에서는 아래 블록이 같은 이름을 순수 페이드로 다시 정의한다. */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); } to { opacity: 1; transform: translate(-50%, -50%); } }
+/* travelDialogIn: 가운데 배치(translate)는 그대로 두고 크기만 */
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+/* pageFadeIn: 처음 열 때 화면 전체가 살며시 */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+/* tabFadeIn: 탭을 바꾸면 새 화면이 8px 아래에서 떠오른다 */
+@keyframes tab-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* admCardIn: 비교 칸이 새로 들어올 때 */
+@keyframes card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* hpChipIn / hpChipOut: 펼침 판 안의 칩이 차례로 떠올랐다가, 닫을 때는 먼저 가라앉는다 */
+@keyframes chip-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes chip-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+/* discExpand / discCollapse: 제자리에서 펼쳐지는 판(아래 내용이 함께 밀린다) */
+@keyframes panel-expand { from { grid-template-rows: 0fr; opacity: 0.4; } to { grid-template-rows: 1fr; opacity: 1; } }
+@keyframes panel-collapse { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0; } }
+/* hpYearsExpand / hpYearsCollapse: 떠 있는 판은 위에서부터 열리고 위로 접힌다(그림자 자리까지 잘라 낸다) */
+@keyframes unfold-down { from { clip-path: inset(-48px -48px calc(100% + 48px) -48px); opacity: 0.4; } to { clip-path: inset(-48px); opacity: 1; } }
+@keyframes fold-up { from { clip-path: inset(-48px); opacity: 1; } to { clip-path: inset(-48px -48px calc(100% + 48px) -48px); opacity: 0; } }
+/* toastSlideUp / toastSlideDown */
+@keyframes toast-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(20px); } }
+/* confirmPopIn */
+@keyframes confirm-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
 
+/* 모션 감소: 공간 이동(미끄러짐·확대·떠오름)은 같은 이름의 페이드로 바꾸고, 무엇이 바뀌었는지
+   알려 주는 페이드와 색 전환은 남긴다. @keyframes는 뒤에 정의된 것이 이기므로 이 블록은 키프레임 뒤에 둔다. */
 @media (prefers-reduced-motion: reduce) {
   html, * { scroll-behavior: auto !important; }
+  @keyframes rise-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sheet-up { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -50%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+  @keyframes tab-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes card-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes chip-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes chip-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes panel-expand { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes panel-collapse { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes unfold-down { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fold-up { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes toast-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes toast-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes confirm-in { from { opacity: 0; } to { opacity: 1; } }
 }

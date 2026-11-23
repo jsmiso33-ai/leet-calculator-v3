@@ -57,7 +57,7 @@
   transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .qs-num-box:hover { border-color: var(--line-strong); }
-.qs-num-box:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
+.qs-num-box:focus-within { border-color: var(--tone, var(--accent)); background: var(--surface); box-shadow: var(--tone-ring, var(--ring)); }
 .qs-num.is-invalid .qs-num-box { border-color: var(--danger); }
 .qs-num.is-invalid .qs-num-box:focus-within { box-shadow: var(--ring-danger); }
 .qs-num input {
@@ -68,7 +68,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-1);
+  color: var(--tone-ink, var(--text-1));
   font-size: var(--fs-17);
   font-weight: 700;
   text-align: center;
@@ -76,6 +76,10 @@
   outline: none;
 }
 .qs-affix { flex: none; color: var(--text-4); font-size: var(--fs-12); font-weight: 600; white-space: nowrap; }
+/* 표준점수·백분위 칸: 접두·숫자·단위를 같은 폭의 세 칸에 놓아, 위아래 칸의 숫자가 같은 자리에 선다 */
+.qs-num-box.has-prefix { display: grid; grid-template-columns: 48px minmax(0, 1fr) 12px; }
+.qs-num-box.has-prefix .qs-affix:first-child { text-align: left; }
+.qs-num-box.has-prefix .qs-affix:last-child { text-align: right; }
 .qs-num .field-error {
   position: absolute;
   z-index: 2;
@@ -110,7 +114,7 @@
 .qs-guide strong { margin-right: 6px; color: var(--text-1); font-weight: 600; }
 
 .import-log { display: inline-flex; align-items: center; gap: 12px; }
-.import-applied { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-size: var(--fs-13); font-weight: 600; }
+.import-applied { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-size: var(--fs-13); font-weight: 600; animation: fade-in var(--dur-3) var(--ease-out-soft); }
 .import-applied svg { width: 14px; height: 14px; }
 .import-popover { top: calc(100% - 6px); left: 50%; width: min(440px, 100%); max-height: 340px; padding: 8px; overflow-y: auto; transform: translateX(-50%); animation-name: fade-in; }
 .import-list { display: grid; gap: 2px; list-style: none; }
@@ -148,7 +152,10 @@
 .filter-btn.is-open .filter-chevron { transform: rotate(180deg); }
 .list-count { margin: 0 4px; color: var(--text-3); font-size: var(--fs-13); font-weight: 500; font-variant-numeric: tabular-nums; }
 
-.filter-panel { display: grid; gap: 16px; padding: 20px 24px; animation: rise-in var(--dur-2) var(--ease-out); }
+.filter-panel { display: grid; gap: 16px; padding: 20px 24px; }
+/* 목록 위에 따로 놓이는 판: 도구 막대와의 간격도 펼침에 함께 들어가 아래 카드가 한 번에 밀린다 */
+.filter-disclosure:not(.is-inline) .filter-panel { margin-top: 16px; }
+.filter-panel.is-plain { animation: rise-in var(--dur-2) var(--ease-out); }
 .filter-quick { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .filter-groups { display: grid; gap: 14px; }
 .filter-group { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 8px 12px; }
@@ -172,7 +179,7 @@
   margin: -6px -8px 0 0;
   border-radius: var(--r-control);
   color: var(--gray-400);
-  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .fav-btn::after { position: absolute; inset: -4px; content: ''; }
 .fav-btn:hover { background: var(--gray-50); color: var(--text-3); }
@@ -190,7 +197,14 @@
 .sc-area { color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
 .sc-bar { position: relative; height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--gray-100); }
 .sc-bar.is-pf { background: repeating-linear-gradient(90deg, var(--gray-150) 0 4px, transparent 4px 8px); }
-.sc-fill { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-pill); }
+/* 점수가 바뀌면 막대가 원래 사이트처럼 320ms에 걸쳐 늘거나 준다(너비 대신 잘라 내기로, 다시 배치하지 않고) */
+.sc-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+  clip-path: inset(0 calc(100% - var(--w, 0%)) 0 0 round var(--r-pill));
+  transition: clip-path var(--dur-3) var(--ease-out-soft);
+}
 .sc-fill.is-leet { background: var(--accent); }
 .sc-fill.is-gpa { background: var(--accent-soft); }
 .sc-fill.is-eng { background: var(--accent-faint); }
@@ -225,6 +239,14 @@
   .filter-btn .filter-chevron { margin-left: auto; }
 }
 
+/* 학교 카드: 원래 사이트처럼 올리면 2px 떠오르며 감청 테두리와 옅은 그림자(떠 있는 동안만) */
+.school-card { transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .school-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.24), var(--shadow-lift); }
+}
+.fav-btn:active { transform: scale(0.96); }
+
 @media (prefers-reduced-motion: reduce) {
-  .filter-panel { animation-name: fade-in; }
+  .school-card:hover,
+  .fav-btn:active { transform: none; }
 }

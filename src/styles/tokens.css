@@ -47,6 +47,15 @@
   --accent-soft: #6e87c4;
   --accent-faint: #a9badf;
 
+  /* Second ink: 청록 — 추리논증의 표지이자 두 번째 데이터 계열. 버튼·링크·선택에는 쓰지 않는다.
+     oklch(0.56 0.095 210): 흰 면 4.5:1(점·선·막대·포커스 테두리), 글자는 ink(5.8:1). */
+  --accent-2: #0a8393;
+  --accent-2-rgb: 10 131 147;
+  --accent-2-ink: #06707e;
+  --accent-2-weak: #e5f6f9;
+  --accent-2-weak-hover: #daf2f6;
+  --accent-2-line: #a9d7e0;
+
   /* Status */
   --success: #157a4a;
   --success-weak: #e5f4ec;
@@ -103,11 +112,22 @@
   --ring: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
   --ring-danger: 0 0 0 3px rgb(194 49 44 / 0.16);
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-1: 120ms;
-  --dur-2: 180ms;
-  --dur-3: 240ms;
+  /* Motion — 원래 사이트(리디자인 전 라이브)의 속도와 곡선을 그대로 잇는다.
+     dur-1 작은 변화(hover·칩) · dur-2 기본 상태 변화 · dur-3 탭 전환·카드 등장 · dur-4 숫자·데이터 변화 */
+  --ease-out: cubic-bezier(0.32, 0.72, 0.27, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-dialog: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 150ms;
+  --dur-2: 220ms;
+  --dur-3: 320ms;
+  --dur-4: 480ms;
+  /* 펼침 판(학년도 선택·학교 선택·전체 환산표): 판 260ms, 안의 칩은 16ms 간격으로 차례로 */
+  --unfold: 260ms;
+  --stagger-step: 16ms;
+  --stagger-base: 60ms;
+  /* 떠오르는 순간에만 붙는 그림자 */
+  --shadow-lift: 0 8px 22px rgb(24 28 34 / 0.07);
+  --shadow-btn-lift: 0 2px 8px rgb(var(--accent-rgb) / 0.24);
 
   /* Layout */
   --container: 1120px;
@@ -124,7 +144,7 @@
   --ink: var(--text-1);
   --shadow-lg: var(--shadow-pop);
   --chart-1: var(--accent);
-  --chart-2: var(--accent-soft);
+  --chart-2: var(--accent-2);
   --chart-3: var(--gray-500);
   --chart-4: var(--gray-300);
   --chart-5: var(--gray-100);
@@ -133,7 +153,7 @@
   --chart-foreground-muted: rgb(24 28 34 / 0.14);
   --chart-label: var(--text-3);
   --chart-line-primary: var(--accent);
-  --chart-line-secondary: var(--accent-soft);
+  --chart-line-secondary: var(--accent-2);
   --chart-crosshair: rgb(24 28 34 / 0.26);
   --chart-grid: rgb(24 28 34 / 0.07);
   --chart-brush-border: var(--chart-grid);

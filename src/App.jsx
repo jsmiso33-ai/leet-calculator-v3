@@ -73,7 +73,12 @@ export default function App() {
 
   // 탭을 바꾸면 새 화면의 제목부터 보이게 맨 위로 올린다(이미 위쪽이면 그대로)
   const onSelect = (id) => {
-    if (id !== activeTab && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'auto' });
+    // 휴대폰에서는 원래 사이트처럼 새 화면 맨 위로 부드럽게 올라간다(모션 감소 시 바로)
+    if (id !== activeTab && window.scrollY > 0) {
+      const smooth = window.matchMedia?.('(max-width: 899px)').matches
+        && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    }
     setActiveTab(id);
   };
 

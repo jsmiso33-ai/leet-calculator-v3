@@ -34,7 +34,9 @@
 .year-trigger-chevron { width: 18px; height: 18px; color: var(--text-3); transition: transform var(--dur-2) var(--ease-out); }
 .year-trigger.is-open .year-trigger-chevron { transform: rotate(180deg); }
 
-.year-popover { top: calc(100% + 8px); right: 0; left: 0; display: grid; gap: 16px; padding: 18px; }
+.year-popover { top: calc(100% + 8px); right: 0; left: 0; display: grid; gap: 16px; padding: 18px; animation: unfold-down var(--unfold) var(--ease-out) both; }
+/* 닫힘: 칩이 먼저 가라앉고(.is-closing .stagger) 이어서 판이 위로 접힌다. 여는 것보다 짧게. */
+.year-popover.is-closing { pointer-events: none; animation: fold-up 220ms var(--ease-out) 40ms both; }
 .year-group { display: grid; gap: 8px; }
 .year-group-label { color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
 .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
@@ -65,7 +67,7 @@
   transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .score-box:hover { border-color: var(--line-strong); }
-.score-box:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
+.score-box:focus-within { border-color: var(--tone, var(--accent)); background: var(--surface); box-shadow: var(--tone-ring, var(--ring)); }
 .score-box.is-invalid { border-color: var(--danger); }
 .score-box.is-invalid:focus-within { box-shadow: var(--ring-danger); }
 .score-label { flex: none; color: var(--text-2); font-size: var(--fs-16); font-weight: 600; }
@@ -77,7 +79,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-1);
+  color: var(--tone-ink, var(--text-1));
   font-size: var(--fs-input-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -99,6 +101,7 @@
   letter-spacing: -0.035em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  transition: color var(--dur-2) var(--ease-out);
 }
 .calc-total.is-empty { color: var(--gray-300); }
 .calc-total-mark { position: absolute; top: -2px; right: -16px; color: var(--text-4); font-size: var(--fs-24); font-weight: 600; letter-spacing: 0; }
@@ -106,6 +109,12 @@
 .calc-metrics { padding: 20px 0 0; border-top: 1px solid var(--line); text-align: center; }
 .calc-metrics .metric { justify-items: center; padding: 0 8px; }
 .calc-cta { margin-top: 24px; }
+/* 원래 계산기의 다음 단계 버튼: 떠오르지 않고, 누르면 1px 내려앉는다 */
+.calc-cta:hover:not(:disabled) { transform: none; box-shadow: none; }
+.calc-cta:active:not(:disabled) { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  .calc-cta:active:not(:disabled) { transform: none; }
+}
 .calc-note { display: grid; gap: 2px; margin-top: 12px; color: var(--text-4); font-size: var(--fs-12); text-align: center; }
 
 /* ── 실전 타이머 띠 ─────────────────────────────────────────────────── */
@@ -113,13 +122,54 @@
 .timer-card-title { color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
 .timer-card-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .timer-card-controls .select { width: auto; }
+/* 영역 선택: 고른 영역의 색 점을 칸 안 왼쪽에 */
+.select-dot { position: relative; display: inline-flex; }
+.select-dot::before {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--tone);
+  content: '';
+  pointer-events: none;
+}
+.select-dot .select { padding-left: 27px; }
 
 /* ── 학년도별 결과 표 ─────────────────────────────────────────────────── */
 .results-table { margin-top: 12px; }
-.results-table th.th-group { padding-bottom: 0; border-bottom: 0; text-align: center; }
+.results-table th.th-group { position: relative; padding-bottom: 2px; border-bottom: 0; color: var(--text-2); text-align: center; }
+/* 영역 묶음 머리: 두 열을 감싸는 2px 영역색 괄호 */
+.results-table th.th-group::after {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--tone);
+  content: '';
+}
 .results-table thead tr:first-child th[rowspan] { vertical-align: bottom; padding-bottom: 10px; }
 .results-table thead tr:nth-child(2) th { height: 30px; padding-top: 0; }
-.results-table .year-cell { color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+.results-table .year-cell { color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 결과 카드가 기준으로 삼은 학년도 */
+.ref-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--accent);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  vertical-align: 1px;
+}
 .results-table tr.is-hero { background: var(--accent-weak); }
 .results-table tr.is-hero:hover { background: var(--accent-weak-hover); }
 .results-table tr.is-hero .year-cell,
@@ -139,13 +189,19 @@
 .chart-placeholder { display: grid; place-items: center; height: 320px; color: var(--text-3); font-size: var(--fs-14); }
 
 /* ── 전체 환산표 ─────────────────────────────────────────────────────── */
-.conv-years { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+/* 학년도 칩은 언제나 한 줄: 넓으면 19칸이 폭을 똑같이 나눠 갖고, 좁으면 가로로 밀어 본다 */
+.conv-years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 16px; }
+.conv-years .chip { min-width: 0; padding: 0 4px; }
 .conv-years::-webkit-scrollbar { display: none; }
-.conv-years .chip { flex: none; }
+@media (max-width: 1079px) {
+  .conv-years { display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0 -24px 16px; padding: 0 24px 4px; }
+  .conv-years .chip { flex: none; padding: 0 12px; }
+}
 .conv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .conv-col { min-width: 0; }
-.conv-title { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
-.conv-title span { color: var(--text-4); font-size: var(--fs-13); font-weight: 500; }
+.conv-title { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; color: var(--text-1); font-size: var(--fs-15); font-weight: 700; }
+.conv-title .dot-label { align-self: center; }
+.conv-count { color: var(--text-4); font-size: var(--fs-13); font-weight: 500; }
 .conv-scroll { max-height: 440px; overflow-y: auto; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line); }
 .conv-table th { position: sticky; z-index: 1; top: 0; background: var(--surface); }
 .conv-table td { height: 38px; }
@@ -153,8 +209,9 @@
 .conv-table td:first-child { padding-left: 16px; }
 .conv-table th:last-child,
 .conv-table td:last-child { padding-right: 16px; }
-.conv-table tr.is-hit { background: var(--accent-weak); }
-.conv-table tr.is-hit td { color: var(--accent); font-weight: 700; }
+.conv-table tr.is-hit { background: var(--tone-weak, var(--accent-weak)); }
+.conv-table tr.is-hit:hover { background: var(--tone-weak-hover, var(--accent-weak-hover)); }
+.conv-table tr.is-hit td { color: var(--tone-ink, var(--accent)); font-weight: 700; }
 .conv-note { margin-top: 12px; color: var(--text-4); font-size: var(--fs-12); }
 
 @media (max-width: 899px) {
@@ -180,7 +237,9 @@
   .calc-cta { margin-top: 20px; }
   .timer-card { padding: 14px 16px; }
   .timer-card-controls { width: 100%; margin-left: 0; }
-  .timer-card-controls .select { flex: 1 1 0; }
+  .timer-card-controls .select,
+  .timer-card-controls .select-dot { flex: 1 1 0; min-width: 0; }
+  .select-dot .select { width: 100%; }
   .conv-grid { grid-template-columns: 1fr; }
   .conv-years { flex-wrap: nowrap; margin: 0 -20px 14px; padding: 0 20px 4px; overflow-x: auto; scrollbar-width: none; }
   .chart-wrap,

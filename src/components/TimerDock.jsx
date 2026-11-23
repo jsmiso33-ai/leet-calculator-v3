@@ -43,6 +43,7 @@ export default function TimerDock({ onOpenLog }) {
   const finished = timer.status === 'finished';
   const paused = timer.status === 'paused';
   const subject = timer.subject || '실전';
+  const tone = subject === '언어이해' ? 'eon' : subject === '추리논증' ? 'chu' : null;
   const label = finished ? '타이머 종료' : `${timer.year}학년도 ${subject}${paused ? ' · 일시정지' : ''}`;
   const time = formatTimer(elapsedSeconds);
 
@@ -61,7 +62,7 @@ export default function TimerDock({ onOpenLog }) {
           <button type="button" className="btn btn-ghost btn-icon timer-focus-min" aria-label="작게 보기" onClick={() => setExpanded(false)}>
             <Minimize2 aria-hidden="true" />
           </button>
-          <p className="timer-focus-label">{finished ? `${timer.year}학년도 ${subject} · 타이머 종료` : label}</p>
+          <p className={'timer-focus-label' + (tone ? ` dot-label tone-${tone}` : '')}>{finished ? `${timer.year}학년도 ${subject} · 타이머 종료` : label}</p>
           <p className="timer-focus-time" aria-live="off">{time}</p>
           {finished && <p className="sr-only" aria-live="polite">타이머가 종료되었습니다. 사용 시간 {time}</p>}
           <div className="timer-focus-actions">

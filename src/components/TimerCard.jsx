@@ -22,9 +22,11 @@ export default function TimerCard() {
           {YEARS.map((value) => <option key={value} value={value}>{value}학년도</option>)}
         </select>
         <label className="sr-only" htmlFor="timer-subject">영역</label>
-        <select id="timer-subject" className="select select-sm" value={subject} onChange={(e) => setSubject(e.target.value)}>
-          {SUBJECTS.map((value) => <option key={value} value={value}>{value}</option>)}
-        </select>
+        <span className={`select-dot tone-${subject === '언어이해' ? 'eon' : 'chu'}`}>
+          <select id="timer-subject" className="select select-sm" value={subject} onChange={(e) => setSubject(e.target.value)}>
+            {SUBJECTS.map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </span>
         <button type="button" className="btn btn-weak btn-sm" onClick={() => start({ year, subject })}>
           <Play aria-hidden="true" />시작
         </button>

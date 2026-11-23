@@ -76,10 +76,11 @@ export default function LogChart({ rows }) {
               fontFamily: 'var(--font-sans)',
               fontVariantNumeric: 'tabular-nums',
             }}
+            // 합계는 점 없이 머리 값으로, 영역은 영역색 점으로(빈 color면 선 위 점은 선 색을 쓴다)
             rows={(point) => [
-              { color: 'var(--chart-line-primary)', label: '합계', value: point.total.toFixed(1) },
-              ...(point.eon != null ? [{ color: 'var(--chart-2)', label: '언어이해', value: point.eon.toFixed(1) }] : []),
-              ...(point.chu != null ? [{ color: 'var(--chart-3)', label: '추리논증', value: point.chu.toFixed(1) }] : []),
+              { color: '', label: '합계', value: point.total.toFixed(1) },
+              ...(point.eon != null ? [{ color: 'var(--accent)', label: '언어이해', value: point.eon.toFixed(1) }] : []),
+              ...(point.chu != null ? [{ color: 'var(--accent-2)', label: '추리논증', value: point.chu.toFixed(1) }] : []),
               ...(point.memo ? [{ color: 'transparent', label: '메모', value: point.memo }] : []),
             ]}
           />

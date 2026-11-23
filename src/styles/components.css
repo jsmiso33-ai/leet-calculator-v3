@@ -29,7 +29,11 @@
 
 .btn-primary { background: var(--accent); color: var(--text-on-accent); }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: var(--text-on-accent); }
-.btn-primary:active:not(:disabled) { background: var(--accent-press); }
+/* 원래 사이트처럼: 올리면 1px 떠오르며 감청 그림자, 누르면 제자리로(손가락 입력에서는 떠오름이 남지 않게 마우스만) */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-btn-lift); }
+}
+.btn-primary:active:not(:disabled) { background: var(--accent-press); transform: translateY(0); box-shadow: none; }
 
 .btn-weak { background: var(--accent-weak); color: var(--accent); }
 .btn-weak:hover:not(:disabled) { background: var(--accent-weak-hover); color: var(--accent-hover); }
@@ -97,7 +101,7 @@
 .textarea:hover { border-color: var(--line-strong); }
 .input:focus,
 .select:focus,
-.textarea:focus { border-color: var(--accent); background: var(--surface); box-shadow: var(--ring); }
+.textarea:focus { border-color: var(--tone, var(--accent)); background: var(--surface); box-shadow: var(--tone-ring, var(--ring)); }
 .input[aria-invalid="true"],
 .textarea[aria-invalid="true"] { border-color: var(--danger); }
 .input[aria-invalid="true"]:focus { box-shadow: var(--ring-danger); }
@@ -200,6 +204,47 @@
 .badge-pending { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-3); }
 .badge-danger { background: var(--danger-weak); color: var(--danger); }
 .badge-outline { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-3); }
+
+/* ── Tones ─────────────────────────────────────────────────────────────
+   두 영역은 언제나 같은 색으로 다닌다: 언어이해 = 감청, 추리논증 = 청록.
+   .tone-* 아래에서는 --tone(점·선·막대·포커스 테두리), --tone-ink(글자),
+   --tone-weak(옅은 바탕), --tone-ring(포커스 링)을 쓴다. 지원권 넷과
+   두 영역이 섞인 값(tone-mixed)도 같은 방식으로 점·막대 색을 받는다. */
+.tone-eon {
+  --tone: var(--accent);
+  --tone-ink: var(--accent);
+  --tone-weak: var(--accent-weak);
+  --tone-weak-hover: var(--accent-weak-hover);
+  --tone-ring: var(--ring);
+}
+.tone-chu {
+  --tone: var(--accent-2);
+  --tone-ink: var(--accent-2-ink);
+  --tone-weak: var(--accent-2-weak);
+  --tone-weak-hover: var(--accent-2-weak-hover);
+  --tone-ring: 0 0 0 3px rgb(var(--accent-2-rgb) / 0.22);
+}
+.tone-mixed { --tone: var(--gray-500); --tone-ink: var(--text-1); }
+/* 영역 입력칸: 직접 써 넣는 숫자는 그 영역의 펜 색으로(계산된 값은 먹색 그대로) */
+.tone-eon :is(.input, .textarea),
+.tone-chu :is(.input, .textarea) { color: var(--tone-ink); }
+.tone-safe { --tone: var(--success); }
+.tone-match { --tone: var(--accent); }
+.tone-reach { --tone: var(--warning); }
+.tone-hard { --tone: var(--neutral); }
+
+/* 색 점 + 이름: 영역 표지이자 범례. 점은 글자 크기를 따르고 한글 높이의 가운데에 앉는다. */
+.dot-label { white-space: nowrap; }
+.dot-label::before {
+  display: inline-block;
+  width: max(6px, 0.5em);
+  height: max(6px, 0.5em);
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--tone, var(--gray-400));
+  vertical-align: 0.1em;
+  content: '';
+}
 
 /* ── Surfaces ─────────────────────────────────────────────────────────── */
 .card { min-width: 0; border-radius: var(--r-lg); background: var(--surface); }
@@ -330,7 +375,23 @@
 .disclosure-chevron { width: 18px; height: 18px; color: var(--text-3); transition: transform var(--dur-2) var(--ease-out); }
 .disclosure[open] > summary .disclosure-chevron { transform: rotate(180deg); }
 .disclosure[open] > summary { border-radius: var(--r-lg) var(--r-lg) 0 0; }
-.disclosure-body { padding: 4px 24px 24px; animation: rise-in var(--dur-3) var(--ease-out); }
+.disclosure.is-closing > summary .disclosure-chevron { transform: none; }
+.disclosure-body { padding: 4px 24px 24px; }
+
+/* ── 펼침 판 (전체 환산표·학교 선택) ───────────────────────────────────
+   원래 사이트의 discExpand/discCollapse: 제자리에서 펼쳐지며 아래 내용을 밀고,
+   안의 칩(.stagger, --i 순번)은 16ms 간격으로 떠오른다. 닫을 때는 칩이 먼저
+   가라앉고 이어서 판이 접힌다(여는 것보다 짧게). 열림·닫힘은 useAnimatedDisclosure. */
+.disclosure-panel { display: grid; grid-template-rows: 1fr; animation: panel-expand var(--unfold) var(--ease-out) both; }
+.disclosure-panel-inner { min-height: 0; overflow: hidden; }
+.disclosure-panel.is-closing,
+.is-closing > .disclosure-panel { pointer-events: none; animation: panel-collapse 220ms var(--ease-out) 40ms both; }
+.stagger {
+  /* backwards: 끝난 뒤 transform을 붙잡지 않아 hover·눌림이 그대로 동작한다 */
+  animation: chip-in 240ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step) + var(--stagger-base));
+}
+.is-closing .stagger { animation: chip-out 140ms ease-in both; animation-delay: 0ms; }
 
 /* ── Popover ──────────────────────────────────────────────────────────── */
 .popover {
@@ -352,7 +413,7 @@
   z-index: 70;
   inset: 0;
   background: var(--scrim);
-  animation: fade-in var(--dur-2) var(--ease-out);
+  animation: fade-in 180ms ease-out;
 }
 .dialog {
   position: fixed;
@@ -370,7 +431,7 @@
   background: var(--surface);
   box-shadow: var(--shadow-float);
   transform: translate(-50%, -50%);
-  animation: dialog-in var(--dur-3) var(--ease-out);
+  animation: dialog-in 260ms var(--ease-dialog);
 }
 .dialog:focus-visible { outline: none; }
 .dialog-head { display: grid; gap: 6px; padding-right: 36px; }
@@ -404,7 +465,7 @@
     padding: 24px 20px calc(20px + var(--bottom-safe));
     border-radius: var(--r-xl) var(--r-xl) 0 0;
     transform: none;
-    animation: sheet-up var(--dur-3) var(--ease-out);
+    animation: sheet-up var(--dur-3) var(--ease-out-soft);
   }
   .dialog-close { top: 12px; right: 12px; }
   .dialog-foot { display: grid; grid-template-columns: 1fr 1fr; }
@@ -437,7 +498,7 @@
   line-height: 1.45;
   box-shadow: var(--shadow-float);
   pointer-events: auto;
-  animation: rise-in var(--dur-2) var(--ease-out);
+  animation: toast-in var(--dur-3) var(--ease-out-soft);
 }
 .toast::before {
   flex: none;
@@ -450,7 +511,7 @@
 .toast.success::before { background: var(--on-dark-success); }
 .toast.error::before { background: var(--on-dark-danger); }
 .toast.warning::before { background: var(--on-dark-warning); }
-.toast.dismissing { animation: fade-in var(--dur-2) var(--ease-out) reverse forwards; }
+.toast.dismissing { animation: toast-out var(--dur-1) var(--ease-out) forwards; }
 .toast-action {
   flex: none;
   margin-left: 4px;
@@ -471,7 +532,7 @@
   place-items: center;
   padding: 16px;
   background: var(--scrim);
-  animation: fade-in var(--dur-2) var(--ease-out);
+  animation: fade-in var(--dur-1) var(--ease-out);
 }
 .confirm-modal {
   width: min(400px, 100%);
@@ -479,7 +540,7 @@
   border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: var(--shadow-float);
-  animation: pop-in var(--dur-2) var(--ease-out);
+  animation: confirm-in var(--dur-3) var(--ease-out-soft);
 }
 .confirm-title { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; letter-spacing: -0.01em; }
 .confirm-message { margin-top: 8px; color: var(--text-2); font-size: var(--fs-15); line-height: 1.55; }
@@ -534,12 +595,13 @@
   .chip { min-height: 40px; }
 }
 
+/* 모션 감소: 떠오름·눌림 같은 이동은 없애고(색·그림자 변화는 남는다), 차례 등장은 한꺼번에.
+   등장·퇴장 키프레임은 base.css에서 페이드로 다시 정의된다. */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active:not(:disabled) { transform: none; }
-  .popover,
-  .confirm-modal,
-  .toast,
-  .disclosure-body { animation-name: fade-in; }
-  .dialog { animation-name: fade-in; }
+  .btn:active:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .btn-primary:active:not(:disabled) { transform: none; }
+  .stagger,
+  .is-closing .stagger { animation-delay: 0ms; }
   .skeleton { animation: none; }
 }

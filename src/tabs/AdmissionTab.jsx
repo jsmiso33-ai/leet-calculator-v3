@@ -8,10 +8,12 @@ import { toast } from '../lib/ui.js';
 import { track } from '../lib/analytics.js';
 import PageHeader from '../components/PageHeader.jsx';
 import { SchoolFilterButton, SchoolFilterPanel } from '../components/SchoolFilter.jsx';
+import { useAnimatedToggle } from '../lib/useAnimatedDisclosure.js';
 import '../styles/schools.css';
 import '../styles/admission.css';
 
 const GRADE_LABEL = { all: '전체', safe: '안정', match: '적정', reach: '도전', hard: '위험' };
+const GRADES = ['safe', 'match', 'reach', 'hard'];
 const SORT_LABEL = {
   grade: '지원권 순',
   'leet-cut': 'LEET 표점합 높은 순',
@@ -34,7 +36,7 @@ export default function AdmissionTab() {
   const [gradeFilter, setGradeFilter] = useState('all');
   const [selectedSchools, setSelectedSchools] = useState(null);
   const [compareSchools, setCompareSchools] = useState([]);
-  const [filterOpen, setFilterOpen] = useState(false);
+  const filter = useAnimatedToggle();
 
   const leetSum = (input.eonStd !== null && input.chuStd !== null) ? input.eonStd + input.chuStd : null;
   const gpaPct = input.gpaPct;
@@ -111,14 +113,12 @@ export default function AdmissionTab() {
             <select id="adm-sort" className="select select-sm adm-sort" value={model.sortKey} onChange={(e) => setSort(e.target.value)}>
               {Object.entries(SORT_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
-            <SchoolFilterButton open={filterOpen} onClick={() => setFilterOpen((v) => !v)} countText={filterCount} controls="adm-filter" />
+            <SchoolFilterButton open={filter.expanded} onClick={filter.toggle} countText={filterCount} controls="adm-filter" />
           </div>
         </div>
 
-        {filterOpen && (
-          <div className="adm-filter-wrap">
-            <SchoolFilterPanel id="adm-filter" groups={model.filterGroups} onToggle={toggleSchool} onQuick={quickSelect} />
-          </div>
+        {filter.open && (
+          <SchoolFilterPanel id="adm-filter" frame="inline" groups={model.filterGroups} onToggle={toggleSchool} onQuick={quickSelect} closing={filter.closing} />
         )}
 
         {rows.length === 0 ? (
@@ -204,9 +204,20 @@ function Verdict({ model, onGoSchools }) {
         <div className="metric">
           <dt className="metric-label">지원권 분포{model.totalGraded > 0 ? ` · ${model.totalGraded}개교` : ''}</dt>
           <dd className="adm-distrib">
-            {model.totalGraded > 0
-              ? ['safe', 'match', 'reach', 'hard'].map((g) => <GradeBadge key={g} grade={g} label={`${GRADE_LABEL[g]} ${model.gradeCounts[g] || 0}`} />)
-              : <span className="metric-value is-empty">{model.leetSum === null ? 'LEET 입력 필요' : '데이터 없음'}</span>}
+            {model.totalGraded > 0 ? (
+              <>
+                <span className="adm-distrib-bar" aria-hidden="true">
+                  {GRADES.filter((g) => model.gradeCounts[g] > 0).map((g) => (
+                    <span key={g} className={`tone-${g}`} style={{ flexGrow: model.gradeCounts[g] }} />
+                  ))}
+                </span>
+                <span className="adm-distrib-legend">
+                  {GRADES.map((g) => (
+                    <span key={g} className={`dot-label tone-${g}`}>{GRADE_LABEL[g]} <strong>{model.gradeCounts[g] || 0}</strong></span>
+                  ))}
+                </span>
+              </>
+            ) : <span className="metric-value is-empty">{model.leetSum === null ? 'LEET 입력 필요' : '데이터 없음'}</span>}
           </dd>
         </div>
       </dl>
@@ -250,7 +261,7 @@ function ComparePanel({ model, onClear }) {
               <tr>
                 <th scope="col"><span className="sr-only">항목</span></th>
                 {slots.map((row, i) => (row
-                  ? <th key={row.name} scope="col" className="adm-compare-school">{row.name}</th>
+                  ? <th key={row.name} scope="col" className="adm-compare-school adm-compare-cell">{row.name}</th>
                   : <th key={`empty-${i}`} scope="col" className="adm-compare-empty">빈 자리</th>))}
               </tr>
             </thead>
@@ -259,7 +270,7 @@ function ComparePanel({ model, onClear }) {
                 <tr key={label}>
                   <th scope="row" className="muted">{label}</th>
                   {slots.map((row, i) => (row
-                    ? <td key={row.name} className="num-left">{get(row, model)}</td>
+                    ? <td key={row.name} className="num-left adm-compare-cell">{get(row, model)}</td>
                     : <td key={`empty-${i}`} className="adm-compare-blank"><span className="dash">—</span></td>))}
                 </tr>
               ))}

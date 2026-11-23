@@ -139,12 +139,12 @@ export default function LogTab() {
                 <input id="log-date" className="input" type="date" value={logDate} aria-invalid={!!dateError} onChange={(e) => { setLogDate(e.target.value); setDateError(''); }} />
                 {dateError && <p className="field-error" role="alert">{dateError}</p>}
               </div>
-              <div className="field">
-                <label className="field-label" htmlFor="log-eon">언어이해 원점수 <span className="muted">/ {d ? d.items_eon : 30}</span></label>
+              <div className="field tone-eon">
+                <label className="field-label" htmlFor="log-eon"><span className="dot-label">언어이해</span> 원점수 <span className="muted">/ {d ? d.items_eon : 30}</span></label>
                 <input id="log-eon" className="input log-num" type="number" inputMode="numeric" pattern="[0-9]*" min="0" max={d ? d.items_eon : 40} step="1" value={logEon} onChange={(e) => setLogEon(e.target.value)} />
               </div>
-              <div className="field">
-                <label className="field-label" htmlFor="log-chu">추리논증 원점수 <span className="muted">/ {d ? d.items_chu : 40}</span></label>
+              <div className="field tone-chu">
+                <label className="field-label" htmlFor="log-chu"><span className="dot-label">추리논증</span> 원점수 <span className="muted">/ {d ? d.items_chu : 40}</span></label>
                 <input id="log-chu" className="input log-num" type="number" inputMode="numeric" pattern="[0-9]*" min="0" max={d ? d.items_chu : 40} step="1" value={logChu} onChange={(e) => setLogChu(e.target.value)} />
               </div>
               <div className="field log-memo">
@@ -155,8 +155,8 @@ export default function LogTab() {
 
             <div className="log-form-foot">
               <dl className={'log-preview' + (showPreview ? '' : ' is-empty')} id="logPreview" aria-live="polite">
-                <div><dt>언어이해</dt><dd>{prevEonR ? prevEonR.std.toFixed(1) : '—'}</dd></div>
-                <div><dt>추리논증</dt><dd>{prevChuR ? prevChuR.std.toFixed(1) : '—'}</dd></div>
+                <div><dt className="dot-label tone-eon">언어이해</dt><dd>{prevEonR ? prevEonR.std.toFixed(1) : '—'}</dd></div>
+                <div><dt className="dot-label tone-chu">추리논증</dt><dd>{prevChuR ? prevChuR.std.toFixed(1) : '—'}</dd></div>
                 <div className="is-total"><dt>합계</dt><dd>{prevTotal !== null ? prevTotal.toFixed(1) : '—'}</dd></div>
               </dl>
               <button className="btn btn-primary" type="submit" disabled={adding} aria-busy={adding}>{adding ? '저장 중…' : '기록 추가'}</button>
@@ -210,13 +210,15 @@ export default function LogTab() {
             {sortedDesc.map((e) => {
               const eonText = e.eon !== null && e.eon !== undefined ? `언어 ${e.eon} → ${e.eonStd !== null ? e.eonStd.toFixed(1) : '—'}` : '';
               const chuText = e.chu !== null && e.chu !== undefined ? `추리 ${e.chu} → ${e.chuStd !== null ? e.chuStd.toFixed(1) : '—'}` : '';
-              const detailParts = [eonText, chuText].filter(Boolean).join(' · ');
               return (
                 <li key={e.id} className="log-row">
                   <span className="log-date">{e.date.replace(/-/g, '.')}</span>
                   <div className="log-info">
                     <strong>{e.year}학년도 기출</strong>
-                    <span className="log-detail">{detailParts}</span>
+                    <span className="log-detail">
+                      {eonText && <span className="dot-label tone-eon">{eonText}</span>}
+                      {chuText && <span className="dot-label tone-chu">{chuText}</span>}
+                    </span>
                     {e.memo && <span className="log-memo-text">{e.memo}</span>}
                   </div>
                   <div className="log-total">

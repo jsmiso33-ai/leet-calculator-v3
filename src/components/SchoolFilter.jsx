@@ -1,4 +1,5 @@
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import DisclosurePanel from './DisclosurePanel.jsx';
 
 const QUICK = [
   ['all', '전체'],
@@ -21,21 +22,27 @@ export function SchoolFilterButton({ open, onClick, countText, controls }) {
 }
 
 // 권역별 학교 칩 + 빠른 선택. groups: [{ name, schools: [{ name, selected }] }]
-export function SchoolFilterPanel({ id, groups, onToggle, onQuick }) {
-  return (
-    <div className="card filter-panel" id={id}>
+// animated: 원래 사이트처럼 판이 제자리에서 펼쳐지고 칩이 차례로 떠오른다(입시결과).
+//   끄면 리디자인의 조용한 등장 — 카드가 6px 떠오르며 나타나고 닫으면 바로 사라진다(학교별 환산).
+// frame: 'card'(목록 위에 따로 놓이는 카드) | 'inline'(입시결과 카드 안, 위쪽 구분선)
+export function SchoolFilterPanel({ id, groups, onToggle, onQuick, closing, frame = 'card', animated = true }) {
+  let order = 0;
+  const stagger = animated ? ' stagger' : '';
+  const next = () => (animated ? { '--i': order++ } : undefined);
+  const panel = (
+    <div className={'filter-panel' + (frame === 'card' ? ' card' : '') + (animated ? '' : ' is-plain')} id={id}>
       <div className="filter-quick">
         {QUICK.map(([key, label]) => (
-          <button key={key} type="button" className="link-btn" onClick={() => onQuick(key)}>{label}</button>
+          <button key={key} type="button" className={'link-btn' + stagger} style={next()} onClick={() => onQuick(key)}>{label}</button>
         ))}
       </div>
       <div className="filter-groups">
         {groups.map((g) => (
           <div key={g.name} className="filter-group" role="group" aria-label={g.name}>
-            <p className="filter-group-label">{g.name}</p>
+            <p className={'filter-group-label' + stagger} style={next()}>{g.name}</p>
             <div className="chip-row">
               {g.schools.map((s) => (
-                <button key={s.name} type="button" className="chip" aria-pressed={s.selected} onClick={() => onToggle(s.name)}>
+                <button key={s.name} type="button" className={'chip' + stagger} style={next()} aria-pressed={s.selected} onClick={() => onToggle(s.name)}>
                   {s.name}
                 </button>
               ))}
@@ -44,5 +51,12 @@ export function SchoolFilterPanel({ id, groups, onToggle, onQuick }) {
         ))}
       </div>
     </div>
+  );
+  const body = frame === 'inline' ? <div className="adm-filter-wrap">{panel}</div> : panel;
+  if (!animated) return body;
+  return (
+    <DisclosurePanel closing={closing} className={'filter-disclosure' + (frame === 'inline' ? ' is-inline' : '')}>
+      {body}
+    </DisclosurePanel>
   );
 }

@@ -10,6 +10,8 @@ import { FIRST_YEAR, LATEST_YEAR } from '../../data/site.js';
 import PageHeader from '../components/PageHeader.jsx';
 import YearPicker from '../components/YearPicker.jsx';
 import TimerCard from '../components/TimerCard.jsx';
+import DisclosurePanel from '../components/DisclosurePanel.jsx';
+import { useAnimatedDisclosure } from '../lib/useAnimatedDisclosure.js';
 
 const TrendChart = lazy(() => import('../components/TrendChart.jsx'));
 
@@ -44,8 +46,9 @@ const prefersReducedMotion = () =>
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
 
-// 숫자 카운트업: target이 바뀌면 이전 값에서 부드럽게 바뀐다. null이면 애니메이션 없이 null.
-function useCountUp(target, duration = 220) {
+// 숫자 카운트업: target이 바뀌면 이전 값에서 부드럽게 바뀐다(원래 사이트와 같은 480ms easeOutCubic).
+// null이면 애니메이션 없이 null.
+function useCountUp(target, duration = 480) {
   const [display, setDisplay] = useState(target);
   const fromRef = useRef(target ?? 0);
   const rafRef = useRef(0);
@@ -189,11 +192,11 @@ export default function CalcTab() {
 
           <dl className="metrics calc-metrics">
             <div className="metric">
-              <dt className="metric-label">언어이해</dt>
+              <dt className="metric-label"><span className="dot-label tone-eon">언어이해</span></dt>
               <dd className={'metric-value' + (eonShown == null ? ' is-empty' : '')}>{fmt(eonShown)}{eonShown != null && heroResult.eon.estimated && <span className="est">*</span>}</dd>
             </div>
             <div className="metric">
-              <dt className="metric-label">추리논증</dt>
+              <dt className="metric-label"><span className="dot-label tone-chu">추리논증</span></dt>
               <dd className={'metric-value' + (chuShown == null ? ' is-empty' : '')}>{fmt(chuShown)}{chuShown != null && heroResult.chu.estimated && <span className="est">*</span>}</dd>
             </div>
             <div className="metric">
@@ -240,9 +243,9 @@ export default function CalcTab() {
 
 function ScoreField({ id, label, max, value, onChange, error }) {
   return (
-    <div className="score-field">
+    <div className={`score-field tone-${id}`}>
       <label className={'score-box' + (error ? ' is-invalid' : '')} htmlFor={`raw-${id}`}>
-        <span className="score-label">{label}</span>
+        <span className="score-label dot-label">{label}</span>
         <input
           id={`raw-${id}`}
           type="text"
@@ -303,14 +306,14 @@ function ResultsCard({ results, eonRaw, chuRaw, heroYear, hasYears }) {
       const hero = r.year === heroYear;
       out.push(compact ? (
         <tr key={r.year} className={hero ? 'is-hero' : undefined}>
-          <th scope="row" className="year-cell">{r.year}</th>
+          <th scope="row" className="year-cell">{r.year}{hero && <span className="ref-tag">기준</span>}</th>
           <td className="num">{stdCell(r.eon)}<span className="sub">{pctText(r.eon)}</span></td>
           <td className="num">{stdCell(r.chu)}<span className="sub">{pctText(r.chu)}</span></td>
           <td className="num strong">{r.total == null ? <span className="dash">—</span> : <>{r.total.toFixed(1)}{r.totalEst && <span className="est">*</span>}</>}<span className="sub">{r.combined == null ? '—' : `${r.combined.toFixed(1)}%`}</span></td>
         </tr>
       ) : (
         <tr key={r.year} className={hero ? 'is-hero' : undefined}>
-          <th scope="row" className="year-cell">{r.year}</th>
+          <th scope="row" className="year-cell">{r.year}{hero && <span className="ref-tag">기준</span>}</th>
           <td className="num">{stdCell(r.eon)}</td>
           <td className="num muted">{pctText(r.eon)}</td>
           <td className="num">{stdCell(r.chu)}</td>
@@ -338,8 +341,8 @@ function ResultsCard({ results, eonRaw, chuRaw, heroYear, hasYears }) {
               <thead>
                 <tr>
                   <th rowSpan={2} scope="col">학년도</th>
-                  <th colSpan={2} scope="colgroup" className="th-group">언어이해</th>
-                  <th colSpan={2} scope="colgroup" className="th-group">추리논증</th>
+                  <th colSpan={2} scope="colgroup" className="th-group tone-eon">언어이해</th>
+                  <th colSpan={2} scope="colgroup" className="th-group tone-chu">추리논증</th>
                   <th rowSpan={2} scope="col" className="num">합계</th>
                   <th rowSpan={2} scope="col" className="num">추정 백분위</th>
                 </tr>
@@ -357,8 +360,8 @@ function ResultsCard({ results, eonRaw, chuRaw, heroYear, hasYears }) {
             <thead>
               <tr>
                 <th scope="col">학년도</th>
-                <th scope="col" className="num">언어이해</th>
-                <th scope="col" className="num">추리논증</th>
+                <th scope="col" className="num"><span className="dot-label tone-eon">언어이해</span></th>
+                <th scope="col" className="num"><span className="dot-label tone-chu">추리논증</span></th>
                 <th scope="col" className="num">합계</th>
               </tr>
             </thead>
@@ -375,9 +378,11 @@ function ResultsCard({ results, eonRaw, chuRaw, heroYear, hasYears }) {
   );
 }
 
-// 전체 환산표: 접힌 채로 두었다가 열 때만 표를 그린다(학년도당 70행)
+// 전체 환산표: 접힌 채로 두었다가 열 때만 표를 그린다(학년도당 70행).
+// 원래 사이트처럼 판이 제자리에서 펼쳐지고 학년도 칩·표가 차례로 떠오르며, 닫을 때는 거꾸로.
 function ConversionTables({ eonRaw, chuRaw }) {
-  const [open, setOpen] = useState(false);
+  const disclosure = useAnimatedDisclosure();
+  const open = disclosure.open;
   const [year, setYear] = useState(LATEST_YEAR);
   const bodyRef = useRef(null);
   const detail = LEET[year];
@@ -400,8 +405,8 @@ function ConversionTables({ eonRaw, chuRaw }) {
     const name = subject === 'eon' ? '언어이해' : '추리논증';
     const keys = Object.keys(table).map(Number).sort((a, b) => b - a);
     return (
-      <div className="conv-col" key={subject}>
-        <p className="conv-title">{name}<span>{items}문항</span></p>
+      <div className={`conv-col tone-${subject}`} key={subject}>
+        <p className="conv-title"><span className="dot-label">{name}</span><span className="conv-count">{items}문항</span></p>
         <div className="conv-scroll">
           <table className="table conv-table">
             <thead>
@@ -427,32 +432,37 @@ function ConversionTables({ eonRaw, chuRaw }) {
     );
   };
 
+  const years = [...ALL_YEARS].reverse();
   return (
-    <details className="card disclosure" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>
+    <details className={'card disclosure' + (disclosure.closing ? ' is-closing' : '')} open={open}>
+      <summary onClick={disclosure.onSummaryClick}>
         <span className="card-title">전체 환산표</span>
         <span className="card-meta">학년도별 원점수 → 표준점수·백분위</span>
         <ChevronDown className="disclosure-chevron" aria-hidden="true" />
       </summary>
       {open && (
-        <div className="disclosure-body" ref={bodyRef}>
-          <div className="conv-years" role="group" aria-label="환산표 학년도">
-            {[...ALL_YEARS].reverse().map((y) => (
-              <button key={y} type="button" className="chip" aria-pressed={year === y} onClick={() => setYear(y)}>{y}</button>
-            ))}
-          </div>
-          {detail.isFullyEstimated ? (
-            <p className="empty">
-              {year}학년도는 공식 환산표가 아직 정리되지 않았습니다. 법률저널 발표 데이터(언어 평균 {detail.eon_mean}·만점 표점 {detail.eon_top} / 추리 평균 {detail.chu_mean}·만점 표점 {detail.chu_top})로 추정 계산만 합니다.
-            </p>
-          ) : (
-            <div className="conv-grid">
-              {renderTable('eon')}
-              {renderTable('chu')}
+        <DisclosurePanel>
+          <div className="disclosure-body" ref={bodyRef}>
+            <div className="conv-years" role="group" aria-label="환산표 학년도">
+              {years.map((y, i) => (
+                <button key={y} type="button" className="chip stagger" style={{ '--i': i }} aria-pressed={year === y} onClick={() => setYear(y)}>{y}</button>
+              ))}
             </div>
-          )}
-          <p className="conv-note">* 표 범위 밖이라 평균·표준편차로 보정한 값{(eonRaw !== null || chuRaw !== null) ? ' · 강조한 행은 내 원점수' : ''}</p>
-        </div>
+            <div className="stagger" style={{ '--i': years.length }}>
+              {detail.isFullyEstimated ? (
+                <p className="empty">
+                  {year}학년도는 공식 환산표가 아직 정리되지 않았습니다. 법률저널 발표 데이터(언어 평균 {detail.eon_mean}·만점 표점 {detail.eon_top} / 추리 평균 {detail.chu_mean}·만점 표점 {detail.chu_top})로 추정 계산만 합니다.
+                </p>
+              ) : (
+                <div className="conv-grid">
+                  {renderTable('eon')}
+                  {renderTable('chu')}
+                </div>
+              )}
+              <p className="conv-note">* 표 범위 밖이라 평균·표준편차로 보정한 값{(eonRaw !== null || chuRaw !== null) ? ' · 강조한 행은 내 원점수' : ''}</p>
+            </div>
+          </div>
+        </DisclosurePanel>
       )}
     </details>
   );

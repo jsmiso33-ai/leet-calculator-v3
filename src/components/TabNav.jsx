@@ -75,10 +75,12 @@ export function TopTabs({ tabs, activeTab, onSelect }) {
   );
 }
 
-// 휴대폰 하단 탭 바 — 엄지가 닿는 곳에서 네 도구를 오간다
+// 휴대폰 하단 탭 바 — 엄지가 닿는 곳에서 네 도구를 오간다. 현재 칸 위의 램프가 미끄러져 옮겨 간다.
 export function BottomNav({ tabs, activeTab, onSelect }) {
+  const activeIndex = tabs.findIndex((t) => t.id === activeTab);
   return (
     <nav className="bottom-nav" aria-label="메뉴" style={{ '--n': tabs.length }}>
+      {activeIndex >= 0 && <span className="bottom-nav-indicator" aria-hidden="true" style={{ '--i': activeIndex }} />}
       {tabs.map((t) => {
         const Icon = ICONS[t.id] || Calculator;
         const active = t.id === activeTab;
