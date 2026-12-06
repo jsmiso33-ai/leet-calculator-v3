@@ -449,7 +449,7 @@ function ScoreRow({ area, tone, value, denom, pf }) {
       <span className="sc-val">
         {pf ? <span className="sc-pf">P/F</span>
           : value === null || value === undefined ? <span className="dash">—</span>
-            : <>{value.toFixed(1)}<span className="denom"> / {denom}</span></>}
+            : <>{value.toFixed(2)}<span className="denom"> / {denom}</span></>}
       </span>
     </div>
   );
@@ -480,7 +480,7 @@ function SchoolCard({ s, c, isFavorite, onToggleFavorite }) {
       <div className="sc-total">
         <span className="sc-total-label">정량 환산점수</span>
         {c.total !== null
-          ? <span className="sc-total-val">{c.total.toFixed(1)}<span className="denom"> / {c.totalDenom}</span></span>
+          ? <span className="sc-total-val">{c.total.toFixed(2)}<span className="denom"> / {c.totalDenom}</span></span>
           : <span className="sc-total-missing">{missingParts.length ? `${missingParts.join('·')} 입력 필요` : '점수 입력 필요'}</span>}
       </div>
       <div className="sc-rows">
