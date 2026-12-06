@@ -9,18 +9,21 @@ const ADM_GRADE_LONG_LABEL = { safe: '안정권', match: '적정권', reach: '�
 export function stripHtml(value) {
   return String(value ?? '').replace(/<[^>]*>/g, '');
 }
-export function formatAdmSignedDiff(value) {
+// 자체 환산점수 학교는 소수점 둘째 자리, 표점합 학교는 첫째 자리로 보여준다
+const admDigits = (converted) => (converted ? 2 : 1);
+export function formatAdmSignedDiff(value, digits = 1) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
-  if (value > 0.05) return `+${value.toFixed(1)}`;
-  if (value < -0.05) return `-${Math.abs(value).toFixed(1)}`;
-  return '±0.0';
+  const eps = 0.5 / 10 ** digits;
+  if (value > eps) return `+${value.toFixed(digits)}`;
+  if (value < -eps) return `-${Math.abs(value).toFixed(digits)}`;
+  return `±${(0).toFixed(digits)}`;
 }
 export function getAdmGradeLabel(grade) {
   return ADM_GRADE_LONG_LABEL[grade] || '판단 대기';
 }
-function formatAdmValue(value) {
+function formatAdmValue(value, digits = 1) {
   if (value === null || value === undefined || Number.isNaN(value)) return '입력 필요';
-  return `${Number(value).toFixed(1)}`;
+  return `${Number(value).toFixed(digits)}`;
 }
 // 50%선 대비 차이의 색 역할(스타일은 admission.css의 .is-plus/.is-minus/.is-even)
 function getAdmDiffTone(cls) {
@@ -68,13 +71,13 @@ function buildRows({ selectedSchools, leetSum, calc, isFav }) {
     let leet50Text = '—', leet50Val = null, leet50IsConverted = false;
     if (ad.leet && ad.leet.val !== null) {
       leet50Val = ad.leet.val;
-      if (ad.leet.max !== null) { leet50Text = `${ad.leet.val.toFixed(1)} <span class="sub">/ ${ad.leet.max}</span>`; leet50IsConverted = true; }
+      if (ad.leet.max !== null) { leet50Text = `${ad.leet.val.toFixed(2)} <span class="sub">/ ${ad.leet.max}</span>`; leet50IsConverted = true; }
       else leet50Text = `${ad.leet.val.toFixed(1)}`;
     }
 
     let leet75Text = '—';
     if (ad.leet75 && ad.leet75.val !== null) {
-      leet75Text = ad.leet75.max !== null ? `${ad.leet75.val.toFixed(1)} <span class="sub">/ ${ad.leet75.max}</span>` : `${ad.leet75.val.toFixed(1)}`;
+      leet75Text = ad.leet75.max !== null ? `${ad.leet75.val.toFixed(2)} <span class="sub">/ ${ad.leet75.max}</span>` : `${ad.leet75.val.toFixed(1)}`;
     }
 
     let leetDiffText = '', leetDiffClass = 'na', leetDiffVal = null;
@@ -83,9 +86,9 @@ function buildRows({ selectedSchools, leetSum, calc, isFav }) {
       if (c.leet !== null) {
         const diff = c.leet - ad.leet.val;
         leetDiffVal = diff;
-        if (diff > 0.05) { leetDiffClass = 'plus'; leetDiffText = `▲ ${diff.toFixed(1)}`; }
-        else if (diff < -0.05) { leetDiffClass = 'minus'; leetDiffText = `▼ ${Math.abs(diff).toFixed(1)}`; }
-        else { leetDiffClass = 'even'; leetDiffText = '±0.0'; }
+        if (diff > 0.005) { leetDiffClass = 'plus'; leetDiffText = `▲ ${diff.toFixed(2)}`; }
+        else if (diff < -0.005) { leetDiffClass = 'minus'; leetDiffText = `▼ ${Math.abs(diff).toFixed(2)}`; }
+        else { leetDiffClass = 'even'; leetDiffText = '±0.00'; }
       } else leetDiffText = '—';
     } else if (ad.leet && ad.leet.val !== null && ad.leet.max === null && leetSum !== null) {
       const diff = leetSum - ad.leet.val;
@@ -137,6 +140,7 @@ function buildRows({ selectedSchools, leetSum, calc, isFav }) {
 
 function getPlainRow(row, leetSum, gpaPct, calc) {
   const myValue = getMyCompareValue(row, leetSum, calc);
+  const digits = admDigits(row.leet50IsConverted);
   const myGpaLabel = gpaPct !== null ? `${gpaPct.toFixed(1)}%` : '입력 필요';
   const diffTone = getAdmDiffTone(row.leetDiffClass);
   const leetLabel = row.leet50IsConverted ? '자체환산 50%' : 'LEET 50%';
@@ -149,9 +153,9 @@ function getPlainRow(row, leetSum, gpaPct, calc) {
     gpa50: stripHtml(row.gpa50Text), eng50: stripHtml(row.eng50Text),
     diffClass: row.leetDiffClass, diffText: row.leetDiffText, diffDisplay: row.leetDiffDisplay,
     diffTone, converted: row.leet50IsConverted, leetLabel,
-    myValue: formatAdmValue(myValue),
+    myValue: formatAdmValue(myValue, digits),
     lines: [
-      { label: '내 기준점수', value: formatAdmValue(myValue) },
+      { label: '내 기준점수', value: formatAdmValue(myValue, digits) },
       { label: leetLabel, value: stripHtml(row.leet50Text) },
       { label: '학점 50%', value: stripHtml(row.gpa50Text) },
       { label: '내 학점', value: myGpaLabel },
@@ -209,7 +213,7 @@ export function buildModel({ leetSum, gpaPct, calc, isFav, sortKey, gradeFilter,
   for (const r of rows) {
     r.grade = classifyAdm(r.school, r.ad, leetSum, calc);
     r.gradeLabel = getAdmGradeLabel(r.grade);
-    r.leetDiffDisplay = formatAdmSignedDiff(r.leetDiffVal);
+    r.leetDiffDisplay = formatAdmSignedDiff(r.leetDiffVal, admDigits(r.leet50IsConverted));
     r.meterPct = r.leetDiffVal === null ? 12 : Math.max(8, Math.min(100, 54 + (r.leetDiffVal * 6)));
     if (r.grade) gradeCounts[r.grade]++;
     if (!r.leet50IsConverted && r.leet50Val !== null) {
