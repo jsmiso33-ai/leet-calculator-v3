@@ -2,7 +2,7 @@ import { Download } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import '../styles/legacy-daily.css';
 
-// 기출문제 다운로드 (현재 비활성 탭 — App.jsx의 EXAMS_TAB_ENABLED)
+// 기출문제 다운로드 (App.jsx의 EXAMS_TAB_ENABLED로 켜고 끔)
 const YEARS = [];
 for (let y = 2027; y >= 2009; y--) YEARS.push(y);
 

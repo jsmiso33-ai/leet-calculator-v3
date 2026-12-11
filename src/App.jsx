@@ -44,8 +44,8 @@ const DAILY_SEEN_KEY = 'leet_daily_seen_v1';
 // GitHub Actions "Generate daily passage" 워크플로도 다시 켤 것(gh workflow enable).
 const DAILY_PASSAGE_ENABLED = false;
 
-// 기출문제 탭: 일단 비활성화(2026-10-07). 다시 열려면 true로 바꿀 것.
-const EXAMS_TAB_ENABLED = false;
+// 기출문제 탭: 2026-10-07 비활성화 → 2026-12-11 다시 켬. 끄려면 false로 바꿀 것.
+const EXAMS_TAB_ENABLED = true;
 
 export default function App() {
   const { activeTab, setActiveTab, isAdmin } = useApp();
