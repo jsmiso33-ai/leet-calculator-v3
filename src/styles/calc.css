@@ -2,7 +2,8 @@
 
 .calc-hero {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  /* 실전 타이머를 한 줄에 표시할 수 있도록 입력 영역은 최소 480px 확보 */
+  grid-template-columns: minmax(480px, 9fr) minmax(0, 11fr);
   gap: 16px;
   align-items: stretch;
 }
