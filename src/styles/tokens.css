@@ -130,7 +130,7 @@
   --shadow-btn-lift: 0 2px 8px rgb(var(--accent-rgb) / 0.24);
 
   /* Layout */
-  --container: 1120px;
+  --container: 1360px;
   --gutter: 24px;
   --header-h: 64px;
   --bottom-nav-h: 0px;
