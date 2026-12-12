@@ -139,10 +139,11 @@ function SchoolProgress({ rows, year, input, inputErrors }) {
   const hasStd = input.eonStd !== null && input.chuStd !== null;
   const pctLabel = [input.eonPct === null && '언어', input.chuPct === null && '추리'].filter(Boolean).join('·');
   const missing = [
-    needsGpa > 0 && `${input.gpaScore !== null ? '학부 백분위' : '학점'} 필요 ${needsGpa}곳`,
-    needsEng > 0 && `영어 점수 필요 ${needsEng}곳`,
     needsLeet > 0 && `${hasStd ? pctLabel + ' 백분위' : 'LEET'} 필요 ${needsLeet}곳`,
+    needsGpa > 0 && `${input.gpaScore !== null ? '학부 백분위' : '학점'} 필요 ${needsGpa}곳`,
+    needsEng > 0 && `영어 필요 ${needsEng}곳`,
   ].filter(Boolean);
+  const hint = Object.keys(inputErrors).length ? '오류가 표시된 점수를 확인해 주세요' : missing.join(' · ');
 
   const changeScore = () => {
     setActiveTab('calc');
@@ -152,15 +153,17 @@ function SchoolProgress({ rows, year, input, inputErrors }) {
   return (
     <section className="card school-progress" aria-label="학교별 환산 진행 상황">
       <div className="school-source">
-        <span>{year ? `${year}학년도 LEET` : 'LEET 표준점수 합계'} · {hasStd ? `${(input.eonStd + input.chuStd).toFixed(1)}점` : '입력 필요'}</span>
+        <span>{year ? `${year}학년도 LEET` : 'LEET 표준점수 합계'}</span>
+        <strong>{hasStd ? `${(input.eonStd + input.chuStd).toFixed(1)}점` : '입력 필요'}</strong>
         <button type="button" className="link-btn" aria-label="계산기에서 LEET 점수 변경" onClick={changeScore}>변경</button>
       </div>
       <div className="school-progress-data" role="status">
-        <p>정량 총점 환산 완료</p>
-        <div className="school-progress-count"><strong>{complete}</strong> / {rows.length}개교</div>
         <progress max={rows.length} value={complete} aria-label="환산 완료 학교 수" />
-        <p>{Object.keys(inputErrors).length ? '오류가 표시된 점수를 확인해 주세요' :
-          missing.join(' · ') || '모든 학교의 정량 총점을 계산했어요'}</p>
+        <span className="school-progress-count">
+          <strong>{complete}/{rows.length}개교</strong> 환산 완료
+          {complete === rows.length && <Check aria-hidden="true" />}
+        </span>
+        {hint && <p className="school-progress-hint">{hint}</p>}
       </div>
     </section>
   );
@@ -308,8 +311,6 @@ export default function SchoolsTab() {
     <div className="stack">
       <PageHeader title="학교별 환산점수" meta={`2027학년도 모집요강 기준 · ${LAW_SCHOOLS.length}개교 정량 환산`} />
 
-      <SchoolProgress rows={allRows} year={schState.leetYear} input={input} inputErrors={inputErrors} />
-
       <section className="card qs-panel" aria-labelledby="qs-title">
         <div className="card-head">
           <h2 className="card-title" id="qs-title">내 정량 점수</h2>
@@ -381,6 +382,8 @@ export default function SchoolsTab() {
           </ul>
         )}
       </section>
+
+      <SchoolProgress rows={allRows} year={schState.leetYear} input={input} inputErrors={inputErrors} />
 
       {/* 도구 막대와 학교 선택 판을 한 덩어리로: 판이 펼쳐질 때 간격까지 함께 늘어나 아래 목록이 한 번에 밀린다 */}
       <div className="list-head">
