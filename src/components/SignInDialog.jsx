@@ -24,7 +24,7 @@ function KakaoIcon() {
 }
 
 // 로그인·이메일 회원가입·비밀번호 재설정. 처음 누를 때 LazySignIn이 불러온다.
-export function SignInDialog({ trigger, initialOpen = false }) {
+export function SignInDialog({ trigger, initialOpen = false, returnTo }) {
   const { signIn, signInWithPassword, signUpWithPassword, resetPassword } = useAuth();
   const [open, setOpen] = useState(initialOpen);
   const [mode, setMode] = useState('login');
@@ -40,7 +40,7 @@ export function SignInDialog({ trigger, initialOpen = false }) {
 
   const handleOAuth = async (provider) => {
     setLoading(provider);
-    await signIn(provider);
+    await signIn(provider, returnTo);
     setLoading('');
   };
 
@@ -100,7 +100,7 @@ export function SignInDialog({ trigger, initialOpen = false }) {
       <DialogContent className="signin-dialog">
         <DialogHeader>
           <DialogTitle>{signup ? '이메일로 회원가입' : '로그인'}</DialogTitle>
-          <DialogDescription>풀이 기록을 계정에 보관하고 다른 기기에서 이어봅니다.</DialogDescription>
+          <DialogDescription>{returnTo ? '로그인 후 참여할 수 있어요. 계정 이름과 이메일은 다른 참여자에게 표시되지 않아요.' : '풀이 기록을 계정에 보관하고 다른 기기에서 이어봅니다.'}</DialogDescription>
         </DialogHeader>
 
         <div className="signin-social">

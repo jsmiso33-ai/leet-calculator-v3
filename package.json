@@ -23,6 +23,7 @@
   },
   "homepage": "https://github.com/jsmiso33-ai/leet-calculator-v3#readme",
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@tailwindcss/cli": "^4.3.0",
     "@tailwindcss/vite": "^4.3.0",
     "@vitejs/plugin-react": "^6.0.2",

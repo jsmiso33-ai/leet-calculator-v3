@@ -10,6 +10,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { withTimeout } from '../lib/supabase.js';
 import { track } from '../lib/analytics.js';
 import PageHeader from '../components/PageHeader.jsx';
+import SchoolInterest from '../components/SchoolInterest.jsx';
+import Discussion from '../components/Discussion.jsx';
 import { SchoolFilterButton, SchoolFilterPanel } from '../components/SchoolFilter.jsx';
 import { useAnimatedToggle } from '../lib/useAnimatedDisclosure.js';
 import '../styles/schools.css';
@@ -309,7 +311,9 @@ export default function SchoolsTab() {
 
   return (
     <div className="stack">
-      <PageHeader title="학교별 환산점수" meta={`2027학년도 모집요강 기준 · ${LAW_SCHOOLS.length}개교 정량 환산`} />
+      <PageHeader title="학교별 환산점수" meta={`2027학년도 모집요강 기준 · ${LAW_SCHOOLS.length}개교 정량 환산`}>
+        <SchoolInterest />
+      </PageHeader>
 
       <section className="card qs-panel" aria-labelledby="qs-title">
         <div className="card-head">
@@ -464,6 +468,7 @@ function SchoolCard({ s, c, isFavorite, onToggleFavorite }) {
           <h3 className="sc-name">{s.name}</h3>
           <p className="sc-ratio">LEET 실질반영 <strong>{s.leetRatio.toFixed(1)}%</strong></p>
         </div>
+        <Discussion school={s.name} />
         <button
           className={'fav-btn' + (isFavorite ? ' is-on' : '')}
           type="button" aria-pressed={isFavorite} aria-label={`${s.name} ${favoriteLabel}`} title={favoriteLabel} onClick={onToggleFavorite}

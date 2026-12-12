@@ -1,5 +1,6 @@
 import { Download } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
+import Discussion from '../components/Discussion.jsx';
 import '../styles/legacy-daily.css';
 
 // 기출문제 다운로드 (App.jsx의 EXAMS_TAB_ENABLED로 켜고 끔)
@@ -22,7 +23,10 @@ export default function ExamsTab() {
       <section className="exams-grid">
         {YEARS.map((y) => (
           <article key={y} className="card exam-card">
-            <a className="exam-year" href={`exams/${y}/`}>{y}학년도</a>
+            <div className="exam-card-head">
+              <a className="exam-year" href={`exams/${y}/`}>{y}학년도</a>
+              <Discussion year={y} archive />
+            </div>
             {['언어이해', '추리논증'].map((subj) => (
               <div key={subj} className="exam-row">
                 <span className="exam-subj">{subj}</span>

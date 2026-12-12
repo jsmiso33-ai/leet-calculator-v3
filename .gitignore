@@ -8,6 +8,7 @@ sidebar-draft/
 
 # Vite 빌드 산출물
 dist/
+supabase/.temp/
 
 # 마이그레이션 참고용 임시 파일
 _orig_index_ref.html

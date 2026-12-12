@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LEET } from '../../data/leet.js';
 import { gradeSection, computeWeakness, countFilled, hasMeta, loadQgState, saveQgState, LEET_TAXONOMY } from '../lib/qg.js';
 import { toast, confirmAsync } from '../lib/ui.js';
+import Discussion from './Discussion.jsx';
 
 const YEARS_DESC = Object.keys(LEET).map(Number).sort((a, b) => b - a);
 function todayStr() {
@@ -100,6 +101,7 @@ export default function QGrade({ onSave }) {
       <section className="card" id="modePerQuestion" aria-labelledby="qg-title">
         <div className="card-head">
           <h2 className="card-title" id="qg-title">문항별 채점</h2>
+          <Discussion year={year} />
           <span className="card-meta">고른 답을 순서대로 · 구분자 자유 · 안 푼 문항은 - 또는 0</span>
         </div>
         <div className="card-body qg-body">
@@ -132,8 +134,13 @@ export default function QGrade({ onSave }) {
               </p>
               {(eonWrong.length > 0 || chuWrong.length > 0) && (
                 <div className="qg-wrong">
-                  {eonWrong.length > 0 && <p><strong>언어 오답 {eonWrong.length}</strong> {eonWrong.map((n) => `${n}번`).join(', ')}</p>}
-                  {chuWrong.length > 0 && <p><strong>추리 오답 {chuWrong.length}</strong> {chuWrong.map((n) => `${n}번`).join(', ')}</p>}
+                  <p>오답 번호를 누르면 난이도 투표와 풀이 토론이 열려요.</p>
+                  {[['eon', '언어', eonWrong], ['chu', '추리', chuWrong]].map(([sec, label, nums]) => nums.length > 0 && (
+                    <div className="wrong-numbers" key={sec}>
+                      <strong>{label} 오답 {nums.length}</strong>
+                      {nums.map((n) => <Discussion key={n} year={year} subject={sec} number={n} />)}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

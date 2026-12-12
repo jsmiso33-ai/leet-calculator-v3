@@ -5,14 +5,14 @@ const SignInDialog = lazy(() =>
   import('./SignInDialog.jsx').then((m) => ({ default: m.SignInDialog }))
 );
 
-export default function LazySignIn({ trigger }) {
+export default function LazySignIn({ trigger, returnTo }) {
   const [requested, setRequested] = useState(false);
   if (!requested) {
     return cloneElement(trigger, { onClick: () => setRequested(true) });
   }
   return (
     <Suspense fallback={cloneElement(trigger, { disabled: true, 'aria-busy': true })}>
-      <SignInDialog trigger={trigger} initialOpen />
+      <SignInDialog trigger={trigger} initialOpen returnTo={returnTo} />
     </Suspense>
   );
 }

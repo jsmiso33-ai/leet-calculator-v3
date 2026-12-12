@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { getSupabase, hasStoredSession, afterIdle } from '../lib/supabase.js';
 import { setAnalyticsUser } from '../lib/analytics.js';
 import { toast, confirmAsync } from '../lib/ui.js';
+import { rememberCommunity } from '../lib/community.js';
 
 const AuthContext = createContext(null);
 
@@ -38,7 +39,7 @@ export function AuthProvider({ children }) {
     return () => { mounted = false; subscription?.unsubscribe(); };
   }, []);
 
-  const signIn = async (provider = 'google') => {
+  const signIn = async (provider = 'google', returnTo) => {
     try {
       const client = await getSupabase();
       const { data, error } = await client.auth.signInWithOAuth({
@@ -47,6 +48,7 @@ export function AuthProvider({ children }) {
       });
       if (error) throw error;
       if (!data || !data.url) { toast('로그인 URL을 받지 못했습니다.', { type: 'error' }); return; }
+      rememberCommunity(returnTo);
       window.location.href = data.url;
     } catch (e) {
       toast('로그인 실패: ' + (e && e.message ? e.message : String(e)), { type: 'error' });

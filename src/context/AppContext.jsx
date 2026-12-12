@@ -1,9 +1,11 @@
 import { createContext, useContext, useState } from 'react';
+import { takeCommunityReturn } from '../lib/community.js';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [activeTab, setActiveTab] = useState('calc');
+  const [communityReturn, setCommunityReturn] = useState(takeCommunityReturn);
+  const [activeTab, setActiveTab] = useState(communityReturn?.tab ?? 'calc');
   // 관리자 모드: URL ?admin=1 진입 (admin.js setupAdminAccess 이식)
   const [isAdmin, setIsAdmin] = useState(() => {
     try { return new URLSearchParams(location.search).get('admin') === '1'; } catch { return false; }
@@ -14,6 +16,7 @@ export function AppProvider({ children }) {
 
   const value = {
     activeTab, setActiveTab,
+    communityReturn, setCommunityReturn,
     isAdmin, setIsAdmin,
     user, setUser,
     sharedScore, setSharedScore,
