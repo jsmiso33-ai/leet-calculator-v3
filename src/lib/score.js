@@ -71,3 +71,10 @@ export function calcForYear(year, eonRaw, chuRaw) {
 }
 
 export const ALL_YEARS = Object.keys(LEET).map(Number).sort((a, b) => a - b);
+
+// 비교 목록을 편집해도 선택한 기준은 유지한다. 기준이 빠지면 남은 최신 학년도를 쓴다.
+export function comparisonYears(years, preferred) {
+  const valid = ALL_YEARS.filter((year) => years.includes(year));
+  const heroYear = valid.includes(preferred) ? preferred : valid.at(-1) ?? null;
+  return { selectedYears: new Set(valid), heroYear };
+}

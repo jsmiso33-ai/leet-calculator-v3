@@ -9,8 +9,48 @@ const leetUrl = moduleUrl(await readFile(new URL('../data/leet.js', import.meta.
 const scoreSource = (await readFile(new URL('../src/lib/score.js', import.meta.url), 'utf8'))
   .replace('../../data/leet.js', leetUrl);
 const { LEET } = await import(leetUrl);
-const { calcForYear, getStdScore } = await import(moduleUrl(scoreSource));
+const { calcForYear, getStdScore, comparisonYears } = await import(moduleUrl(scoreSource));
 const { validateRawInput } = await import(moduleUrl(await readFile(new URL('../src/lib/rawInput.js', import.meta.url), 'utf8')));
+const schoolsUrl = moduleUrl(await readFile(new URL('../data/schools.js', import.meta.url), 'utf8'));
+const schoolCalcSource = (await readFile(new URL('../src/lib/schoolCalc.js', import.meta.url), 'utf8'))
+  .replace('../../data/schools.js', schoolsUrl);
+const { LAW_SCHOOLS } = await import(schoolsUrl);
+const { DEFAULT_SCHOOL_STATE, schoolScoresFromResult, calcSchool, validateSchoolInput } = await import(moduleUrl(schoolCalcSource));
+
+test('comparison edits keep the chosen year, falling back to the latest remaining year', () => {
+  assert.equal(comparisonYears([2026, 2027, 2024], 2024).heroYear, 2024);
+  assert.equal(comparisonYears([2026, 2027], 2024).heroYear, 2027);
+  assert.equal(comparisonYears([2026, 2025]).heroYear, 2026);
+  assert.deepEqual(comparisonYears([1999], 2027), { selectedYears: new Set(), heroYear: null });
+});
+
+test('applying a different year clears unavailable percentiles and keeps GPA and English', () => {
+  const initial = { ...DEFAULT_SCHOOL_STATE, ...schoolScoresFromResult(calcForYear(2027, 23, 30)), gpaPct: 94 };
+  const count = (state) => {
+    const { input } = validateSchoolInput(state);
+    return LAW_SCHOOLS.filter((school) => calcSchool(school, input).total !== null).length;
+  };
+  assert.equal(initial.chuPct, 86);
+  assert.equal(count(initial), 15);
+  const complete = { ...initial, engScore: 920 };
+  assert.equal(count(complete), 25);
+  const changed = { ...complete, ...schoolScoresFromResult(calcForYear(2024, 23, 30)) };
+  assert.deepEqual([changed.leetYear, changed.eonStd, changed.chuStd, changed.eonPct, changed.chuPct],
+    [2024, 63.8, 76.4, 98.6, null]);
+  assert.equal(count(changed), 23);
+});
+
+test('invalid school inputs stay editable and do not enter calculations', () => {
+  const state = { ...DEFAULT_SCHOOL_STATE, eonStd: 120, chuStd: 72.9, eonPct: 0, engScore: 991 };
+  const { input, inputErrors } = validateSchoolInput(state);
+  assert.equal(state.eonStd, 120);
+  assert.equal(input.eonStd, null);
+  assert.equal(input.chuStd, 72.9);
+  assert.equal(input.eonPct, 0);
+  assert.equal(input.engScore, null);
+  assert.match(inputErrors.eonStd, /0~100/);
+  assert.match(inputErrors.engScore, /0~990/);
+});
 
 test('blank input remains empty; zero is a valid score', () => {
   assert.deepEqual(validateRawInput('', 30, '언어이해'), { raw: null, error: null });

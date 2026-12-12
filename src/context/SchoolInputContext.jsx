@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { LAW_SCHOOLS } from '../../data/schools.js';
-import { SCH_STORAGE_KEY, DEFAULT_SCHOOL_STATE, normalizeFavoriteSchools, toCalcInput } from '../lib/schoolCalc.js';
+import { SCH_STORAGE_KEY, DEFAULT_SCHOOL_STATE, normalizeFavoriteSchools, validateSchoolInput } from '../lib/schoolCalc.js';
 
 function loadSchInput() {
   try { const r = localStorage.getItem(SCH_STORAGE_KEY); return r ? JSON.parse(r) : {}; }
@@ -39,7 +39,7 @@ export function SchoolInputProvider({ children }) {
   const value = {
     schState, patch,
     handoff, markHandoff,
-    input: toCalcInput(schState),
+    ...validateSchoolInput(schState),
     favSet, getFavoriteSchoolNames, toggleFavorite,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -1,13 +1,25 @@
 import { LAW_SCHOOLS } from '../../data/schools.js';
 
 export const SCH_STORAGE_KEY = 'leet_schools_input_v1';
+export const ENG_MAX = { toeic: 990, teps: 600, toefl: 120 };
 
 export const DEFAULT_SCHOOL_STATE = {
+  leetYear: null,
   eonStd: null, chuStd: null, eonPct: null, chuPct: null,
   gpaPct: null, gpaScore: null, gpaScale: '4.5',
   engType: 'toeic', engScore: null,
   sortBy: 'leet', selectedSchools: null, favoriteSchools: [],
 };
+
+// 다른 회차를 가져올 때 백분위가 없는 영역도 명시적으로 비운다.
+export function schoolScoresFromResult({ year, eon, chu }) {
+  const round = (value) => value == null ? null : Number(value.toFixed(1));
+  return {
+    leetYear: year,
+    eonStd: round(eon.std), chuStd: round(chu.std),
+    eonPct: round(eon.pct), chuPct: round(chu.pct),
+  };
+}
 
 export function normalizeFavoriteSchools(names) {
   if (!Array.isArray(names)) return [];
@@ -40,11 +52,22 @@ export function calcSchool(school, input) {
   };
 }
 
-// schState에서 calc 입력 객체만 추출
-export function toCalcInput(schState) {
-  return {
-    eonStd: schState.eonStd, chuStd: schState.chuStd, eonPct: schState.eonPct, chuPct: schState.chuPct,
-    gpaPct: schState.gpaPct, gpaScore: schState.gpaScore, gpaScale: schState.gpaScale,
-    engType: schState.engType, engScore: schState.engScore,
+// 입력 중인 값은 유지하되 오류가 있는 점수는 환산 완료 수와 학교별 결과에 사용하지 않는다.
+export function validateSchoolInput(state) {
+  const limits = {
+    eonStd: 100, chuStd: 100, eonPct: 100, chuPct: 100,
+    gpaPct: 100, gpaScore: Number(state.gpaScale), engScore: ENG_MAX[state.engType],
   };
+  const input = { gpaScale: state.gpaScale, engType: state.engType };
+  const inputErrors = {};
+  for (const [key, max] of Object.entries(limits)) {
+    const value = state[key];
+    if (value != null && (!Number.isFinite(value) || value < 0 || value > max)) {
+      inputErrors[key] = `0~${max} 사이로 입력하세요`;
+      input[key] = null;
+    } else {
+      input[key] = value ?? null;
+    }
+  }
+  return { input, inputErrors };
 }

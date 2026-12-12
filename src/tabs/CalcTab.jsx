@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { LEET } from '../../data/leet.js';
-import { calcForYear, ALL_YEARS } from '../lib/score.js';
+import { calcForYear, comparisonYears, ALL_YEARS } from '../lib/score.js';
+import { schoolScoresFromResult } from '../lib/schoolCalc.js';
 import { useApp } from '../context/AppContext.jsx';
 import { useSchoolInput } from '../context/SchoolInputContext.jsx';
 import { track } from '../lib/analytics.js';
@@ -83,12 +84,11 @@ export default function CalcTab() {
   const saved = useMemo(loadState, []);
   const [eonInput, setEonInput] = useState(String(saved?.eonRaw ?? ''));
   const [chuInput, setChuInput] = useState(String(saved?.chuRaw ?? ''));
-  const [selectedYears, setSelectedYears] = useState(
-    () => new Set((Array.isArray(saved?.selectedYears) ? saved.selectedYears : ALL_YEARS.slice(-4)).filter((y) => LEET[y]))
+  const [{ selectedYears, heroYear }, setYears] = useState(() =>
+    comparisonYears(Array.isArray(saved?.selectedYears) ? saved.selectedYears : ALL_YEARS.slice(-4), saved?.heroYear)
   );
 
-  const heroYear = selectedYears.size ? Math.max(...selectedYears) : LATEST_YEAR;
-  const heroData = LEET[heroYear];
+  const heroData = LEET[heroYear ?? LATEST_YEAR];
   const eonValidation = validateRawInput(eonInput, heroData.items_eon, '언어이해');
   const chuValidation = validateRawInput(chuInput, heroData.items_chu, '추리논증');
   const eonRaw = eonValidation.raw;
@@ -102,60 +102,54 @@ export default function CalcTab() {
         eonRaw: eonInput === '' ? null : eonInput,
         chuRaw: chuInput === '' ? null : chuInput,
         selectedYears: [...selectedYears],
+        heroYear,
       }));
     } catch { /* localStorage 비활성 환경 무시 */ }
-  }, [eonInput, chuInput, selectedYears]);
+  }, [eonInput, chuInput, selectedYears, heroYear]);
 
   const results = useMemo(
     () => [...selectedYears].sort((a, b) => b - a).map((y) => calcForYear(y, eonRaw, chuRaw)).filter(Boolean),
     [selectedYears, eonRaw, chuRaw]
   );
 
-  const heroResult = useMemo(() => calcForYear(heroYear, eonRaw, chuRaw), [heroYear, eonRaw, chuRaw]);
+  const heroResult = results.find((r) => r.year === heroYear);
   const eonStd = heroResult?.eon?.std ?? null;
   const chuStd = heroResult?.chu?.std ?? null;
   const hasYears = selectedYears.size > 0;
   const hasHero = hasYears && eonRaw !== null && chuRaw !== null && eonStd !== null && chuStd !== null;
   const heroTotal = hasHero ? eonStd + chuStd : null;
-  const eonPct = heroResult?.eon?.pct;
-  const chuPct = heroResult?.chu?.pct;
-  const combinedPct = (hasHero && eonPct != null && chuPct != null) ? Math.sqrt(eonPct * chuPct) : null;
+  const missingPct = [heroResult?.eon?.pct == null && '언어', heroResult?.chu?.pct == null && '추리'].filter(Boolean).join('·');
   const heroEstimated = hasHero && (heroResult.eon.estimated || heroResult.chu.estimated);
 
   const animTotal = useCountUp(hasHero ? heroTotal : null);
-  const animPct = useCountUp(combinedPct);
 
   const continueToSchools = () => {
-    if (!hasHero || eonPct == null || chuPct == null) return;
-    patchSchoolInput({
-      eonStd: Number(eonStd.toFixed(1)),
-      chuStd: Number(chuStd.toFixed(1)),
-      eonPct: Number(eonPct.toFixed(1)),
-      chuPct: Number(chuPct.toFixed(1)),
-    });
-    markHandoff({ year: heroYear, eonStd, chuStd });
+    if (!hasHero) return;
+    patchSchoolInput(schoolScoresFromResult(heroResult));
+    markHandoff({ year: heroYear });
     track('calc_continue_to_schools', { year: heroYear });
     setActiveTab('schools');
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
-  const toggleYear = (y) => setSelectedYears((prev) => {
-    const n = new Set(prev);
+  const toggleYear = (y) => setYears((prev) => {
+    const n = new Set(prev.selectedYears);
     if (n.has(y)) n.delete(y); else n.add(y);
-    return n;
+    return comparisonYears([...n], prev.heroYear);
   });
   const quick = (which) => {
-    if (which === 'all') setSelectedYears(new Set(ALL_YEARS));
-    else if (which === 'new') setSelectedYears(new Set(ALL_YEARS.filter((y) => LEET[y].era === 'new')));
-    else if (which === 'recent') setSelectedYears(new Set(ALL_YEARS.slice(-5)));
-    else if (which === 'clear') setSelectedYears(new Set());
+    const presets = {
+      all: ALL_YEARS,
+      new: ALL_YEARS.filter((y) => LEET[y].era === 'new'),
+      recent: ALL_YEARS.slice(-5),
+      clear: [],
+    };
+    setYears(comparisonYears(presets[which], heroYear));
   };
 
   const prompt = inputError
     ? '입력한 원점수를 확인하세요'
     : !hasYears ? '비교할 학년도를 선택하세요' : '두 영역 원점수를 입력하세요';
-  const eonShown = hasYears && eonRaw !== null ? eonStd : null;
-  const chuShown = hasYears && chuRaw !== null ? chuStd : null;
 
   return (
     <div className="stack">
@@ -176,45 +170,44 @@ export default function CalcTab() {
           </div>
         </section>
 
-        <section className="card calc-result" aria-labelledby="calc-result-title" aria-live="polite">
+        <section className="card calc-result" aria-labelledby="calc-result-title">
           <div className="calc-result-head">
             <h2 className="card-title" id="calc-result-title">환산 결과</h2>
-            <span className="card-meta">{heroYear}학년도 기준</span>
+            <span className="card-meta">{hasHero ? `원점수 · 언어 ${eonRaw} / 추리 ${chuRaw}` : '기준 학년도'}</span>
           </div>
 
+          {hasYears && (
+            <ReferenceYears years={results.map((r) => r.year)} value={heroYear}
+              onChange={(year) => setYears({ selectedYears, heroYear: year })} />
+          )}
           <div className="calc-total-block">
-            <p className={'calc-total' + (hasHero ? '' : ' is-empty')}>
+            <p className="calc-total-label">{hasHero ? `${heroYear}학년도 표준점수 합계` : prompt}</p>
+            <p className={'calc-total' + (hasHero ? '' : ' is-empty')} aria-hidden="true">
               {hasHero && animTotal != null ? animTotal.toFixed(1) : '—'}
-              {heroEstimated && <span className="calc-total-mark" aria-label="추정값 포함">*</span>}
+              {heroEstimated && <span className="calc-total-mark">*</span>}
             </p>
-            <p className="calc-total-label">{hasHero ? '표준점수 합계' : prompt}</p>
+            <p className="sr-only" role="status">
+              {hasHero ? `${heroYear}학년도 표준점수 합계 ${fmt(heroTotal)}점${heroEstimated ? ', 추정값 포함' : ''}` : prompt}
+            </p>
           </div>
 
           <dl className="metrics calc-metrics">
-            <div className="metric">
-              <dt className="metric-label"><span className="dot-label tone-eon">언어이해</span></dt>
-              <dd className={'metric-value' + (eonShown == null ? ' is-empty' : '')}>{fmt(eonShown)}{eonShown != null && heroResult.eon.estimated && <span className="est">*</span>}</dd>
-            </div>
-            <div className="metric">
-              <dt className="metric-label"><span className="dot-label tone-chu">추리논증</span></dt>
-              <dd className={'metric-value' + (chuShown == null ? ' is-empty' : '')}>{fmt(chuShown)}{chuShown != null && heroResult.chu.estimated && <span className="est">*</span>}</dd>
-            </div>
-            <div className="metric">
-              <dt className="metric-label">추정 백분위</dt>
-              <dd className={'metric-value' + (combinedPct == null ? ' is-empty' : '')}>{combinedPct == null ? '—' : (animPct ?? combinedPct).toFixed(1)}</dd>
-            </div>
+            <SubjectResult tone="eon" label="언어이해" score={heroResult?.eon} />
+            <SubjectResult tone="chu" label="추리논증" score={heroResult?.chu} />
           </dl>
 
-          {hasHero && eonPct != null && chuPct != null && (
-            <button type="button" className="btn btn-primary btn-lg btn-block calc-cta" onClick={continueToSchools}>
-              이 점수로 25개교 환산하기<ArrowRight aria-hidden="true" />
-            </button>
-          )}
           {heroEstimated && <p className="calc-note">* 표에 없는 구간을 보정한 추정값</p>}
+          {hasHero && (
+            <>
+              <p className="calc-hint">{missingPct ? `${missingPct} 백분위가 필요한 학교는 환산 보류` : '두 영역의 표준점수와 백분위를 사용해요'}</p>
+              <button type="button" className="btn btn-primary btn-lg btn-block calc-cta" onClick={continueToSchools}>
+                {heroYear}학년도 점수로 학교별 환산<ArrowRight aria-hidden="true" />
+              </button>
+            </>
+          )}
         </section>
+        <TimerCard />
       </div>
-
-      <TimerCard />
 
       <ResultsCard results={results} eonRaw={eonRaw} chuRaw={chuRaw} heroYear={heroYear} hasYears={hasYears} />
 
@@ -237,6 +230,41 @@ export default function CalcTab() {
       </section>
 
       <ConversionTables eonRaw={eonRaw} chuRaw={chuRaw} />
+    </div>
+  );
+}
+
+function ReferenceYears({ years, value, onChange }) {
+  const more = years.length > 4 ? years.slice(3) : [];
+  const inMore = more.includes(value);
+  return (
+    <div className="seg seg-block calc-years" role="group" aria-label="기준 학년도">
+      {years.slice(0, more.length ? 3 : 4).map((year) => (
+        <button type="button" key={year} className="seg-item" aria-pressed={year === value} onClick={() => onChange(year)}>
+          {year}
+        </button>
+      ))}
+      {more.length > 0 && (
+        <label className={'seg-item calc-years-more' + (inMore ? ' on' : '')}>
+          {inMore ? value : '이전'}<ChevronDown aria-hidden="true" />
+          <select aria-label="이전 기준 학년도" value={inMore ? value : ''} onChange={(e) => onChange(Number(e.target.value))}>
+            <option value="" disabled>이전 학년도</option>
+            {more.map((year) => <option key={year} value={year}>{year}학년도</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
+
+function SubjectResult({ tone, label, score }) {
+  return (
+    <div className="metric">
+      <dt className="metric-label"><span className={'dot-label tone-' + tone}>{label}</span></dt>
+      <dd className={'metric-value' + (score ? '' : ' is-empty')}>
+        <span className="sr-only">표준점수 </span>{fmt(score?.std)}{score?.estimated && <span className="est">*</span>}
+      </dd>
+      <dd className="metric-sub">백분위 {score && score.pct == null ? '자료 없음' : fmt(score?.pct)}</dd>
     </div>
   );
 }

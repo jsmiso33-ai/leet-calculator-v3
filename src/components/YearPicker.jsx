@@ -11,8 +11,8 @@ function summary(set) {
   const years = [...set].filter((y) => LEET[y]).sort((a, b) => b - a);
   if (!years.length) return '선택 없음';
   if (years.length === 1) return `${years[0]}학년도`;
-  if (years.length <= 3) return years.join(', ');
-  return `${years.length}개 · 최신 ${years[0]}`;
+  if (years[0] - years.at(-1) === years.length - 1) return `${years.at(-1)}–${years[0]}`;
+  return years.length === 2 ? years.join(', ') : `${years.length}개 선택`;
 }
 
 // 비교할 학년도 선택: 버튼을 누르면 아래로 학년도 칩 판이 열린다(바깥 클릭·Esc로 닫힘).

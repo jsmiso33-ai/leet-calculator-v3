@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, Check, Info, Search, Star, X } from 'lucide-react';
 import { LAW_SCHOOLS } from '../../data/schools.js';
-import { calcSchool } from '../lib/schoolCalc.js';
+import { calcSchool, ENG_MAX, schoolScoresFromResult } from '../lib/schoolCalc.js';
 import { calcForYear } from '../lib/score.js';
 import { loadLocalLog } from '../lib/useLogs.js';
 import { useSchoolInput } from '../context/SchoolInputContext.jsx';
+import { useApp } from '../context/AppContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { withTimeout } from '../lib/supabase.js';
 import { track } from '../lib/analytics.js';
@@ -127,13 +128,42 @@ function ImportLogRow({ onApply }) {
   );
 }
 
-const ENG_MAX = { toeic: 990, teps: 600, toefl: 120 };
 const ENG_SCORE_SCHOOLS = LAW_SCHOOLS.filter((s) => s.engType === 'score').length;
 
-function rangeError(value, min, max) {
-  if (value === null || value === undefined) return null;
-  if (value < min || value > max) return `${min}~${max} 사이로 입력하세요`;
-  return null;
+function SchoolProgress({ rows, year, input, inputErrors }) {
+  const { setActiveTab } = useApp();
+  const complete = rows.filter(({ calc }) => calc.total !== null).length;
+  const needsGpa = rows.filter(({ calc }) => calc.gpa === null).length;
+  const needsEng = rows.filter(({ school, calc }) => school.engType === 'score' && calc.eng === null).length;
+  const needsLeet = rows.filter(({ calc }) => calc.leet === null).length;
+  const hasStd = input.eonStd !== null && input.chuStd !== null;
+  const pctLabel = [input.eonPct === null && '언어', input.chuPct === null && '추리'].filter(Boolean).join('·');
+  const missing = [
+    needsGpa > 0 && `${input.gpaScore !== null ? '학부 백분위' : '학점'} 필요 ${needsGpa}곳`,
+    needsEng > 0 && `영어 점수 필요 ${needsEng}곳`,
+    needsLeet > 0 && `${hasStd ? pctLabel + ' 백분위' : 'LEET'} 필요 ${needsLeet}곳`,
+  ].filter(Boolean);
+
+  const changeScore = () => {
+    setActiveTab('calc');
+    window.scrollTo({ top: 0 });
+  };
+
+  return (
+    <section className="card school-progress" aria-label="학교별 환산 진행 상황">
+      <div className="school-source">
+        <span>{year ? `${year}학년도 LEET` : 'LEET 표준점수 합계'} · {hasStd ? `${(input.eonStd + input.chuStd).toFixed(1)}점` : '입력 필요'}</span>
+        <button type="button" className="link-btn" aria-label="계산기에서 LEET 점수 변경" onClick={changeScore}>변경</button>
+      </div>
+      <div className="school-progress-data" role="status">
+        <p>정량 총점 환산 완료</p>
+        <div className="school-progress-count"><strong>{complete}</strong> / {rows.length}개교</div>
+        <progress max={rows.length} value={complete} aria-label="환산 완료 학교 수" />
+        <p>{Object.keys(inputErrors).length ? '오류가 표시된 점수를 확인해 주세요' :
+          missing.join(' · ') || '모든 학교의 정량 총점을 계산했어요'}</p>
+      </div>
+    </section>
+  );
 }
 
 // 숫자 입력칸: 단위/만점은 칸 안쪽에 붙이고, 범위를 벗어나면 바로 알려준다
@@ -184,7 +214,7 @@ function GroupState({ error, missing, missingText = '필요' }) {
 }
 
 export default function SchoolsTab() {
-  const { schState, patch, input, favSet, getFavoriteSchoolNames, toggleFavorite, handoff } = useSchoolInput();
+  const { schState, patch, input, inputErrors, favSet, getFavoriteSchoolNames, toggleFavorite, handoff } = useSchoolInput();
   const [searchQuery, setSearchQuery] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
   const filter = useAnimatedToggle();
@@ -192,53 +222,31 @@ export default function SchoolsTab() {
   const gpaMissing = schState.gpaPct === null && schState.gpaScore === null;
   const engMissing = schState.engScore === null;
 
-  // 계산기에서 넘어왔으면 아직 비어 있는 다음 입력칸으로 바로 안내한다.
+  // 휴대폰에서는 키보드가 진행 상황을 가리지 않도록 사용자가 직접 입력칸을 연다.
   const handledHandoffRef = useRef(null);
   useEffect(() => {
     if (!handoff || handledHandoffRef.current === handoff.at) return undefined;
     handledHandoffRef.current = handoff.at;
+    if (window.matchMedia('(max-width: 899px)').matches) return undefined;
     const frame = requestAnimationFrame(() => {
       const nextId = gpaMissing ? 'sch-gpa-pct' : (engMissing ? 'sch-eng-score' : null);
       const el = nextId ? document.getElementById(nextId) : null;
       if (!el) return;
-      const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      const note = document.querySelector('#tab-schools .handoff-note');
-      if (note) note.scrollIntoView({ block: 'start', behavior });
-      else el.scrollIntoView({ block: 'center', behavior });
       el.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handoff]);
 
-  const applyLogResult = (result) => {
-    const p = {};
-    const set = (key, val) => {
-      if (val === null || val === undefined) return;
-      p[key] = parseFloat(val.toFixed(1));
-    };
-    set('eonStd', result.eon.std);
-    set('chuStd', result.chu.std);
-    set('eonPct', result.eon.pct);
-    set('chuPct', result.chu.pct);
-    patch(p);
-  };
+  const applyLogResult = (result) => patch(schoolScoresFromResult(result));
 
   const numChange = (key) => (e) => {
     const v = e.target.value;
-    patch({ [key]: (v === '' || isNaN(parseFloat(v))) ? null : parseFloat(v) });
+    const isLeet = ['eonStd', 'chuStd', 'eonPct', 'chuPct'].includes(key);
+    patch({ [key]: v === '' ? null : Number(v), ...(isLeet && { leetYear: null }) });
     if (window.trackDebounced) window.trackDebounced('school_calc_input', { field: key }, { key: 'school_calc_input', delay: 1500 });
   };
 
-  const inputErrors = {
-    eonStd: rangeError(schState.eonStd, 0, 100),
-    chuStd: rangeError(schState.chuStd, 0, 100),
-    eonPct: rangeError(schState.eonPct, 0, 100),
-    chuPct: rangeError(schState.chuPct, 0, 100),
-    gpaScore: rangeError(schState.gpaScore, 0, Number(schState.gpaScale)),
-    gpaPct: rangeError(schState.gpaPct, 0, 100),
-    engScore: rangeError(schState.engScore, 0, ENG_MAX[schState.engType]),
-  };
   const leetError = inputErrors.eonStd || inputErrors.chuStd || inputErrors.eonPct || inputErrors.chuPct;
   const gpaError = inputErrors.gpaScore || inputErrors.gpaPct;
   const leetDone = schState.eonStd !== null && schState.chuStd !== null && !leetError;
@@ -254,19 +262,15 @@ export default function SchoolsTab() {
     if (next) next.focus(); else e.target.blur();
   };
 
-  // 필터
-  let filtered = LAW_SCHOOLS;
-  if (Array.isArray(schState.selectedSchools) && schState.selectedSchools.length > 0) {
-    const selSet = new Set(schState.selectedSchools);
-    filtered = LAW_SCHOOLS.filter((s) => selSet.has(s.name));
-  } else if (Array.isArray(schState.selectedSchools) && schState.selectedSchools.length === 0) {
-    filtered = [];
-  }
+  // 진행 상황은 검색과 필터에 관계없이 전체 학교의 실제 환산 결과를 집계한다.
+  const allRows = LAW_SCHOOLS.map((school) => ({ school, calc: calcSchool(school, input) }));
+  const selected = Array.isArray(schState.selectedSchools) ? new Set(schState.selectedSchools) : null;
   const q = searchQuery.trim().toLowerCase();
-  if (q) filtered = filtered.filter((s) => s.name.toLowerCase().includes(q));
+  const schools = allRows.filter(({ school }) =>
+    (!selected || selected.has(school.name)) && school.name.toLowerCase().includes(q)
+  );
 
   // 정렬
-  const schools = filtered.map((s) => ({ school: s, calc: calcSchool(s, input) }));
   if (schState.sortBy === 'leet') schools.sort((a, b) => b.school.leetRatio - a.school.leetRatio);
   else if (schState.sortBy === 'alpha') schools.sort((a, b) => a.school.name.localeCompare(b.school.name, 'ko'));
   else if (schState.sortBy === 'myscore') schools.sort((a, b) => {
@@ -277,11 +281,9 @@ export default function SchoolsTab() {
   if (favSet.size > 0) schools.sort((a, b) => Number(favSet.has(b.school.name)) - Number(favSet.has(a.school.name)));
 
   const filterCount = !Array.isArray(schState.selectedSchools) ? `${LAW_SCHOOLS.length}/${LAW_SCHOOLS.length}` : `${schState.selectedSchools.length}/${LAW_SCHOOLS.length}`;
-  const resultText = q ? `‘${searchQuery.trim()}’ ${filtered.length}개교` : `${schools.length}개교`;
+  const resultText = q ? `‘${searchQuery.trim()}’ ${schools.length}개교` : `${schools.length}개교`;
 
-  const selSetForChips = schState.selectedSchools === null
-    ? new Set(LAW_SCHOOLS.map((s) => s.name))
-    : new Set(schState.selectedSchools);
+  const selSetForChips = selected ?? new Set(LAW_SCHOOLS.map((s) => s.name));
   const groupMap = { '서울': [], '경기/인천': [], '지방': [] };
   LAW_SCHOOLS.forEach((s) => { const g = s.group || '지방'; (groupMap[g] || (groupMap[g] = [])).push({ name: s.name, selected: selSetForChips.has(s.name) }); });
   const groups = Object.entries(groupMap).filter(([, list]) => list.length).map(([name, list]) => ({ name, schools: list }));
@@ -306,18 +308,7 @@ export default function SchoolsTab() {
     <div className="stack">
       <PageHeader title="학교별 환산점수" meta={`2027학년도 모집요강 기준 · ${LAW_SCHOOLS.length}개교 정량 환산`} />
 
-      {handoff && (
-        <div className="notice notice-accent handoff-note" role="status">
-          <span className="notice-icon"><Check aria-hidden="true" /></span>
-          <div className="notice-copy">
-            <strong className="notice-title">계산기 점수를 가져왔어요</strong>
-            <span className="notice-text">
-              {handoff.year}학년도 언어이해 {handoff.eonStd.toFixed(1)} · 추리논증 {handoff.chuStd.toFixed(1)} (백분위 포함)
-              {gpaMissing ? ' · 학점을 입력하면 25개교 환산이 완성돼요' : (engMissing ? ' · 영어 점수를 넣으면 영어 반영 학교도 완성돼요' : '')}
-            </span>
-          </div>
-        </div>
-      )}
+      <SchoolProgress rows={allRows} year={schState.leetYear} input={input} inputErrors={inputErrors} />
 
       <section className="card qs-panel" aria-labelledby="qs-title">
         <div className="card-head">

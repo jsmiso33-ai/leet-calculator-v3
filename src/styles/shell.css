@@ -145,6 +145,18 @@
   .bottom-nav-item:focus-visible { outline-offset: -4px; border-radius: var(--r-md); }
 }
 
+@media (max-width: 359px) {
+  .brand { gap: 6px; font-size: var(--fs-14); }
+  .app-header-inner { gap: 4px; }
+  .header-actions { gap: 0; }
+  .bottom-nav-item span { font-weight: 500; letter-spacing: -0.06em; }
+}
+@media (min-width: 900px) and (max-width: 1023px) {
+  .app-header-inner { gap: 16px; }
+  .top-tab { padding-inline: 8px; }
+  .header-account { display: none; }
+}
+
 /* ── Page frame ───────────────────────────────────────────────────────── */
 /* pageFadeIn: 처음 열 때 상단 바·본문·푸터가 살며시 나타난다 */
 .app-header,
