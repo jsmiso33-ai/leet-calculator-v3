@@ -16,6 +16,8 @@ import html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://leet-calculator.site"
 TODAY = "2026-08-02"
+# 일괄 갱신(TODAY) 뒤에 내용을 따로 고친 쪽의 날짜. 다음 일괄 갱신 때 비운다.
+UPDATED = {k: "2026-12-24" for k in ("/", "/schools/korea/", "/guide/standard-score/", "/guide/conversion-formulas/", "/faq/")}
 FORMULA_YEAR = "2027"  # 반영비율·환산식 기준 학년도 (adm 필드는 별개로 실제 2026학년도 합격자 결과)
 
 # ---------------------------------------------------------------------------
@@ -234,6 +236,8 @@ def leet_method_text(s):
     label = s["adm"]["leet"]["label"]
     if s["name"] == "서울대":
         base = "서울대는 LEET를 표준점수가 아닌 <strong>백분위</strong>로 반영합니다(언어이해 40% + 추리논증 60% 가중)."
+    elif s["name"] == "고려대":
+        base = "고려대는 LEET를 표준점수가 아닌 <strong>백분위</strong>로 반영합니다. 언어이해·추리논증 백분위를 각각 모집요강 환산표에 대입해 더합니다(언어이해 80점 + 추리논증 120점, 만점 200점)."
     elif "표점합" in label:
         if s["leetMax"]:
             base = f"언어이해·추리논증 <strong>표준점수의 합(표점합)</strong>을 환산표에 대입해 LEET 환산점수(만점 {s['leetMax']}점)를 산출합니다."
@@ -256,6 +260,7 @@ def page_html(s, others_same_group):
     keywords = (f"{name} 로스쿨,{name} 환산점수,{name} 로스쿨 커트라인,{full} 법학전문대학원,"
                 f"{name} LEET,{name} 로스쿨 입결,로스쿨 환산점수,LEET 환산")
     url = f"{SITE}/schools/{slug}/"
+    updated = UPDATED.get(f"/schools/{slug}/", TODAY)
 
     # 핵심 지표 카드
     leet50_disp = f'{fmt(leet["v"])}<span class="unit">{esc(leet["unit"])}</span>' if leet["unit"] else fmt(leet["v"])
@@ -325,7 +330,7 @@ def page_html(s, others_same_group):
     article_ld = {
         "@context": "https://schema.org", "@type": "Article",
         "headline": f"{name} 로스쿨 LEET 환산점수·커트라인 ({FORMULA_YEAR}학년도)",
-        "description": desc, "datePublished": "2026-05-30", "dateModified": TODAY,
+        "description": desc, "datePublished": "2026-05-30", "dateModified": updated,
         "author": {"@type": "Organization", "name": "LEET 표준점수 계산기"},
         "publisher": {"@type": "Organization", "name": "LEET 표준점수 계산기", "url": SITE + "/"},
         "mainEntityOfPage": url, "image": SITE + "/og-image.png", "inLanguage": "ko",
@@ -376,7 +381,7 @@ def page_html(s, others_same_group):
     <div>
       <h1 class="page-title">{esc(name)} 로스쿨 LEET 환산점수 · 커트라인</h1>
       <p class="page-lede">{esc(full)} 법학전문대학원의 1단계(정량) 전형에서 LEET·학점·영어가 어떻게 환산되는지, 그리고 2026학년도 합격자 점수가 어디서 형성됐는지 정리했습니다.</p>
-      <p class="page-meta">{FORMULA_YEAR}학년도 · {esc(s["group"])} 권역 · 최종 업데이트: {TODAY}</p>
+      <p class="page-meta">{FORMULA_YEAR}학년도 · {esc(s["group"])} 권역 · 최종 업데이트: {updated}</p>
     </div>
   </div>
   <div class="doc">
@@ -521,7 +526,8 @@ def hub_html():
 
 def build_sitemap():
     urls = []
-    def add(loc, freq, pri, mod=TODAY):
+    def add(loc, freq, pri):
+        mod = UPDATED.get(loc.removeprefix(SITE), TODAY)
         urls.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{mod}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{pri}</priority>\n  </url>")
     add(f"{SITE}/", "weekly", "1.0")
     add(f"{SITE}/schools/", "monthly", "0.9")
@@ -529,6 +535,7 @@ def build_sitemap():
         add(f"{SITE}/schools/{s['slug']}/", "monthly", "0.8")
     add(f"{SITE}/guide/standard-score/", "monthly", "0.8")
     add(f"{SITE}/guide/conversion-formulas/", "monthly", "0.8")
+    add(f"{SITE}/faq/", "monthly", "0.8")
     for y in range(2009, 2028):
         add(f"{SITE}/exams/{y}/", "yearly", "0.6")
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
