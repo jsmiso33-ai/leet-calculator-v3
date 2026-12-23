@@ -1,6 +1,5 @@
-/* 기출문제: 한 학년도가 한 줄. 넓은 화면은 신리트·구리트 표를 나란히, 좁으면 위아래로. */
-.exam-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.exam-table { margin-top: 8px; }
+/* 기출문제: 한 학년도가 한 줄, 최근 학년도부터 한 표로. */
+.exam-list { padding-top: 8px; }
 .exam-table td,
 .exam-table tbody th { height: 52px; padding-block: 6px; }
 .exam-year { color: var(--text-1); font-size: var(--fs-16); font-weight: 700; text-decoration: none; }
@@ -9,15 +8,9 @@
 .exam-table .exam-talk { width: 1%; text-align: right; white-space: nowrap; }
 .exam-talk .discussion-link { margin-right: -8px; }
 
-@media (max-width: 1199px) {
-  .exam-link svg { display: none; }
-}
-@media (max-width: 1023px) {
-  .exam-lists { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-}
 /* 휴대폰: 버튼 테두리를 걷고 글자만 남겨 한 줄에 네 파일과 토론이 모두 들어간다(누르는 칸은 44px) */
 @media (max-width: 599px) {
-  .exam-lists .card-head { padding: 20px 20px 0; }
+  .exam-link svg { display: none; }
   .exam-table :is(th, td) { padding-inline: 2px; }
   .exam-table :is(th, td):first-child { padding-left: 20px; }
   .exam-table :is(th, td):last-child { padding-right: 12px; }
