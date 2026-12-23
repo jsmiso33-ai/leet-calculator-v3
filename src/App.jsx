@@ -59,6 +59,9 @@ export default function App() {
     .filter((t) => !t.adminOnly || isAdmin)
     .map((t) => (t.id === 'daily' && !dailySeen ? { ...t, badge: 'NEW' } : t));
 
+  // 꺼 둔 탭을 가리키는 링크(/#exams 등)로 들어오면 계산기를 연다
+  useEffect(() => { if (!tabs.some((t) => t.id === activeTab)) setActiveTab('calc'); }, [activeTab]);
+
   useEffect(() => { track('page_view', { title: document.title }); }, []);
 
   useEffect(() => {

@@ -1,0 +1,204 @@
+/* 정적 페이지(학교·가이드·FAQ·학년도별 기출) 전용. 토큰·버튼·표·상단 바는 앱 것을 그대로 가져오고
+   여기에는 읽는 화면에만 필요한 것만 둔다. 산출물은 /pages.css (tools/pages-css.mjs). */
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@import "./shell.css";
+
+html { scroll-behavior: smooth; }
+
+/* ── 메뉴(링크판) ─────────────────────────────────────────────────────── */
+.top-tab,
+.bottom-nav-item { text-decoration: none; }
+.top-tab { position: relative; }
+.top-tab[aria-current] { color: var(--text-1); }
+.top-tab[aria-current]::after {
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  height: 2px;
+  background: var(--accent);
+  content: '';
+}
+@media (max-width: 899px) {
+  .bottom-nav-item { position: relative; }
+  .bottom-nav-item[aria-current] { color: var(--accent); }
+  .bottom-nav-item[aria-current]::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 28px;
+    height: 3px;
+    margin-left: -14px;
+    border-radius: 0 0 var(--r-pill) var(--r-pill);
+    background: var(--accent);
+    content: '';
+  }
+}
+
+/* ── 머리 ─────────────────────────────────────────────────────────────── */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 10px; color: var(--text-3); font-size: var(--fs-13); font-weight: 500; }
+.crumbs a { color: inherit; text-decoration: none; }
+.crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.crumbs > * + *::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 9px 0 7px;
+  border: solid var(--gray-400);
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-1px) rotate(45deg);
+  content: '';
+}
+.page-lede { max-width: 46em; margin-top: 10px; color: var(--text-2); font-size: var(--fs-16); line-height: 1.65; }
+.page-lede + .page-meta { margin-top: 10px; }
+
+/* ── 본문 + 옆단 ──────────────────────────────────────────────────────── */
+.doc { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; align-items: start; }
+.doc-main { grid-column: 1; grid-row: 1; min-width: 0; }
+.doc-side { position: sticky; top: calc(var(--header-h) + 16px); grid-column: 2; grid-row: 1; }
+.doc-side.card,
+.doc-side .card { padding: 22px 24px 24px; }
+
+/* 넓은 화면에서는 소제목이 왼쪽, 내용이 오른쪽. 글줄이 한 번에 읽히는 길이로 유지된다. */
+.doc-section { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 12px 32px; padding: 28px; }
+.doc-section > h2,
+.doc-section > .school-head > h3 { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; letter-spacing: -0.01em; line-height: 1.45; text-wrap: wrap; }
+.doc-section .table { margin: -8px 0; }
+.doc-section .table :is(th, td):first-child { padding-left: 0; }
+.doc-section .table :is(th, td):last-child { padding-right: 0; }
+.doc-section .table tbody tr:hover { background: transparent; }
+.doc-section .table tbody th { color: var(--text-3); font-weight: 500; }
+.doc-section .table td { font-weight: 500; }
+.doc-section .table td.num { font-size: var(--fs-15); font-weight: 700; }
+
+.prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 46em; color: var(--text-2); font-size: var(--fs-16); line-height: 1.75; }
+.prose strong { color: var(--text-1); font-weight: 600; }
+.prose ul { display: grid; gap: 6px; padding-left: 18px; }
+.prose li::marker { color: var(--gray-400); }
+.prose .table { margin: 0; }
+.source { max-width: 60em; color: var(--text-4); font-size: var(--fs-13); line-height: 1.6; }
+.doc-main > .source,
+.app-main > .source { padding: 4px 4px 0; }
+
+.doc-stats { padding: 24px 8px; text-align: center; }
+.doc-stats .metric { justify-items: center; }
+.doc-stats .metric-value { font-size: var(--fs-28); letter-spacing: -0.02em; }
+.doc-stats .unit { margin-left: 2px; color: var(--text-3); font-size: var(--fs-14); font-weight: 500; letter-spacing: 0; }
+
+/* 참고·예시·공식: 한 단계 가라앉은 면 */
+.callout,
+.formula { padding: 14px 18px; border-radius: var(--r-md); background: var(--surface-sunken); font-size: var(--fs-15); line-height: 1.7; }
+.callout { display: grid; gap: 4px; }
+.callout-label,
+.formula-label { display: block; color: var(--text-3); font-size: var(--fs-13); font-weight: 600; }
+.formula { color: var(--text-1); font-weight: 500; font-variant-numeric: tabular-nums; }
+.callout-warning { display: flex; gap: 10px; background: var(--warning-weak); color: var(--warning); font-size: var(--fs-14); }
+.callout-warning svg { width: 18px; height: 18px; margin-top: 3px; }
+
+/* ── 질문과 답 ────────────────────────────────────────────────────────── */
+.qa { display: grid; gap: 6px; }
+.qa + .qa { padding-top: 18px; border-top: 1px solid var(--line); }
+.prose > .qa + .qa { margin-top: 4px; }
+.qa-q { color: var(--text-1); font-size: var(--fs-16); font-weight: 700; line-height: 1.5; }
+.qa-a { font-size: var(--fs-15); line-height: 1.75; }
+.faq-list + .source { margin-top: 12px; }
+.faq-list .doc-section { grid-template-columns: 264px minmax(0, 1fr); }
+.faq-list .card + .card { border-top: 1px solid var(--line); border-radius: 0; }
+.faq-list .card:first-child { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.faq-list .card:last-child { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+
+/* ── 옆단: 계산기로 · 목차 · 함께 볼 글 ───────────────────────────────── */
+.doc-cta { display: grid; gap: 6px; }
+.doc-cta p { color: var(--text-3); font-size: var(--fs-14); line-height: 1.6; }
+.doc-cta .btn { margin-top: 12px; }
+.doc-links { display: grid; margin-top: 8px; list-style: none; }
+.doc-links li + li { border-top: 1px solid var(--line); }
+.doc-links.is-bare { margin-top: 0; }
+.doc-links.is-bare li:first-child a { padding-top: 0; }
+.doc-links a { display: block; padding: 11px 0; color: var(--text-1); font-size: var(--fs-15); font-weight: 600; line-height: 1.45; text-decoration: none; }
+.doc-links a:hover { color: var(--accent); text-decoration: underline; }
+.doc-links .desc { margin: -6px 0 12px; color: var(--text-3); font-size: var(--fs-13); line-height: 1.55; }
+.doc-links li:last-child > :last-child { padding-bottom: 0; margin-bottom: 0; }
+.side-chips { margin-top: 12px; }
+.side-chips + .card-meta { display: block; margin: 16px 0 -2px; }
+.chip { text-decoration: none; }
+a.chip:hover { box-shadow: inset 0 0 0 1px var(--accent-line); color: var(--accent); }
+.chip[aria-current] { background: var(--accent-weak); box-shadow: inset 0 0 0 1px var(--accent-line); color: var(--accent); font-weight: 600; }
+.school-toc .card-meta { margin: 14px 0 8px; }
+.school-toc .chip-row { gap: 6px; }
+.doc-toc ol { margin-top: 10px; padding: 0; list-style: none; counter-reset: toc; }
+.doc-toc ol a { display: flex; gap: 8px; padding: 7px 0; color: var(--text-2); font-size: var(--fs-15); font-weight: 500; line-height: 1.45; text-decoration: none; }
+.doc-toc ol a::before { flex: none; width: 1em; color: var(--text-4); font-variant-numeric: tabular-nums; counter-increment: toc; content: counter(toc) '.'; }
+.doc-toc ol a:hover { color: var(--accent); }
+
+/* ── 환산식 총정리 ────────────────────────────────────────────────────── */
+.region { display: grid; gap: 12px; }
+.region + .region { margin-top: 20px; }
+.region-title { padding: 4px 4px 0; color: var(--text-1); font-size: var(--fs-20); font-weight: 700; letter-spacing: -0.02em; }
+.school-head { display: grid; align-content: start; gap: 4px; }
+.doc-section > .school-head > h3 { font-size: var(--fs-20); letter-spacing: -0.02em; }
+.school-head p { color: var(--text-3); font-size: var(--fs-13); line-height: 1.55; }
+.formula-block { display: grid; gap: 8px; font-size: var(--fs-15); }
+.formula-block h4 { color: var(--text-1); font-size: var(--fs-15); }
+.spec-table tbody th { width: 9.5em; }
+
+/* ── 학교 목록 ────────────────────────────────────────────────────────── */
+.hub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.hub-table { margin-top: 4px; table-layout: fixed; }
+.hub-table th:nth-child(1) { width: 46%; }
+.hub-table th:nth-child(2) { width: 24%; }
+.hub-table tbody th { position: relative; }
+.hub-table tbody th a { color: var(--text-1); font-size: var(--fs-15); font-weight: 600; text-decoration: none; }
+.hub-table tbody th a::after { position: absolute; inset: 0; content: ''; }
+.hub-table tbody th a:hover { color: var(--accent); text-decoration: underline; }
+.hub-table tbody th a:focus-visible { outline: none; }
+.hub-table tbody th a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
+.app-main > .notice { margin-bottom: 16px; }
+
+/* ── 학년도별 기출 ────────────────────────────────────────────────────── */
+.exam-files { display: grid; grid-template-columns: 1fr 1fr; padding: 24px 0; }
+.exam-file { display: grid; gap: 14px; min-width: 0; padding: 0 28px; }
+.exam-file + .exam-file { box-shadow: inset 1px 0 0 var(--line); }
+.exam-file h2 { font-size: var(--fs-17); }
+.exam-file-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.prevnext { display: flex; justify-content: space-between; gap: 12px; }
+.prevnext .is-next { margin-left: auto; }
+
+@media (max-width: 1199px) {
+  .doc-section,
+  .faq-list .doc-section { grid-template-columns: minmax(0, 1fr); }
+  .doc { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (max-width: 1023px) {
+  .doc,
+  .hub { grid-template-columns: minmax(0, 1fr); }
+  /* 한 단: 목차(문서에서 앞)는 본문 위에, 계산기·관련 글(문서에서 뒤)은 본문 아래에 놓인다 */
+  .doc-main,
+  .doc-side { position: static; grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 899px) {
+  .doc,
+  .hub,
+  .stack { gap: 12px; }
+  .doc-section { padding: 20px; }
+  .doc-side.card,
+  .doc-side .card { padding: 20px; }
+}
+@media (max-width: 599px) {
+  .page-lede { font-size: var(--fs-15); }
+  .doc-stats { padding: 18px 0; }
+  .doc-stats .metric { padding: 0 6px; }
+  .doc-stats .metric-label { white-space: normal; }
+  .doc-stats .metric-value { font-size: var(--fs-20); }
+  .prose { font-size: var(--fs-15); line-height: 1.7; }
+  .exam-files { grid-template-columns: 1fr; gap: 20px; padding: 20px 0; }
+  .exam-file { padding: 0 20px; }
+  .exam-file + .exam-file { padding-top: 20px; box-shadow: inset 0 1px 0 var(--line); }
+  .hub .card-head { padding: 20px 20px 0; }
+  .hub-table :is(th, td) { padding-inline: 8px; }
+  .hub-table :is(th, td):first-child { padding-left: 20px; }
+  .hub-table :is(th, td):last-child { padding-right: 20px; }
+  .spec-table tbody th { width: 7.5em; }
+}

@@ -8,6 +8,7 @@
     "build": "vite build && node tools/copy-static.mjs",
     "preview": "vite preview",
     "build:site-css": "tailwindcss -i ./src/site-tailwind.css -o ./site-tailwind.css --minify",
+    "pages": "python tools/gen_school_pages.py && node tools/page-shell.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "repository": {

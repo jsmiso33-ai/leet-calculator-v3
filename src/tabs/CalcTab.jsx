@@ -181,7 +181,10 @@ export default function CalcTab() {
               onChange={(year) => setYears({ selectedYears, heroYear: year })} />
           )}
           <div className="calc-total-block">
-            <p className="calc-total-label">{hasHero ? `${heroYear}학년도 표준점수 합계` : prompt}</p>
+            <p className="calc-total-label">
+              {hasHero ? `${heroYear}학년도 표준점수 합계` : prompt}
+              {heroEstimated && <span className="calc-total-est"> · *는 추정값</span>}
+            </p>
             <p className={'calc-total' + (hasHero ? '' : ' is-empty')} aria-hidden="true">
               {hasHero && animTotal != null ? animTotal.toFixed(1) : '—'}
               {heroEstimated && <span className="calc-total-mark">*</span>}
@@ -196,15 +199,11 @@ export default function CalcTab() {
             <SubjectResult tone="chu" label="추리논증" score={heroResult?.chu} />
           </dl>
 
-          {heroEstimated && <p className="calc-note">* 표에 없는 구간을 보정한 추정값</p>}
-          {hasHero && (
-            <>
-              <p className="calc-hint">{missingPct ? `${missingPct} 백분위가 필요한 학교는 환산 보류` : '두 영역의 표준점수와 백분위를 사용해요'}</p>
-              <button type="button" className="btn btn-primary btn-lg btn-block calc-cta" onClick={continueToSchools}>
-                {heroYear}학년도 점수로 학교별 환산<ArrowRight aria-hidden="true" />
-              </button>
-            </>
-          )}
+          {/* 입력 전에도 자리를 잡아 둔다: 치는 동안 카드가 커지면 왼쪽 입력칸이 함께 밀린다 */}
+          <p className="calc-hint">{hasHero && missingPct ? `${missingPct} 백분위가 필요한 학교는 환산 보류` : '두 영역의 표준점수와 백분위를 사용해요'}</p>
+          <button type="button" className="btn btn-primary btn-lg btn-block calc-cta" disabled={!hasHero} onClick={continueToSchools}>
+            {heroYear ? `${heroYear}학년도 점수로 학교별 환산` : '학교별 환산'}<ArrowRight aria-hidden="true" />
+          </button>
         </section>
         <TimerCard />
       </div>

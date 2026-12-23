@@ -9,14 +9,14 @@ related_targets: ["src/App.jsx"]
 
 ## Scope and mode
 
-- Scope: `index.html` 아래 React SPA 전 화면 — 상단 바·탭, 표준점수 계산, 기출 풀이 기록(문항별 채점 포함), 학교별 환산점수, 입시결과 비교, 로그인·의견 대화상자, 타이머 독, 토스트·확인창, 푸터. 정적 SEO 페이지(schools/·guide/·faq/·exams/)는 다음 단계.
+- Scope: `index.html` 아래 React SPA 전 화면 — 상단 바·탭, 표준점수 계산, 기출 풀이 기록(문항별 채점 포함), 학교별 환산점수, 입시결과 비교, 로그인·의견 대화상자, 타이머 독, 토스트·확인창, 푸터. 정적 SEO 페이지(schools/·guide/·faq/·exams/)도 2026-12-24부터 같은 토큰·머리·푸터를 쓴다(DESIGN.md '정적 페이지').
 - Mode: Operate. 성공 = 원점수 두 개를 넣고 몇 초 안에 믿을 수 있는 표점·백분위를 얻고, 같은 점수로 25개교 환산과 작년 합격선 비교까지 끊김 없이 이어가는 것.
 
 ## Audience, task, constraints
 
 - 성적 발표 직후의 지원 판단(짧고 강렬함) + 준비 기간의 반복 사용(기록·타이머) — 둘 다 동등.
 - 사용 장면: 낮에는 도서관·카페 노트북, 밤에는 집에서 휴대폰. 밝은 화면이 기본(다크 모드는 보류), 토큰은 다크 대응 가능하게.
-- 유지: 계산 로직·데이터·localStorage 키·GA/자체 분석 이벤트·SEO head·주소(#탭 없음, 단일 페이지). 감청 #1D3F8F.
+- 유지: 계산 로직·데이터·localStorage 키·GA/자체 분석 이벤트·SEO head·주소(단일 페이지. 정적 페이지에서 /#schools 처럼 들어오면 그 탭을 열고 #을 지운다). 감청 #1D3F8F.
 - 운영자 취향: 판정·결과·요약 블록 가운데 정렬, 줄글 설명 금지(짧은 라벨만), 장식은 상태 표시 수준까지.
 
 ## Chosen direction
@@ -25,7 +25,6 @@ related_targets: ["src/App.jsx"]
 
 ## Unresolved
 
-- 정적 SEO 페이지를 같은 토큰으로 맞추는 작업(다음 단계).
 - 다크 모드(보류).
 
 ## Direction contract

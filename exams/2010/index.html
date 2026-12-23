@@ -25,7 +25,7 @@
 
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
 
 <script type="application/ld+json">
 {
@@ -56,187 +56,109 @@
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" /></noscript>
 
-<style>
-:root {
-  --bg: #FAFAF9; --bg-card: #FFFFFF; --bg-tint: #F1F5F9; --bg-subtle: #F4F4F5;
-  --ink: #18181B; --ink-soft: #27272A; --ink-mute: #71717A; --ink-tertiary: #A1A1AA;
-  --line: rgba(24, 24, 27, 0.06); --line-strong: rgba(24, 24, 27, 0.12);
-  --accent: #1D3F8F; --accent-hover: #16306E;
-  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04), 0 0 0 1px rgba(24, 24, 27, 0.05);
-  --radius-md: 8px; --radius-lg: 12px;
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; line-height: 1.6;
-  padding: 32px 24px 80px;
-}
-.container { max-width: 760px; margin: 0 auto; }
-.topnav {
-  display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 32px;
-}
-.topnav a { color: var(--ink-mute); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 150ms; }
-.topnav a:hover { color: var(--accent); }
-.topnav .brand { font-weight: 600; color: var(--ink); font-size: 14px; }
-header.page-header { margin-bottom: 32px; }
-.eyebrow { display: inline-block; font-size: 13px; color: var(--accent); font-weight: 600; margin-bottom: 12px; letter-spacing: 0.02em; }
-h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); margin-bottom: 16px; }
-.lede { font-size: 17px; color: var(--ink-soft); line-height: 1.7; }
-.meta-row { display: flex; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--ink-tertiary); flex-wrap: wrap; }
-.badge { background: var(--bg-subtle); color: var(--ink-mute); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
-
-.dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 8px 0 32px; }
-.dl-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-sm); }
-.dl-subj { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
-.dl-links { display: flex; flex-direction: column; gap: 8px; }
-.dl-btn { display: block; text-align: center; padding: 11px 14px; border-radius: var(--radius-md); font-weight: 600; font-size: 14px; text-decoration: none; transition: all 150ms; }
-.dl-q { background: var(--accent); color: #fff; }
-.dl-q:hover { background: var(--accent-hover); }
-.dl-a { background: var(--bg-subtle); color: var(--ink-soft); border: 1px solid var(--line-strong); }
-.dl-a:hover { background: var(--ink); color: #fff; }
-
-section.content { margin-bottom: 32px; }
-section.content h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 14px; }
-section.content p { color: var(--ink-soft); font-size: 16px; line-height: 1.75; margin-bottom: 12px; }
-section.content p strong { color: var(--ink); font-weight: 600; }
-.callout { background: var(--bg-card); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: var(--radius-md); margin: 16px 0; box-shadow: var(--shadow-sm); }
-.callout p { font-size: 15px; margin-bottom: 0; }
-.copyright-note { font-size: 13px; color: var(--ink-tertiary); line-height: 1.6; margin-top: 8px; }
-
-.prevnext { display: flex; justify-content: space-between; gap: 12px; margin: 32px 0; }
-.pn-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 0; }
-.pn-link:hover { color: var(--accent-hover); }
-
-.year-index { margin-top: 40px; padding: 22px 24px; background: var(--bg-tint); border-radius: var(--radius-lg); }
-.year-index .yi-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-mute); margin-bottom: 14px; }
-.yi-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-.yi-grid a, .yi-grid .yi-cur { display: inline-block; padding: 6px 12px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; text-decoration: none; }
-.yi-grid a { background: var(--bg-card); color: var(--accent); border: 1px solid var(--line); }
-.yi-grid a:hover { background: var(--accent); color: #fff; }
-.yi-grid .yi-cur { background: var(--ink); color: #fff; }
-
-.cta-section { margin-top: 40px; padding: 36px 32px; background: var(--ink); color: white; border-radius: var(--radius-lg); text-align: center; }
-.cta-section h2 { font-size: 22px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.02em; color: #fff; }
-.cta-section p { color: rgba(255,255,255,0.7); margin-bottom: 22px; font-size: 15px; }
-.cta-btn { display: inline-block; padding: 13px 30px; background: var(--accent); color: white; text-decoration: none; border-radius: var(--radius-md); font-weight: 600; font-size: 15px; transition: background 150ms; }
-.cta-btn:hover { background: var(--accent-hover); }
-.related { margin-top: 32px; padding: 22px 26px; background: var(--bg-tint); border-radius: var(--radius-lg); }
-.related-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-mute); margin-bottom: 12px; }
-.related a { display: block; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
-footer { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-tertiary); text-align: center; }
-footer a { color: var(--ink-mute); text-decoration: none; }
-@media (max-width: 640px) {
-  body { padding: 20px 16px 60px; }
-  h1 { font-size: 25px; }
-  .lede { font-size: 16px; }
-  .dl-grid { grid-template-columns: 1fr; }
-  .dl-btn { padding: 14px; font-size: 15px; }
-  .yi-grid a, .yi-grid .yi-cur { padding: 9px 14px; font-size: 15px; }
-  .pn-link { font-size: 16px; }
-  .cta-section { padding: 30px 20px; }
-}
-</style>
+<meta name="theme-color" content="#1D3F8F" />
+<link rel="stylesheet" href="/pages.css" />
 </head>
 <body>
-<div class="container">
-
-  <nav class="topnav">
-    <a href="/">← 메인으로</a>
-    <span class="brand">LEET 표준점수 계산기</span>
-  </nav>
-
-  <header class="page-header">
-    <span class="eyebrow">LEET 기출문제 다운로드</span>
-    <h1>2010학년도 LEET 기출문제 · 정답 PDF</h1>
-    <p class="lede">
-      2010학년도 법학적성시험(LEET) <strong>언어이해</strong>와 <strong>추리논증</strong> 기출문제와 정답을
-      PDF로 무료 다운로드할 수 있습니다. 아래 버튼을 누르면 새 탭에서 PDF가 열립니다.
-    </p>
-    <div class="meta-row">
-      <span class="badge">구리트 (2009–2019)</span>
-      <span class="badge">언어이해 · 추리논증</span>
-      <span class="badge">문제 + 정답</span>
+<!--shell:top exams-->
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="app-header">
+  <div class="app-header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">L</span><span>LEET 표준점수 계산기</span></a>
+    <nav class="top-tabs" aria-label="메뉴">
+      <a class="top-tab" href="/">계산기</a>
+      <a class="top-tab" href="/#exams" aria-current="true">기출문제</a>
+      <a class="top-tab" href="/#log">풀이 기록</a>
+      <a class="top-tab" href="/#schools">학교별 환산</a>
+      <a class="top-tab" href="/#admission">입시결과</a>
+    </nav>
+  </div>
+</header>
+<!--/shell:top-->
+<main class="app-main" id="main" tabindex="-1">
+  <nav class="crumbs" aria-label="현재 위치"><a href="/">계산기</a><a href="/#exams">기출문제</a><span aria-current="page">2010학년도</span></nav>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">2010학년도 LEET 기출문제 · 정답 PDF</h1>
+      <p class="page-lede">2010학년도 법학적성시험(LEET) <strong>언어이해</strong>와 <strong>추리논증</strong> 기출문제와 정답을 PDF로 무료 다운로드할 수 있습니다. 아래 버튼을 누르면 새 탭에서 PDF가 열립니다.</p>
+      <p class="page-meta">구리트 (2009–2019) · 언어이해 · 추리논증 · 문제 + 정답</p>
     </div>
-  </header>
-
-  <div class="dl-grid">
-    <div class="dl-card">
-      <div class="dl-subj">언어이해</div>
-      <div class="dl-links">
-        <a class="dl-btn dl-q" href="../2010학년도%20언어이해.pdf" target="_blank" rel="noopener">📄 문제 PDF</a>
-        <a class="dl-btn dl-a" href="../2010학년도%20언어이해%20정답.pdf" target="_blank" rel="noopener">✓ 정답 PDF</a>
+  </div>
+  <div class="doc">
+    <div class="doc-main stack">
+      <div class="card exam-files">
+      <section class="exam-file">
+        <h2><span class="dot-label tone-eon">언어이해</span></h2>
+        <div class="exam-file-links">
+          <a class="btn btn-weak" href="../2010학년도%20언어이해.pdf" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>문제 PDF</a>
+          <a class="btn btn-secondary" href="../2010학년도%20언어이해%20정답.pdf" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>정답 PDF</a>
+        </div>
+      </section>
+      <section class="exam-file">
+        <h2><span class="dot-label tone-chu">추리논증</span></h2>
+        <div class="exam-file-links">
+          <a class="btn btn-weak" href="../2010학년도%20추리논증.pdf" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>문제 PDF</a>
+          <a class="btn btn-secondary" href="../2010학년도%20추리논증%20정답.pdf" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>정답 PDF</a>
+        </div>
+      </section>
       </div>
+      <section class="card doc-section">
+        <h2>2010학년도 LEET 표준점수 기준</h2>
+        <div class="prose">
+          <p>이 시험은 <strong>구리트(2009–2019)</strong> 시기에 해당합니다. 언어이해·추리논증 모두 평균 50, 표준편차 10을 기준으로 표준점수가 산출됩니다.</p>
+          <table class="table">
+            <thead><tr><th scope="col">영역</th><th scope="col" class="num">평균</th><th scope="col" class="num">표준편차</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="dot-label tone-eon">언어이해</span></th><td class="num">50</td><td class="num">10</td></tr>
+              <tr><th scope="row"><span class="dot-label tone-chu">추리논증</span></th><td class="num">50</td><td class="num">10</td></tr>
+            </tbody>
+          </table>
+          <p>기출을 풀고 채점했다면, 원점수를 입력해 2010학년도 기준 표준점수·백분위·표점합으로 환산해볼 수 있습니다.</p>
+        </div>
+      </section>
+      <nav class="prevnext" aria-label="앞뒤 학년도"><a class="btn btn-secondary" href="/exams/2009/"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>2009학년도</a><a class="btn btn-secondary is-next" href="/exams/2011/">2011학년도<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></nav>
+      <p class="source">※ 법학적성시험 문제·정답의 저작권 및 출판권은 법학전문대학원협의회에 있습니다.</p>
     </div>
-    <div class="dl-card">
-      <div class="dl-subj">추리논증</div>
-      <div class="dl-links">
-        <a class="dl-btn dl-q" href="../2010학년도%20추리논증.pdf" target="_blank" rel="noopener">📄 문제 PDF</a>
-        <a class="dl-btn dl-a" href="../2010학년도%20추리논증%20정답.pdf" target="_blank" rel="noopener">✓ 정답 PDF</a>
-      </div>
-    </div>
+    <aside class="doc-side stack">
+    <section class="card doc-cta">
+      <h2 class="card-title">2010학년도 원점수로 표준점수 환산</h2>
+      <p>원점수만 입력하면 표준점수·백분위·표점합, 그리고 25개 로스쿨 환산점수까지 한 번에.</p>
+      <a class="btn btn-primary btn-lg btn-block" href="/">계산기로 이동<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+    </section>
+    <nav class="card" aria-label="전체 학년도 기출">
+      <h2 class="card-title">전체 학년도 기출 (2009–2027)</h2>
+      <div class="chip-row side-chips"><a class="chip" href="/exams/2027/">2027</a><a class="chip" href="/exams/2026/">2026</a><a class="chip" href="/exams/2025/">2025</a><a class="chip" href="/exams/2024/">2024</a><a class="chip" href="/exams/2023/">2023</a><a class="chip" href="/exams/2022/">2022</a><a class="chip" href="/exams/2021/">2021</a><a class="chip" href="/exams/2020/">2020</a><a class="chip" href="/exams/2019/">2019</a><a class="chip" href="/exams/2018/">2018</a><a class="chip" href="/exams/2017/">2017</a><a class="chip" href="/exams/2016/">2016</a><a class="chip" href="/exams/2015/">2015</a><a class="chip" href="/exams/2014/">2014</a><a class="chip" href="/exams/2013/">2013</a><a class="chip" href="/exams/2012/">2012</a><a class="chip" href="/exams/2011/">2011</a><a class="chip" href="/exams/2010/" aria-current="page">2010</a><a class="chip" href="/exams/2009/">2009</a></div>
+    </nav>
+    <nav class="card" aria-label="함께 보면 좋은 가이드">
+      <h2 class="card-title">함께 보면 좋은 가이드</h2>
+      <ul class="doc-links">
+        <li><a href="/guide/standard-score/">LEET 표준점수 계산법 완벽 정리</a></li>
+        <li><a href="/guide/conversion-formulas/">25개 로스쿨 LEET 환산식 총정리</a></li>
+      </ul>
+    </nav>
+    </aside>
   </div>
-
-  <section class="content">
-    <h2>2010학년도 LEET 표준점수 기준</h2>
-    <p>이 시험은 <strong>구리트(2009–2019)</strong> 시기에 해당합니다. 언어이해·추리논증 모두 평균 50, 표준편차 10을 기준으로 표준점수가 산출됩니다.</p>
-    <div class="callout">
-      <p>언어이해 — 평균 <strong>50</strong> · 표준편차 <strong>10</strong> &nbsp;|&nbsp;
-         추리논증 — 평균 <strong>50</strong> · 표준편차 <strong>10</strong></p>
-    </div>
-    <p>기출을 풀고 채점했다면, 원점수를 입력해 2010학년도 기준 표준점수·백분위·표점합으로 환산해볼 수 있습니다.</p>
-  </section>
-
-  <nav class="prevnext">
-      <a class="pn-link pn-prev" href="/exams/2009/">← 2009학년도</a>
-      <a class="pn-link pn-next" href="/exams/2011/">2011학년도 →</a>
-  </nav>
-
-  <section class="cta-section">
-    <h2>2010학년도 원점수로 표준점수 환산</h2>
-    <p>원점수만 입력하면 표준점수·백분위·표점합, 그리고 25개 로스쿨 환산점수까지 한 번에.</p>
-    <a class="cta-btn" href="/">계산기로 이동 →</a>
-  </section>
-
-  <div class="year-index">
-    <div class="yi-label">전체 학년도 기출 (2009–2027)</div>
-    <div class="yi-grid">
-        <a href="/exams/2009/">2009</a>
-        <span class="yi-cur">2010</span>
-        <a href="/exams/2011/">2011</a>
-        <a href="/exams/2012/">2012</a>
-        <a href="/exams/2013/">2013</a>
-        <a href="/exams/2014/">2014</a>
-        <a href="/exams/2015/">2015</a>
-        <a href="/exams/2016/">2016</a>
-        <a href="/exams/2017/">2017</a>
-        <a href="/exams/2018/">2018</a>
-        <a href="/exams/2019/">2019</a>
-        <a href="/exams/2020/">2020</a>
-        <a href="/exams/2021/">2021</a>
-        <a href="/exams/2022/">2022</a>
-        <a href="/exams/2023/">2023</a>
-        <a href="/exams/2024/">2024</a>
-        <a href="/exams/2025/">2025</a>
-        <a href="/exams/2026/">2026</a>
-        <a href="/exams/2027/">2027</a>
-    </div>
+</main>
+<!--shell:bottom exams-->
+<footer class="app-footer">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="가이드">
+      <strong>가이드</strong>
+      <a href="/guide/standard-score/">LEET 표준점수 계산법 정리</a>
+      <a href="/guide/conversion-formulas/">25개 로스쿨 환산식 정리</a>
+      <a href="/schools/">학교별 환산점수·커트라인</a>
+      <a href="/faq/">자주 묻는 질문</a>
+    </nav>
+    <p class="footer-legal"><span>LEET 표준점수 계산기 · 개인이 운영하는 무료 서비스</span></p>
   </div>
-
-  <div class="related">
-    <div class="related-label">함께 보면 좋은 가이드</div>
-    <a href="/guide/standard-score/">LEET 표준점수 계산법 완벽 정리 →</a>
-    <a href="/guide/conversion-formulas/">25개 로스쿨 LEET 환산식 총정리 →</a>
-  </div>
-
-  <footer>
-    <p>※ 법학적성시험 문제·정답의 저작권 및 출판권은 법학전문대학원협의회에 있습니다.</p>
-    <p style="margin-top: 8px;"><a href="/">← LEET 표준점수 계산기로 돌아가기</a></p>
-  </footer>
-
-</div>
+</footer>
+<nav class="bottom-nav" aria-label="메뉴" style="--n:5">
+  <a class="bottom-nav-item" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calculator" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg><span>계산기</span></a>
+  <a class="bottom-nav-item" href="/#exams" aria-current="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><span>기출문제</span></a>
+  <a class="bottom-nav-item" href="/#log"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-pen" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg><span>풀이 기록</span></a>
+  <a class="bottom-nav-item" href="/#schools"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-school" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M18 4.933V21"></path><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"></path><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"></path><path d="M6 4.933V21"></path><circle cx="12" cy="9" r="2"></circle></svg><span>학교별 환산</span></a>
+  <a class="bottom-nav-item" href="/#admission"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg><span>입시결과</span></a>
+</nav>
+<!--/shell:bottom-->
 </body>
 </html>

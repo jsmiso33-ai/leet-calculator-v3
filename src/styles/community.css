@@ -53,8 +53,6 @@
 .discussion-link:hover { background: var(--accent-weak); }
 .discussion-link svg { width: 16px; height: 16px; }
 .sc-head .discussion-link { margin: -6px 0 0 auto; }
-.exam-card-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.exam-card-head .discussion-link { padding-inline: 4px; }
 .qg-wrong .wrong-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .wrong-topic { min-width: 40px; font-variant-numeric: tabular-nums; background: var(--surface); }
 .wrong-topic:hover { box-shadow: inset 0 0 0 1px var(--accent); }

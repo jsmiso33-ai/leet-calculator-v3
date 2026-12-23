@@ -11,7 +11,8 @@
   .calc-hero { grid-template-rows: 1fr auto; }
   .calc-result { grid-column: 2; grid-row: 1 / -1; }
   .calc-hero .timer-card { grid-column: 1; grid-row: 2; }
-  .calc-hero .calc-input { align-content: space-between; }
+  /* 결과 카드와 바닥이 맞는 높이. 남는 자리를 칸 사이에 나누면 오류 문구가 뜰 때 칸이 움직인다 */
+  .calc-hero .score-box { height: 99px; }
 }
 
 /* ── 원점수 입력 ─────────────────────────────────────────────────────── */
@@ -131,7 +132,6 @@
 @media (prefers-reduced-motion: reduce) {
   .calc-cta:active:not(:disabled) { transform: none; }
 }
-.calc-note { display: grid; gap: 2px; margin-top: 12px; color: var(--text-4); font-size: var(--fs-12); text-align: center; }
 
 /* ── 실전 타이머 띠 ─────────────────────────────────────────────────── */
 .timer-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 16px 14px 24px; }

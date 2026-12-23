@@ -1,13 +1,5 @@
-/* 현재 꺼 둔 탭(오늘의 지문·기출문제)의 최소 스타일. 다시 켜면 이 파일부터 손볼 것.
+/* 현재 꺼 둔 탭(오늘의 지문)의 최소 스타일. 다시 켜면 이 파일부터 손볼 것.
    오늘의 지문은 tw: 유틸(site-tailwind.css)도 함께 쓴다(DailyTab.jsx가 불러옴). */
-
-/* 기출문제 */
-.exams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.exam-card { display: grid; gap: 10px; padding: 18px 20px; }
-.exam-year { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; text-decoration: none; }
-.exam-year:hover { color: var(--accent); }
-.exam-row { display: flex; align-items: center; gap: 6px; }
-.exam-subj { flex: 1 1 auto; color: var(--text-2); font-size: var(--fs-14); font-weight: 600; }
 
 /* 오늘의 지문 */
 #tab-daily .input-area { padding: 24px; border-radius: var(--r-lg); background: var(--surface); }

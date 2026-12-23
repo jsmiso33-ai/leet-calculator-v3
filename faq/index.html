@@ -113,169 +113,111 @@
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" media="print" onload="this.media='all'" />
 <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" /></noscript>
 
-<style>
-:root {
-  --bg: #FAFAF9; --bg-card: #FFFFFF; --bg-tint: #F1F5F9; --bg-subtle: #F4F4F5;
-  --ink: #18181B; --ink-soft: #27272A; --ink-mute: #71717A; --ink-tertiary: #A1A1AA;
-  --line: rgba(24,24,27,0.06); --accent: #1D3F8F; --accent-hover: #16306E;
-  --shadow-sm: 0 1px 2px rgba(24,24,27,0.04), 0 0 0 1px rgba(24,24,27,0.05);
-  --radius-md: 8px; --radius-lg: 12px;
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; line-height: 1.6;
-  padding: 32px 24px 80px;
-}
-.container { max-width: 760px; margin: 0 auto; }
-.topnav {
-  display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 32px;
-}
-.topnav a { color: var(--ink-mute); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 150ms; }
-.topnav a:hover { color: var(--accent); }
-.topnav .brand { font-weight: 600; color: var(--ink); font-size: 14px; }
-header.page-header { margin-bottom: 40px; }
-.eyebrow { display: inline-block; font-size: 13px; color: var(--accent); font-weight: 600; margin-bottom: 12px; letter-spacing: 0.02em; }
-h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 16px; }
-.lede { font-size: 17px; color: var(--ink-soft); line-height: 1.7; }
-.meta-row { display: flex; gap: 16px; margin-top: 16px; font-size: 13px; color: var(--ink-tertiary); }
-
-.faq-list { display: flex; flex-direction: column; gap: 14px; }
-.faq-item {
-  background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: 22px 24px; box-shadow: var(--shadow-sm);
-}
-.faq-q {
-  font-weight: 600; color: var(--ink); font-size: 17px; margin-bottom: 12px;
-  display: flex; align-items: flex-start; gap: 10px;
-}
-.faq-q::before {
-  content: 'Q'; flex-shrink: 0; width: 24px; height: 24px; background: var(--accent);
-  color: white; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 700; font-family: var(--font-mono); margin-top: 1px;
-}
-.faq-a { color: var(--ink-soft); font-size: 15.5px; line-height: 1.78; padding-left: 34px; }
-.faq-a a { color: var(--accent); text-decoration: none; font-weight: 500; }
-.faq-a strong { color: var(--ink); font-weight: 600; }
-
-.cta-section {
-  margin-top: 56px; padding: 40px 32px; background: var(--ink); color: white;
-  border-radius: var(--radius-lg); text-align: center;
-}
-.cta-section h2 { font-size: 24px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.02em; }
-.cta-section p { color: rgba(255,255,255,0.7); margin-bottom: 24px; font-size: 15px; }
-.cta-btn {
-  display: inline-block; padding: 14px 32px; background: var(--accent); color: white;
-  text-decoration: none; border-radius: var(--radius-md); font-weight: 600; font-size: 15px; transition: background 150ms;
-}
-.cta-btn:hover { background: var(--accent-hover); }
-
-.related { margin-top: 48px; padding: 24px 28px; background: var(--bg-tint); border-radius: var(--radius-lg); }
-.related-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-mute); margin-bottom: 12px; }
-.related a { display: block; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 16px; margin-bottom: 4px; }
-.related .desc { font-size: 14px; color: var(--ink-mute); margin-bottom: 14px; }
-
-footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-tertiary); text-align: center; }
-footer a { color: var(--ink-mute); text-decoration: none; }
-
-@media (max-width: 640px) {
-  body { padding: 20px 16px 60px; }
-  h1 { font-size: 26px; }
-  .cta-section { padding: 32px 20px; }
-}
-</style>
+<meta name="theme-color" content="#1D3F8F" />
+<link rel="stylesheet" href="/pages.css" />
 </head>
 <body>
-<div class="container">
-
-  <nav class="topnav">
-    <a href="/">← 메인으로</a>
-    <span class="brand">LEET 표준점수 계산기</span>
-  </nav>
-
-  <header class="page-header">
-    <span class="eyebrow">자주 묻는 질문</span>
-    <h1>LEET 자주 묻는 질문 (FAQ)</h1>
-    <p class="lede">
-      LEET 시험과 표준점수·백분위·표점합, 그리고 로스쿨 반영 방식에 대해 수험생들이 가장 많이 묻는 질문을 한 페이지에 모았습니다. 더 자세한 설명은 각 답변의 링크된 가이드에서 이어집니다.
-    </p>
-    <div class="meta-row">
-      <span>최종 업데이트: 2026-06-18</span>
-    </div>
-  </header>
-
-  <div class="faq-list">
-
-    <div class="faq-item">
-      <div class="faq-q">LEET(법학적성시험)는 어떤 시험인가요?</div>
-      <div class="faq-a">LEET(Legal Education Eligibility Test, 법학적성시험)는 <strong>법학전문대학원(로스쿨) 입학을 위한 적성시험</strong>으로 매년 1회 시행됩니다. 영역은 <strong>언어이해(30문항)</strong>, <strong>추리논증(40문항)</strong>, 그리고 <strong>논술</strong>로 구성됩니다. 합격 사정에는 주로 언어이해·추리논증의 표준점수가 사용되고, 논술은 학교마다 활용 방식이 다릅니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">LEET 표준점수는 어떻게 계산하나요?</div>
-      <div class="faq-a">표준점수는 <strong>(원점수 − 응시자 평균) ÷ 표준편차</strong>로 Z점수를 구한 뒤, 영역별 기준 표준편차를 곱하고 기준 평균을 더해 산출합니다. 신리트(2020학년도 이후) 기준 언어이해는 평균 45·표준편차 9, 추리논증은 평균 60·표준편차 12를 사용합니다. 직접 계산할 필요 없이 <a href="/">계산기</a>에 학년도와 원점수를 넣으면 자동 환산됩니다. 자세한 원리는 <a href="/guide/standard-score/">표준점수 계산법 가이드</a>를 참고하세요.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">원점수가 같으면 표준점수도 항상 같나요?</div>
-      <div class="faq-a">아니요. 표준점수는 매년 응시자 집단의 평균·표준편차에 따라 달라집니다. 같은 원점수라도 시험이 <strong>어려웠던 해에는 표준점수가 높게</strong>, 쉬웠던 해에는 낮게 나옵니다. 그래서 연도가 다른 시험은 원점수가 아니라 표준점수로 비교해야 합니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">표준점수, 백분위, 표점합은 어떻게 다른가요?</div>
-      <div class="faq-a"><strong>표준점수</strong>는 시험 난이도가 보정된 절대적 위치로 다른 해와도 비교할 수 있습니다. <strong>백분위</strong>는 그 해 응시자 중 나보다 점수가 낮은 사람의 비율로, 그 해 안에서만 의미가 있습니다. <strong>표점합</strong>은 언어이해 표준점수와 추리논증 표준점수를 더한 값으로, 많은 로스쿨이 환산표 입력값으로 사용합니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">구리트와 신리트는 무엇이 다른가요?</div>
-      <div class="faq-a">2020학년도부터 표준점수 산출 기준이 바뀌었습니다. <strong>구리트(2009~2019)</strong>는 언어이해·추리논증 모두 평균 50·표준편차 10을, <strong>신리트(2020~)</strong>는 언어이해 평균 45·표준편차 9, 추리논증 평균 60·표준편차 12를 사용합니다. 이 때문에 신리트에서는 같은 실력이라도 추리논증 표점이 언어이해보다 높게 나오는 것이 정상이며, 두 영역 표점의 절대값을 직접 비교하면 안 됩니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">로스쿨마다 LEET 점수를 어떻게 반영하나요?</div>
-      <div class="faq-a">대부분의 로스쿨은 <strong>표준점수 또는 표점합</strong>을 학교별 환산표에 대입해 사용합니다. <strong>서울대는 백분위</strong>를, <strong>아주대·부산대는 표준점수와 백분위를 혼합</strong>합니다. 반영비율과 환산식은 학교마다 크게 다르므로 지원할 학교를 개별 확인해야 합니다. <a href="/schools/">학교별 환산점수 비교</a>에서 25개 로스쿨을 한눈에 볼 수 있고, <a href="/guide/conversion-formulas/">환산식 총정리 가이드</a>에 상세 공식이 있습니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">LEET 몇 점이면 로스쿨에 합격할 수 있나요?</div>
-      <div class="faq-a">합격선은 학교·연도·전형, 그리고 학부 성적·영어·면접 반영비율에 따라 달라지므로 <strong>단일한 커트라인은 없습니다</strong>. 같은 표점합이라도 학교별 환산식과 반영비율이 달라 유불리가 갈립니다. <a href="/schools/">학교별 페이지</a>에서 각 로스쿨의 환산식과 최근 입시결과를 확인해 본인 점수의 위치를 가늠하는 것이 정확합니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">표준점수 만점은 몇 점인가요?</div>
-      <div class="faq-a">표준점수에는 고정된 만점이 없고 응시자 분포에 따라 매년 달라집니다. 신리트 기준 대략 언어이해 만점은 70점대 초중반, 추리논증 만점은 90점대 후반에서 형성됩니다. 예를 들어 <strong>2026학년도 만점 표준점수는 언어이해 73.1점, 추리논증 97.6점</strong>이었습니다.</div>
-    </div>
-
-    <div class="faq-item">
-      <div class="faq-q">LEET 기출문제는 어디서 받을 수 있나요?</div>
-      <div class="faq-a"><a href="/exams/2026/">기출문제 페이지</a>에서 2009~2026학년도 언어이해·추리논증 문제지와 정답 PDF를 학년도별로 무료 다운로드할 수 있습니다. 풀이 기록 기능으로 정답률을 카테고리·난이도별로 분석해 약점을 진단할 수도 있습니다.</div>
-    </div>
-
+<!--shell:top-->
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="app-header">
+  <div class="app-header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">L</span><span>LEET 표준점수 계산기</span></a>
+    <nav class="top-tabs" aria-label="메뉴">
+      <a class="top-tab" href="/">계산기</a>
+      <a class="top-tab" href="/#exams">기출문제</a>
+      <a class="top-tab" href="/#log">풀이 기록</a>
+      <a class="top-tab" href="/#schools">학교별 환산</a>
+      <a class="top-tab" href="/#admission">입시결과</a>
+    </nav>
   </div>
-
-  <section class="cta-section">
-    <h2>내 원점수로 표준점수 환산해보기</h2>
-    <p>학년도와 원점수만 입력하면 표준점수·백분위·표점합까지 한 번에.</p>
-    <a class="cta-btn" href="/">계산기로 이동 →</a>
-  </section>
-
-  <div class="related">
-    <div class="related-label">관련 가이드</div>
-    <a href="/guide/standard-score/">LEET 표준점수 계산법 완벽 정리 →</a>
-    <div class="desc">표준점수·백분위·표점합의 정의와 계산 공식, 구리트와 신리트의 차이를 한 페이지에.</div>
-    <a href="/guide/conversion-formulas/">25개 로스쿨 LEET 환산식 총정리 →</a>
-    <div class="desc">학교별 환산공식, 반영비율, 영어 P/F 기준 정리.</div>
+</header>
+<!--/shell:top-->
+<main class="app-main" id="main" tabindex="-1">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">LEET 자주 묻는 질문 (FAQ)</h1>
+      <p class="page-lede">LEET 시험과 표준점수·백분위·표점합, 그리고 로스쿨 반영 방식에 대해 수험생들이 가장 많이 묻는 질문을 한 페이지에 모았습니다. 더 자세한 설명은 각 답변의 링크된 가이드에서 이어집니다.</p>
+      <p class="page-meta">최종 업데이트: 2026-06-18</p>
+    </div>
   </div>
-
-  <footer>
-    <p>본 FAQ는 법학전문대학원협의회의 공식 환산표와 25개 로스쿨 모집요강을 기반으로 작성되었습니다.</p>
-    <p style="margin-top: 8px;"><a href="/">← LEET 표준점수 계산기로 돌아가기</a></p>
-  </footer>
-
-</div>
+  <div class="doc">
+    <div class="doc-main">
+      <div class="faq-list">
+      <section class="card doc-section">
+        <h2>LEET(법학적성시험)는 어떤 시험인가요?</h2>
+        <div class="prose"><p>LEET(Legal Education Eligibility Test, 법학적성시험)는 <strong>법학전문대학원(로스쿨) 입학을 위한 적성시험</strong>으로 매년 1회 시행됩니다. 영역은 <strong>언어이해(30문항)</strong>, <strong>추리논증(40문항)</strong>, 그리고 <strong>논술</strong>로 구성됩니다. 합격 사정에는 주로 언어이해·추리논증의 표준점수가 사용되고, 논술은 학교마다 활용 방식이 다릅니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>LEET 표준점수는 어떻게 계산하나요?</h2>
+        <div class="prose"><p>표준점수는 <strong>(원점수 − 응시자 평균) ÷ 표준편차</strong>로 Z점수를 구한 뒤, 영역별 기준 표준편차를 곱하고 기준 평균을 더해 산출합니다. 신리트(2020학년도 이후) 기준 언어이해는 평균 45·표준편차 9, 추리논증은 평균 60·표준편차 12를 사용합니다. 직접 계산할 필요 없이 <a href="/">계산기</a>에 학년도와 원점수를 넣으면 자동 환산됩니다. 자세한 원리는 <a href="/guide/standard-score/">표준점수 계산법 가이드</a>를 참고하세요.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>원점수가 같으면 표준점수도 항상 같나요?</h2>
+        <div class="prose"><p>아니요. 표준점수는 매년 응시자 집단의 평균·표준편차에 따라 달라집니다. 같은 원점수라도 시험이 <strong>어려웠던 해에는 표준점수가 높게</strong>, 쉬웠던 해에는 낮게 나옵니다. 그래서 연도가 다른 시험은 원점수가 아니라 표준점수로 비교해야 합니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>표준점수, 백분위, 표점합은 어떻게 다른가요?</h2>
+        <div class="prose"><p><strong>표준점수</strong>는 시험 난이도가 보정된 절대적 위치로 다른 해와도 비교할 수 있습니다. <strong>백분위</strong>는 그 해 응시자 중 나보다 점수가 낮은 사람의 비율로, 그 해 안에서만 의미가 있습니다. <strong>표점합</strong>은 언어이해 표준점수와 추리논증 표준점수를 더한 값으로, 많은 로스쿨이 환산표 입력값으로 사용합니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>구리트와 신리트는 무엇이 다른가요?</h2>
+        <div class="prose"><p>2020학년도부터 표준점수 산출 기준이 바뀌었습니다. <strong>구리트(2009~2019)</strong>는 언어이해·추리논증 모두 평균 50·표준편차 10을, <strong>신리트(2020~)</strong>는 언어이해 평균 45·표준편차 9, 추리논증 평균 60·표준편차 12를 사용합니다. 이 때문에 신리트에서는 같은 실력이라도 추리논증 표점이 언어이해보다 높게 나오는 것이 정상이며, 두 영역 표점의 절대값을 직접 비교하면 안 됩니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>로스쿨마다 LEET 점수를 어떻게 반영하나요?</h2>
+        <div class="prose"><p>대부분의 로스쿨은 <strong>표준점수 또는 표점합</strong>을 학교별 환산표에 대입해 사용합니다. <strong>서울대는 백분위</strong>를, <strong>아주대·부산대는 표준점수와 백분위를 혼합</strong>합니다. 반영비율과 환산식은 학교마다 크게 다르므로 지원할 학교를 개별 확인해야 합니다. <a href="/schools/">학교별 환산점수 비교</a>에서 25개 로스쿨을 한눈에 볼 수 있고, <a href="/guide/conversion-formulas/">환산식 총정리 가이드</a>에 상세 공식이 있습니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>LEET 몇 점이면 로스쿨에 합격할 수 있나요?</h2>
+        <div class="prose"><p>합격선은 학교·연도·전형, 그리고 학부 성적·영어·면접 반영비율에 따라 달라지므로 <strong>단일한 커트라인은 없습니다</strong>. 같은 표점합이라도 학교별 환산식과 반영비율이 달라 유불리가 갈립니다. <a href="/schools/">학교별 페이지</a>에서 각 로스쿨의 환산식과 최근 입시결과를 확인해 본인 점수의 위치를 가늠하는 것이 정확합니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>표준점수 만점은 몇 점인가요?</h2>
+        <div class="prose"><p>표준점수에는 고정된 만점이 없고 응시자 분포에 따라 매년 달라집니다. 신리트 기준 대략 언어이해 만점은 70점대 초중반, 추리논증 만점은 90점대 후반에서 형성됩니다. 예를 들어 <strong>2026학년도 만점 표준점수는 언어이해 73.1점, 추리논증 97.6점</strong>이었습니다.</p></div>
+      </section>
+      <section class="card doc-section">
+        <h2>LEET 기출문제는 어디서 받을 수 있나요?</h2>
+        <div class="prose"><p><a href="/exams/2026/">기출문제 페이지</a>에서 2009~2026학년도 언어이해·추리논증 문제지와 정답 PDF를 학년도별로 무료 다운로드할 수 있습니다. 풀이 기록 기능으로 정답률을 카테고리·난이도별로 분석해 약점을 진단할 수도 있습니다.</p></div>
+      </section>
+      </div>
+      <p class="source">본 FAQ는 법학전문대학원협의회의 공식 환산표와 25개 로스쿨 모집요강을 기반으로 작성되었습니다.</p>
+    </div>
+    <aside class="doc-side stack">
+    <section class="card doc-cta">
+      <h2 class="card-title">내 원점수로 표준점수 환산해보기</h2>
+      <p>학년도와 원점수만 입력하면 표준점수·백분위·표점합까지 한 번에.</p>
+      <a class="btn btn-primary btn-lg btn-block" href="/">계산기로 이동<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
+    </section>
+    <nav class="card" aria-label="관련 가이드">
+      <h2 class="card-title">관련 가이드</h2>
+      <ul class="doc-links">
+        <li><a href="/guide/standard-score/">LEET 표준점수 계산법 완벽 정리</a><p class="desc">표준점수·백분위·표점합의 정의와 계산 공식, 구리트와 신리트의 차이를 한 페이지에.</p></li>
+        <li><a href="/guide/conversion-formulas/">25개 로스쿨 LEET 환산식 총정리</a><p class="desc">학교별 환산공식, 반영비율, 영어 P/F 기준 정리.</p></li>
+      </ul>
+    </nav>
+    </aside>
+  </div>
+</main>
+<!--shell:bottom-->
+<footer class="app-footer">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="가이드">
+      <strong>가이드</strong>
+      <a href="/guide/standard-score/">LEET 표준점수 계산법 정리</a>
+      <a href="/guide/conversion-formulas/">25개 로스쿨 환산식 정리</a>
+      <a href="/schools/">학교별 환산점수·커트라인</a>
+      <a href="/faq/">자주 묻는 질문</a>
+    </nav>
+    <p class="footer-legal"><span>LEET 표준점수 계산기 · 개인이 운영하는 무료 서비스</span></p>
+  </div>
+</footer>
+<nav class="bottom-nav" aria-label="메뉴" style="--n:5">
+  <a class="bottom-nav-item" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calculator" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg><span>계산기</span></a>
+  <a class="bottom-nav-item" href="/#exams"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><span>기출문제</span></a>
+  <a class="bottom-nav-item" href="/#log"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-pen" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg><span>풀이 기록</span></a>
+  <a class="bottom-nav-item" href="/#schools"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-school" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M18 4.933V21"></path><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"></path><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"></path><path d="M6 4.933V21"></path><circle cx="12" cy="9" r="2"></circle></svg><span>학교별 환산</span></a>
+  <a class="bottom-nav-item" href="/#admission"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg><span>입시결과</span></a>
+</nav>
+<!--/shell:bottom-->
 </body>
 </html>

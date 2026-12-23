@@ -1,11 +1,13 @@
 // Vite 빌드 후 정적 자산을 dist/로 복사 (원본 위치 유지, 배포 산출물만 완성)
 // - SEO 정적 페이지: schools/ guide/ exams/
+// - 정적 페이지 공용 스타일: pages.css (src/styles에서 생성)
 // - 안정 경로 자산: favicon-*.png, og-image.png, site.webmanifest, robots.txt, sitemap.xml, CNAME
 //   (정적 페이지와 OG 메타가 /favicon-32.png, /og-image.png 같은 절대경로를 참조하므로 해시 없이 그대로 필요)
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPagesCss } from './pages-css.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -31,6 +33,8 @@ for (const d of dirs) {
   const src = resolve(root, d);
   if (existsSync(src)) { await cp(src, resolve(dist, d), { recursive: true }); copied++; }
 }
+
+await writeFile(resolve(dist, 'pages.css'), await buildPagesCss(), 'utf8');
 
 const ADSENSE_CLIENT = 'ca-pub-5510469188706492';
 const ADSENSE_SNIPPET = `<!-- Google AdSense -->\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}"\n  crossorigin="anonymous"></script>`;
