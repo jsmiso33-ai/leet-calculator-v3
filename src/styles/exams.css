@@ -1,23 +1,29 @@
-/* 기출문제: 한 학년도가 한 줄, 최근 학년도부터 한 표로. */
-.exam-list { padding-top: 8px; }
-.exam-table td,
-.exam-table tbody th { height: 52px; padding-block: 6px; }
-.exam-year { color: var(--text-1); font-size: var(--fs-16); font-weight: 700; text-decoration: none; }
-.exam-year:hover { color: var(--accent); text-decoration: underline; }
-.exam-links { display: flex; gap: 6px; }
-.exam-table .exam-talk { width: 1%; text-align: right; white-space: nowrap; }
-.exam-talk .discussion-link { margin-right: -8px; }
+/* 기출문제: 컴퓨터·태블릿은 학년도별 카드, 휴대폰은 한 학년도가 한 줄. */
+.exams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.exam-cols { display: none; }
+.exam-card { display: grid; gap: 10px; padding: 18px 20px; }
+.exam-card-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.exam-card-head .discussion-link { padding-inline: 4px; }
+.exam-year { color: var(--text-1); font-size: var(--fs-17); font-weight: 700; text-decoration: none; }
+.exam-year:hover { color: var(--accent); }
+.exam-row { display: flex; align-items: center; gap: 6px; }
+.exam-subj { flex: 1 1 auto; color: var(--text-2); font-size: var(--fs-14); font-weight: 600; }
 
-/* 휴대폰: 버튼 테두리를 걷고 글자만 남겨 한 줄에 네 파일과 토론이 모두 들어간다(누르는 칸은 44px) */
+/* 휴대폰: 카드 테두리와 버튼 테두리를 걷어 한 줄에 네 파일과 토론이 모두 들어간다(누르는 칸은 44px) */
 @media (max-width: 599px) {
+  .exams-grid { display: block; padding-top: 8px; border-radius: var(--r-lg); background: var(--surface); }
+  .exam-cols,
+  .exam-card { display: grid; grid-template-columns: minmax(42px, 70px) 1fr 1fr 44px; gap: 0; align-items: center; padding: 0 12px 0 20px; }
+  .exam-cols { height: 40px; color: var(--text-3); font-size: var(--fs-12); font-weight: 600; }
+  .exam-cols .dot-label { padding-left: 8px; }
+  .exam-card { min-height: 53px; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+  .exam-card-head { display: contents; }
+  .exam-year { font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
+  .exam-year-unit,
+  .exam-subj,
   .exam-link svg { display: none; }
-  .exam-table :is(th, td) { padding-inline: 2px; }
-  .exam-table :is(th, td):first-child { padding-left: 20px; }
-  .exam-table :is(th, td):last-child { padding-right: 12px; }
-  .exam-table thead .dot-label { padding-left: 8px; }
-  .exam-links { gap: 0; }
-  .exam-link { min-width: 44px; height: 44px; padding: 0 8px; box-shadow: none; }
-  .exam-table td { height: 52px; padding-block: 4px; }
-  .exam-talk .discussion-link { min-width: 44px; min-height: 44px; margin-right: 0; padding: 0; font-size: 0; }
-  .exam-talk .discussion-link svg { width: 20px; height: 20px; }
+  .exam-row { gap: 0; }
+  .exam-link { flex: 0 1 44px; min-width: 40px; height: 44px; padding: 0 8px; box-shadow: none; }
+  .exam-card-head .discussion-link { order: 1; min-width: 44px; min-height: 44px; padding: 0; font-size: 0; }
+  .exam-card-head .discussion-link svg { width: 20px; height: 20px; }
 }
